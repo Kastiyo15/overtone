@@ -1,7 +1,8 @@
-# GTR-2 acceptance checklist
+# GTR-3 acceptance checklist
 ## Automated verification
 - npm run check: deterministic assets, app manifest and offline fingerprint.
 - npm test: manifest, settings defaults/validation, backup privacy and stale restores, route allowlist, viewer validation, transaction doubles, service-worker scope and request allowlist.
+- GTR-3: theory fixtures, all supported roots across formula definitions, inversion/voicing validation, MIDI spelling roundtrips, scale/chord positions, harmony, arpeggios, malformed inputs.
 - No production data was used. Chromium launch was attempted but its installed wrapper points to a missing executable; all live browser tests below remain pending.
 
 ## Browser and device checks (disposable profile)

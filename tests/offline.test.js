@@ -22,3 +22,11 @@ test('offline fetch handles only public exact shell URLs; leaves private and aut
  const f=fixture();assert.equal((await f.fetch(f.scope)).url,f.scope+'index.html');assert.equal((await f.fetch(f.scope+'js/app.js')).cached,true);
  assert.equal(f.fetch(f.scope+'private.json'),undefined);assert.equal(f.fetch('https://example.test/stubs/index.html'),undefined);assert.equal(f.fetch(f.scope+'index.html?secret=1'),undefined);assert.equal(f.fetch(f.scope+'index.html',{headers:{Authorization:'Bearer synthetic'}}),undefined);assert.equal(f.fetch(f.scope+'index.html',{method:'POST'}),undefined);
 });
+test('GTR-3 theory modules are included in the public offline shell',async()=>{
+ const f=fixture();await f.lifecycle('install');
+ for(const name of ['index','notes','intervals','scales','chords','harmony','fretboard']){
+  const url=f.scope+'js/theory/'+name+'.js';
+  assert(f.added.includes(url),name+' not cached');
+  assert.equal((await f.fetch(url)).cached,true);
+ }
+});

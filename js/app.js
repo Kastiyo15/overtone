@@ -1,4 +1,5 @@
 import { APP } from './config.js';
+import { STANDARD_TUNING } from './theory/index.js';
 import { openDatabase,readState,readRecovery,commit } from './storage.js';
 import { validBackup,selectBackup,DATA_VERSION,defaults } from './model.js';
 import { connectViewer } from './viewer.js';
@@ -8,7 +9,7 @@ import { bindDialog,createBackup,previewBackup } from '../vendor/dashboard-core-
 const $=id=>document.getElementById(id),status=s=>{$('status').textContent=s;};
 const inputs=[...document.querySelectorAll('[data-setting]')], dialog=bindDialog($('settings'));
 let db=null,state=null,busy=false,preview=null,sequence=0,reloadPending=false,channel=null;
-$('version').textContent='Overtone v'+APP.version+' · Foundation';
+$('version').textContent='Overtone v'+APP.version+' · Theory engine';
 fillCards('curriculum',[
  ['Fretboard','Notes, octaves and string relationships.','explore'],['Intervals','Distances, degrees and interval recognition.','train'],['Scales','Major, minor and pentatonic patterns.','learn'],['Chords','Triads, inversions and extensions.','learn'],['Arpeggios','Recognise chord tones across the neck.','explore'],['Harmony','Keys, diatonic chords and progressions.','learn'],['Fretboard systems','Connected positions and CAGED.','explore'],['Musical application','Transfer knowledge to real playing.','train']
 ]);
@@ -25,7 +26,7 @@ function paint(){
  $('home-goal').textContent=state?s.dailyMinutes+' minutes':'—';
  $('home-guitar').textContent=state?s.fretCount+' frets · Standard':'—';
  $('home-mode').textContent=state?(s.silent?'Silent':'Sound permitted'):'—';
- $('guitar-config').textContent=state?s.fretCount+' frets · '+(s.orientation==='right'?'Right-handed':'Left-handed')+' · Standard tuning':'Settings unavailable';
+ $('guitar-config').textContent=state?s.fretCount+' frets · '+(s.orientation==='right'?'Right-handed':'Left-handed')+' · Standard tuning ('+STANDARD_TUNING.join(' ')+')':'Settings unavailable';
 }
 async function load(){
  if(!db)return;if(busy){reloadPending=true;return;}
