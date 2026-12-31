@@ -30,3 +30,9 @@ test('GTR-3 theory modules are included in the public offline shell',async()=>{
   assert.equal((await f.fetch(url)).cached,true);
  }
 });
+test('GTR-4 explorer modules and CSS are in offline shell',async()=>{
+ const f=fixture();await f.lifecycle('install');
+ for(const path of ['js/explorer/model.js','js/explorer/board.js','js/explorer/controller.js','css/explorer.css']){
+  const url=f.scope+path;assert(f.added.includes(url),path+' not cached');assert.equal((await f.fetch(url)).cached,true);
+ }
+});

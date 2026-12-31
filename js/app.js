@@ -1,5 +1,6 @@
 import { APP } from './config.js';
 import { STANDARD_TUNING } from './theory/index.js';
+import { connectExplorer } from './explorer/controller.js';
 import { openDatabase,readState,readRecovery,commit } from './storage.js';
 import { validBackup,selectBackup,DATA_VERSION,defaults } from './model.js';
 import { connectViewer } from './viewer.js';
@@ -9,14 +10,16 @@ import { bindDialog,createBackup,previewBackup } from '../vendor/dashboard-core-
 const $=id=>document.getElementById(id),status=s=>{$('status').textContent=s;};
 const inputs=[...document.querySelectorAll('[data-setting]')], dialog=bindDialog($('settings'));
 let db=null,state=null,busy=false,preview=null,sequence=0,reloadPending=false,channel=null;
-$('version').textContent='Overtone v'+APP.version+' · Theory engine';
+$('version').textContent='Overtone v'+APP.version+' · Interactive fretboard';
 fillCards('curriculum',[
  ['Fretboard','Notes, octaves and string relationships.','explore'],['Intervals','Distances, degrees and interval recognition.','train'],['Scales','Major, minor and pentatonic patterns.','learn'],['Chords','Triads, inversions and extensions.','learn'],['Arpeggios','Recognise chord tones across the neck.','explore'],['Harmony','Keys, diatonic chords and progressions.','learn'],['Fretboard systems','Connected positions and CAGED.','explore'],['Musical application','Transfer knowledge to real playing.','train']
 ]);
 fillCards('games',[['Fret Hunt','Find a requested note on the neck.','explore'],['Blitz','Rapid note and interval recall.','clock'],['Chord Architect','Construct chords from their notes.','learn'],['Key Master','Recall the notes and chords in a key.','train']]);fillIcons();
-connectRouter({onRoute:(route,previous)=>{$('section-name').textContent=route[0].toUpperCase()+route.slice(1);if(previous){window.scrollTo(0,0);const heading=document.querySelector('[data-page="'+route+'"] h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}});
+
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();$('main').focus();});
 connectViewer();
+const explorer=connectExplorer($('explorer'));
+connectRouter({onRoute:(route,previous)=>{if(route==='explore')explorer.refresh();$('section-name').textContent=route[0].toUpperCase()+route.slice(1);if(previous){window.scrollTo(0,0);const heading=document.querySelector('[data-page="'+route+'"] h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}});
 function paint(){
  const s=state?.settings||defaults();document.documentElement.dataset.theme=s.theme;
  const light=s.theme==='light'||s.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches;
@@ -26,7 +29,8 @@ function paint(){
  $('home-goal').textContent=state?s.dailyMinutes+' minutes':'—';
  $('home-guitar').textContent=state?s.fretCount+' frets · Standard':'—';
  $('home-mode').textContent=state?(s.silent?'Silent':'Sound permitted'):'—';
- $('guitar-config').textContent=state?s.fretCount+' frets · '+(s.orientation==='right'?'Right-handed':'Left-handed')+' · Standard tuning ('+STANDARD_TUNING.join(' ')+')':'Settings unavailable';
+ $('guitar-config').textContent=state?s.fretCount+' frets · '+(s.orientation==='right'?'Right-handed':'Left-handed')+' · Standard tuning ('+STANDARD_TUNING.join(' ')+')':'Settings unavailable · Standard tuning preview';
+ explorer.setGuitar(s);
 }
 async function load(){
  if(!db)return;if(busy){reloadPending=true;return;}

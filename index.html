@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Overtone</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/icon-192.png"><link rel="apple-touch-icon" href="./assets/icon-192.png">
-<link rel="stylesheet" href="./vendor/dashboard-core-1.0.0/css/core.css"><link rel="stylesheet" href="./css/app.css"><link rel="stylesheet" href="./css/identity.css">
+<link rel="stylesheet" href="./vendor/dashboard-core-1.0.0/css/core.css"><link rel="stylesheet" href="./css/app.css"><link rel="stylesheet" href="./css/identity.css"><link rel="stylesheet" href="./css/explorer.css">
 </head>
 <body class="ms-theme">
 <a class="skip" href="#main">Skip to content</a>
@@ -51,8 +51,37 @@
     <div class="section-title"><h2>Planned exercise formats</h2></div><div id="games" class="feature-grid"></div>
    </section>
    <section data-page="explore" hidden>
-    <div class="page-heading"><h1>Explore</h1><p>Your fretboard workspace.</p></div>
-    <article class="panel large-panel"><div class="section-title"><h2>Guitar configuration</h2><button class="text-button" type="button" data-settings>Edit</button></div><p id="guitar-config">Loading settings…</p><div class="fret-placeholder" aria-hidden="true"></div><p class="muted">The music theory engine is ready. The interactive fretboard arrives in the next batch. This is a layout preview, not a playable diagram.</p></article>
+    <div class="page-heading"><h1>Explore</h1><p id="guitar-config">Loading settings…</p></div>
+    <div class="explorer" id="explorer">
+     <article class="panel ex-controls" aria-label="Fretboard controls">
+      <div class="ex-control-grid">
+       <label class="ex-field">Mode<select class="ms-input" id="ex-mode" data-explore="mode"><option value="notes">Notes</option><option value="scale">Scales</option><option value="chord">Chords</option><option value="arpeggio">Arpeggios</option></select></label>
+       <label class="ex-field ex-root-field">Root<select class="ms-input" id="ex-root" data-explore="root"></select></label>
+       <label class="ex-field ex-pattern-field" id="ex-scale-field">Scale<select class="ms-input" id="ex-scale" data-explore="scale"></select></label>
+       <label class="ex-field ex-pattern-field" id="ex-chord-field" hidden>Chord / arpeggio<select class="ms-input" id="ex-chord" data-explore="chord"></select></label>
+       <label class="ex-field">Labels<select class="ms-input" id="ex-labels" data-explore="labels"><option value="notes">Notes</option><option value="intervals">Intervals</option><option value="degrees">Degrees</option><option value="pattern">Pattern only</option></select></label>
+       <label class="ex-field">Fret range<select class="ms-input" id="ex-range" data-explore="range"><option value="auto">Auto</option><option value="full">Full neck</option><option value="five">5 fret positions</option><option value="seven">7 fret positions</option></select></label>
+       <label class="ex-field" id="ex-preference-field" hidden>Note spelling<select class="ms-input" data-explore="preference"><option value="sharps">Sharps</option><option value="flats">Flats</option></select></label>
+      </div>
+      <div class="ex-options">
+       <div class="ex-strings-wrap"><span class="muted small">Strings (1 = high E)</span><div class="ex-strings" id="ex-strings" role="group" aria-label="Visible strings"></div><button class="text-button" type="button" id="ex-all">All</button></div>
+       <div class="ex-toggle-wrap"><label class="ex-toggle" id="ex-outside-field"><input type="checkbox" data-explore="outside"> Outside notes</label><label class="ex-toggle" id="ex-tonic-field"><input type="checkbox" data-explore="chordHighlight"> Tonic triad</label></div>
+       <button type="button" id="ex-reset" class="text-button">Reset</button>
+      </div>
+      <p class="muted small" id="ex-feedback" role="status"></p>
+     </article>
+     <article class="panel ex-workspace">
+      <div class="ex-title-row"><div><h2 id="ex-pattern-title"></h2><p class="muted small" id="ex-pattern-note"></p></div><button class="text-button" type="button" data-settings>Guitar settings</button></div>
+      <div class="ex-formula" id="ex-formula" aria-label="Pattern notes"></div>
+      <div class="ex-range-row"><strong id="ex-range-detail"></strong><div id="ex-window-actions" class="ex-window-actions"><button type="button" class="ms-button" id="ex-prev" aria-label="Previous fret window">‹</button><label class="ex-start-label">Start <select class="ms-input" id="ex-start"></select></label><button type="button" class="ms-button" id="ex-next" aria-label="Next fret window">›</button></div></div>
+      <div id="ex-board"></div>
+      <div class="ex-legend" aria-label="Note marker legend"><span><i class="ex-legend-root"></i>Root</span><span id="ex-legend-chord"><i class="ex-legend-chord"></i>Chord tone</span><span id="ex-legend-tone"><i class="ex-legend-tone"></i>Other notes</span><span id="ex-legend-outside"><i class="ex-legend-outside"></i>Outside</span></div>
+     </article>
+     <article class="panel ex-selection-panel" aria-label="Selected note">
+      <p class="muted" id="ex-selection-empty">Tap a position to inspect its note and highlight matching pitches.</p>
+      <div id="ex-selection" class="ex-selection" role="status" hidden><strong id="ex-selected-name"></strong><div><span id="ex-selected-location"></span><p class="muted small" id="ex-selected-degree"></p><p class="muted small" id="ex-selected-matches"></p></div><button type="button" class="text-button" id="ex-clear">Clear</button></div>
+     </article>
+    </div>
    </section>
    <section data-page="progress" hidden>
     <div class="page-heading"><h1>Progress</h1><p>Track your practice and knowledge over time.</p></div>

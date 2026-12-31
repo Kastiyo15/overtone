@@ -1,4 +1,4 @@
-# GTR-3 acceptance checklist
+# GTR-4 acceptance checklist
 ## Automated verification
 - npm run check: deterministic assets, app manifest and offline fingerprint.
 - npm test: manifest, settings defaults/validation, backup privacy and stale restores, route allowlist, viewer validation, transaction doubles, service-worker scope and request allowlist.
@@ -15,3 +15,11 @@
 
 ## Rollback
 Retain a copy/commit of the full ZIP. Revert source via GitHub when needed, rebuild coherent shell, close app tabs; do not clear browser storage or other apps' caches.
+
+## GTR-4 Explore browser acceptance (pending)
+- Open Explore with standard 24 frets. Verify the default C major notes, root and C/E/G triad marks; choose F# major and check E#.
+- Switch Notes/Scales/Chords/Arpeggios, select degrees/intervals/pattern and change root/pattern. Verify formula and pattern update; chord/arpeggio overlays show possible tone locations rather than guaranteed voicings.
+- At a phone viewport (320 and 390 pixels), verify Auto shows five fret positions, first/last windows, start selector, 7-position and full-neck horizontal scroll, without page overflow. Rotate/re-size and confirm usable controls.
+- Filter to strings 1–3; toggle each string, retain at least one, reset. Tap a highlighted and outside note; confirm note/octave and matching pitch classes; clear.
+- Use keyboard Tab into the board, Arrow keys/Home/End and Space/Enter. Confirm visible focus and screen reader labels. In Settings change handedness/12/22/24 frets; check visual mirroring, absolute numbering and range clamping without changing physical string identities.
+- Navigate away/back, change appearance and reload offline; verify current settings remain. Explorer filter choices intentionally last for the current page session only; no learning results are recorded.
