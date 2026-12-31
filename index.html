@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#211F1D">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Overtone</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/icon-192.png"><link rel="apple-touch-icon" href="./assets/icon-192.png">
+<link rel="stylesheet" href="./vendor/dashboard-core-1.0.0/css/core.css"><link rel="stylesheet" href="./css/app.css"><link rel="stylesheet" href="./css/identity.css">
+</head>
+<body class="ms-theme">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+ <aside class="sidebar" aria-label="Application navigation">
+  <a href="#home" class="brand"><img src="./assets/icon-192.png" alt="" width="48" height="48"><span id="app-name">Overtone</span></a>
+  <nav class="nav" aria-label="Main">
+    <a href="#home" data-route="home"><span class="nav-icon" data-icon="home"></span><span>Home</span></a>
+    <a href="#learn" data-route="learn"><span class="nav-icon" data-icon="learn"></span><span>Learn</span></a>
+    <a href="#train" data-route="train"><span class="nav-icon" data-icon="train"></span><span>Train</span></a>
+    <a href="#explore" data-route="explore"><span class="nav-icon" data-icon="explore"></span><span>Explore</span></a>
+    <a href="#progress" data-route="progress"><span class="nav-icon" data-icon="progress"></span><span>Progress</span></a>
+  </nav>
+  <div class="side-footer"><button class="settings-link" type="button" data-settings><span data-icon="settings"></span> Settings</button><p class="muted small">MySpace · Overtone</p></div>
+ </aside>
+ <main id="main" class="workspace" tabindex="-1">
+  <header class="topbar"><div class="mobile-brand"><img src="./assets/icon-192.png" width="32" height="32" alt=""> Overtone</div><span id="section-name" class="desktop-heading">Home</span><div class="top-actions"><span class="local-status" id="status" role="status">Opening storage…</span><button class="icon-button" type="button" aria-label="Settings" data-settings><span data-icon="settings"></span></button></div></header>
+  <div class="content">
+   <section data-page="home">
+    <div class="hero"><div class="hero-copy"><p class="eyebrow">YOUR GUITAR PRACTICE</p><h1>Go beyond<br>the notes.</h1><p>Build your understanding of the fretboard, one practice session at a time.</p><a href="#learn" class="ms-button ms-button--primary cta">Explore learning <span aria-hidden="true">↗</span></a></div><div class="hero-pattern" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><b></b><b></b></div></div>
+    <div class="section-title"><h2>Your setup</h2><button type="button" class="text-button" data-settings>Edit preferences</button></div>
+    <div class="setup-grid">
+     <article class="panel setup"><span data-icon="clock" class="tile-icon"></span><div><p class="muted small">Daily goal</p><strong id="home-goal">—</strong></div></article>
+     <article class="panel setup"><span data-icon="explore" class="tile-icon"></span><div><p class="muted small">Guitar</p><strong id="home-guitar">—</strong></div></article>
+     <article class="panel setup"><span data-icon="sound" class="tile-icon"></span><div><p class="muted small">Practice mode</p><strong id="home-mode">—</strong></div></article>
+    </div>
+    <div class="section-title"><h2>Find your focus</h2></div>
+    <div class="feature-grid">
+     <a class="panel feature" href="#learn"><span data-icon="learn" class="tile-icon"></span><h3>Learn the theory</h3><p>Notes, intervals, keys and chord construction.</p><span class="feature-link">Learning paths ↗</span></a>
+     <a class="panel feature" href="#train"><span data-icon="train" class="tile-icon"></span><h3>Train your recall</h3><p>Exercises, daily practice and spaced review.</p><span class="feature-link">Training library ↗</span></a>
+     <a class="panel feature" href="#explore"><span data-icon="explore" class="tile-icon"></span><h3>Explore the neck</h3><p>Visualise the relationships between notes and shapes.</p><span class="feature-link">Fretboard workspace ↗</span></a>
+    </div>
+   </section>
+   <section data-page="learn" hidden>
+    <div class="page-heading"><h1>Learn</h1><p>Flexible learning paths, organised by musical concept.</p></div>
+    <div id="curriculum" class="feature-grid"></div>
+    <p class="notice">The learning paths and interactive lessons will become available as the theory and practice engines are implemented.</p>
+   </section>
+   <section data-page="train" hidden>
+    <div class="page-heading"><h1>Train</h1><p>Build confidence through active recall.</p></div>
+    <article class="panel large-panel"><span data-icon="train" class="tile-icon"></span><h2>Daily practice</h2><p>Your personalised sessions will appear here when the practice engine is ready.</p><button class="ms-button" type="button" data-settings>Set practice preferences</button></article>
+    <div class="section-title"><h2>Planned exercise formats</h2></div><div id="games" class="feature-grid"></div>
+   </section>
+   <section data-page="explore" hidden>
+    <div class="page-heading"><h1>Explore</h1><p>Your fretboard workspace.</p></div>
+    <article class="panel large-panel"><div class="section-title"><h2>Guitar configuration</h2><button class="text-button" type="button" data-settings>Edit</button></div><p id="guitar-config">Loading settings…</p><div class="fret-placeholder" aria-hidden="true"></div><p class="muted">The interactive fretboard will be added after the music theory engine is built. This is a layout preview, not a playable diagram.</p></article>
+   </section>
+   <section data-page="progress" hidden>
+    <div class="page-heading"><h1>Progress</h1><p>Track your practice and knowledge over time.</p></div>
+    <article class="panel large-panel empty-state"><span data-icon="progress" class="tile-icon"></span><h2>No practice recorded yet</h2><p>Mastery, accuracy and practice history will appear after you complete exercises in a future release.</p><a href="#train" class="ms-button">View training</a></article>
+   </section>
+  </div>
+  <footer class="footer"><span id="offline" role="status">Checking offline access…</span><span id="version"></span></footer>
+ </main>
+</div>
+<dialog class="ms-dialog ms-sheet" id="settings" aria-labelledby="settings-title">
+ <header class="ms-dialog-header"><h2 class="ms-dialog-title" id="settings-title">Settings</h2><button type="button" class="ms-button" data-ms-close>Close</button></header>
+ <div class="ms-dialog-body settings-body">
+  <section><h3>Appearance</h3><label class="field">Theme<select id="theme" class="ms-input" data-setting="theme" disabled><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label></section>
+  <section><h3>Guitar</h3><p class="muted small">Standard tuning · E A D G B E</p><label class="field">Fret count<select id="fretCount" class="ms-input" data-setting="fretCount" disabled><option>12</option><option>22</option><option>24</option></select></label><label class="field">Handedness<select id="orientation" class="ms-input" data-setting="orientation" disabled><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label></section>
+  <section><h3>Practice</h3><label class="field">Daily goal<select id="dailyMinutes" class="ms-input" data-setting="dailyMinutes" disabled><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option></select></label><label class="field">Silent practice<input type="checkbox" id="silent" data-setting="silent" disabled></label><p class="muted small">Audio exercises are planned for a later release.</p></section>
+  <section><h3>Backup and recovery</h3><p class="muted small">Export or restore your saved preferences. No cloud account is connected.</p><div class="ms-toolbar"><button type="button" class="ms-button" id="export" disabled>Export JSON</button><button type="button" class="ms-button" id="import" disabled>Preview backup</button><button type="button" class="ms-button" id="recovery" disabled>Preview recovery</button><input type="file" accept=".json,application/json" id="file" hidden></div><div id="preview" hidden><p id="preview-text"></p><div class="ms-toolbar"><button class="ms-button ms-button--primary" id="confirm" type="button">Restore settings</button><button class="ms-button" id="cancel" type="button">Cancel</button></div></div><p id="backup-status" class="muted small" role="status"></p></section>
+  <section><h3>MySpace</h3><p class="muted small">Standalone and trusted embedded modes are supported. Practice widgets will be introduced once real practice data exists. No information is being shared.</p></section>
+ </div>
+</dialog>
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>

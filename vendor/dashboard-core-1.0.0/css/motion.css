@@ -1,0 +1,17 @@
+.ms-button,.ms-menu-item,.ms-chip{transition:scale var(--ms-duration-fast,160ms) var(--ms-ease-fast,ease-out),filter var(--ms-duration-fast,160ms) ease-out}
+.ms-button:not(:disabled):active,.ms-menu-item:not(:disabled):active,.ms-chip:not(:disabled):active{scale:.97}
+.ms-enter{animation:ms-enter var(--ms-duration-fast,160ms) var(--ms-ease-fast,ease-out) both}
+@keyframes ms-enter{from{opacity:0;scale:.97}to{opacity:1;scale:1}}
+@supports (interpolate-size:allow-keywords) and selector(details::details-content){
+  .ms-accordion {interpolate-size:allow-keywords}
+  .ms-accordion::details-content {block-size:0;overflow:clip;transition:block-size 220ms var(--ms-ease-fast,ease-out),content-visibility 220ms allow-discrete}
+  .ms-accordion[open]::details-content {block-size:auto}
+}
+.ms-skeleton{background-image:linear-gradient(100deg,transparent,#ffffff18,transparent);background-size:200% 100%;animation:ms-shimmer 1.4s linear infinite}
+@keyframes ms-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){
+  .ms-button,.ms-menu-item,.ms-chip,.ms-enter,.ms-skeleton,.ms-accordion::details-content{animation:none!important;transition:none!important}
+  .ms-button:not(:disabled):active,.ms-menu-item:not(:disabled):active,.ms-chip:not(:disabled):active{scale:1}
+}
+.ms-theme[data-ms-motion="off"] :is(.ms-button,.ms-menu-item,.ms-chip,.ms-enter,.ms-skeleton),.ms-theme[data-ms-motion="reduced"] :is(.ms-button,.ms-menu-item,.ms-chip,.ms-enter,.ms-skeleton){animation:none!important;transition:none!important;scale:1!important}
+.ms-theme:is([data-ms-motion=off],[data-ms-motion=reduced]) .ms-accordion::details-content{transition:none!important}

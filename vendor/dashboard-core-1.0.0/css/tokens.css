@@ -1,0 +1,9 @@
+/* Opt-in scope. Override variables on .ms-theme or its components. */
+.ms-theme {
+  --ms-bg: #0a1b13; --ms-surface: #182c22; --ms-text: #f3ecda;
+  --ms-muted: #a8b4a5; --ms-accent: #ecc57e; --ms-on-accent: #1c1405;
+  --ms-border: #43584b; --ms-radius: 12px; --ms-control-size: 44px;
+  --ms-ease-fast: cubic-bezier(.16,1,.3,1); --ms-duration-fast: 160ms;
+  --ms-space: 8px; --ms-shadow: 0 12px 28px #0005;
+  --ms-overlay: #0008;
+}

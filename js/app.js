@@ -1,0 +1,59 @@
+import { APP } from './config.js';
+import { openDatabase,readState,readRecovery,commit } from './storage.js';
+import { validBackup,selectBackup,DATA_VERSION,defaults } from './model.js';
+import { connectViewer } from './viewer.js';
+import { connectRouter } from './router.js';
+import { fillCards,fillIcons } from './ui.js';
+import { bindDialog,createBackup,previewBackup } from '../vendor/dashboard-core-1.0.0/js/index.js';
+const $=id=>document.getElementById(id),status=s=>{$('status').textContent=s;};
+const inputs=[...document.querySelectorAll('[data-setting]')], dialog=bindDialog($('settings'));
+let db=null,state=null,busy=false,preview=null,sequence=0,reloadPending=false,channel=null;
+$('version').textContent='Overtone v'+APP.version+' · Foundation';
+fillCards('curriculum',[
+ ['Fretboard','Notes, octaves and string relationships.','explore'],['Intervals','Distances, degrees and interval recognition.','train'],['Scales','Major, minor and pentatonic patterns.','learn'],['Chords','Triads, inversions and extensions.','learn'],['Arpeggios','Recognise chord tones across the neck.','explore'],['Harmony','Keys, diatonic chords and progressions.','learn'],['Fretboard systems','Connected positions and CAGED.','explore'],['Musical application','Transfer knowledge to real playing.','train']
+]);
+fillCards('games',[['Fret Hunt','Find a requested note on the neck.','explore'],['Blitz','Rapid note and interval recall.','clock'],['Chord Architect','Construct chords from their notes.','learn'],['Key Master','Recall the notes and chords in a key.','train']]);fillIcons();
+connectRouter({onRoute:(route,previous)=>{$('section-name').textContent=route[0].toUpperCase()+route.slice(1);if(previous){window.scrollTo(0,0);const heading=document.querySelector('[data-page="'+route+'"] h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}});
+document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();$('main').focus();});
+connectViewer();
+function paint(){
+ const s=state?.settings||defaults();document.documentElement.dataset.theme=s.theme;
+ const light=s.theme==='light'||s.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches;
+ document.querySelector('meta[name="theme-color"]').content=light?'#F3EDE4':'#211F1D';
+ for(const input of inputs){input.disabled=!state||busy;if(input.type==='checkbox')input.checked=s[input.dataset.setting];else input.value=String(s[input.dataset.setting]);}
+ for(const id of ['export','import','recovery'])$(id).disabled=!state||busy;
+ $('home-goal').textContent=state?s.dailyMinutes+' minutes':'—';
+ $('home-guitar').textContent=state?s.fretCount+' frets · Standard':'—';
+ $('home-mode').textContent=state?(s.silent?'Silent':'Sound permitted'):'—';
+ $('guitar-config').textContent=state?s.fretCount+' frets · '+(s.orientation==='right'?'Right-handed':'Left-handed')+' · Standard tuning':'Settings unavailable';
+}
+async function load(){
+ if(!db)return;if(busy){reloadPending=true;return;}
+ const n=++sequence;
+ try{const current=await readState(db);if(n!==sequence)return;state=current;paint();status(current.revision?'Saved locally':'Local · ready');}
+ catch(e){if(n!==sequence)return;state=null;paint();status(e.message);}
+}
+async function edit(action){
+ if(!db||!state||busy)return false;busy=true;++sequence;paint();status('Saving…');
+ try{state=await commit(db,action);status('Saved locally');try{channel?.postMessage('committed');}catch{}return true;}
+ catch(e){status(e.message||'Save failed. Previous settings kept.');$('backup-status').textContent=e.message;return false;}
+ finally{busy=false;paint();if(reloadPending){reloadPending=false;load();}}
+}
+for(const button of document.querySelectorAll('[data-settings]'))button.addEventListener('click',()=>dialog.open(button));
+for(const input of inputs)input.addEventListener('change',async()=>{const key=input.dataset.setting,value=input.type==='checkbox'?input.checked:['fretCount','dailyMinutes'].includes(key)?Number(input.value):input.value;await edit({type:'setting',key,value});});
+matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',paint);
+function clearPreview(){preview=null;$('preview').hidden=true;}
+async function showPreview(settings){const current=await readState(db);preview={settings,revision:current.revision};$('preview-text').textContent='Restore '+settings.theme+' theme, '+settings.fretCount+' frets and '+settings.dailyMinutes+'-minute daily goal? Current settings will be retained as a recovery copy.';$('preview').hidden=false;}
+$('export').addEventListener('click',async()=>{try{const current=await readState(db);const raw=createBackup({appId:APP.id,schemaVersion:DATA_VERSION,data:current,select:selectBackup,validate:validBackup});const a=document.createElement('a'),url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.href=url;a.download='overtone-settings.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);$('backup-status').textContent='Export requested. Keep your backup private.';}catch(e){$('backup-status').textContent=e.message;}});
+$('import').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',async()=>{const file=$('file').files[0];$('file').value='';clearPreview();if(!file)return;try{if(file.size>2*1024*1024)throw Error('Backup is too large.');const result=previewBackup(await file.text(),{appId:APP.id,schemaVersion:DATA_VERSION,validate:validBackup});if(!result.ok)throw Error('Backup rejected: '+result.reason);await showPreview(result.value.settings);$('backup-status').textContent='';}catch(e){$('backup-status').textContent=e.message;}});
+$('recovery').addEventListener('click',async()=>{clearPreview();try{const r=await readRecovery(db);if(!r)throw Error('No earlier restore copy exists yet.');await showPreview(r.settings);$('backup-status').textContent='';}catch(e){$('backup-status').textContent=e.message;}});
+$('confirm').addEventListener('click',async()=>{if(!preview||busy)return;const p=preview;$('confirm').disabled=true;const ok=await edit({type:'replace',settings:p.settings,expectedRevision:p.revision});$('confirm').disabled=false;clearPreview();$('backup-status').textContent=ok?'Settings restored. Previous settings retained.':'Restore refused. Preview again; no changes committed.';});
+$('cancel').addEventListener('click',clearPreview);$('settings').addEventListener('close',clearPreview);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});window.addEventListener('focus',load);
+paint();
+try{db=await openDatabase();if('BroadcastChannel' in window){channel=new BroadcastChannel('myspace-app-'+APP.id);channel.onmessage=load;}await load();}
+catch(e){status(e.message);paint();}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent='Offline shell ready · Data stays on this device';}).catch(()=>{$('offline').textContent='Offline installation unavailable. Use HTTPS or localhost.';});
+}else $('offline').textContent='Offline installation unavailable in this browser.';

@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MySpace app manifest v1",
+  "type": "object",
+  "properties": {
+    "contractVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "maxLength": 48
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "entry": {
+      "enum": [
+        "./",
+        "index.html"
+      ]
+    },
+    "icon": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "maxLength": 48
+    },
+    "category": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "maxLength": 48
+    },
+    "accent": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "capabilities": {
+      "type": "object",
+      "properties": {
+        "embedded": {
+          "type": "boolean"
+        },
+        "viewerProtocol": {
+          "type": "boolean"
+        },
+        "offline": {
+          "type": "boolean"
+        },
+        "localWidgets": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "embedded",
+        "viewerProtocol",
+        "offline",
+        "localWidgets"
+      ],
+      "additionalProperties": false
+    },
+    "widgets": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+        "maxLength": 48
+      },
+      "maxItems": 12,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "contractVersion",
+    "id",
+    "name",
+    "description",
+    "version",
+    "entry",
+    "icon",
+    "category",
+    "capabilities",
+    "widgets"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "capabilities": {
+            "properties": {
+              "localWidgets": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "widgets": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "capabilities": {
+            "properties": {
+              "localWidgets": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "widgets": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "capabilities": {
+            "properties": {
+              "viewerProtocol": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "capabilities": {
+            "properties": {
+              "embedded": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
