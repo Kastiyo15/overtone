@@ -75,33 +75,21 @@ test('curriculum and practice navigation are wired without duplicate IDs',async(
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
  for(const [,id] of (js+app).matchAll(/\$\('([^']+)'\)/g))assert(ids.includes(id),id);
  for(const tab of ['exercises','games','flashcards','library','listening']){assert(html.includes('data-train-tab="'+tab+'"'));assert(html.includes('data-train-panel="'+tab+'"'));}
- assert(html.indexOf('id="course-home-start"')<html.indexOf('id="gm-home-content"'));assert(html.includes('data-train-panel="flashcards" hidden>'));
+ assert.equal((html.match(/data-route="/g)||[]).length,3);for(const route of ['progress','train'])assert(html.includes('href="#'+route+'"'));assert(html.includes('data-train-panel="flashcards" hidden>'));
 });
 
-// A focused controller/DOM adapter: verify real event handlers, feedback concealment
-// and resume behavior. Browser layout and native IndexedDB remain separate manual checks.
-test('course UI introduces material, accepts guided answer, hides answer for independent recall, resumes saved progress',async()=>{
+test('Today and Path render the plan from saved progress and open the chosen lesson',async()=>{
  const {connectCurriculum}=await import('../js/curriculum/controller.js');
- const fakeEl=(tag='div')=>({tag,children:[],dataset:{},attrs:{},listeners:{},hidden:false,disabled:false,open:false,textContent:'',className:'',
-  classList:{toggle(){}},append(...nodes){this.children.push(...nodes);},replaceChildren(...nodes){this.children=nodes;},setAttribute(k,v){this.attrs[k]=String(v);},
-  addEventListener(k,fn){this.listeners[k]=fn;},focus(){},click(){if(!this.disabled&&!this.hidden)this.listeners.click?.();},
-  querySelectorAll(q){const found=[];function walk(n){for(const c of n.children){if(q==='details[open]'&&c.tag==='details'&&c.open)found.push(c);walk(c);}}walk(this);return found;}
- });
+ const fakeEl=(tag='div')=>({tag,children:[],dataset:{},attrs:{},listeners:{},hidden:false,disabled:false,open:false,textContent:'',className:'',append(...n){this.children.push(...n);},replaceChildren(...n){this.children=n;},setAttribute(k,v){this.attrs[k]=String(v);},addEventListener(k,fn){this.listeners[k]=fn;},click(){if(!this.disabled&&!this.hidden)this.listeners.click?.();},
+  querySelectorAll(q){const f=[];(function walk(n){for(const c of n.children){if(c.tag==='details'&&(q==='details'||c.open))f.push(c);walk(c);}})(this);return f;}});
  const elements=new Map(),doc={hidden:false,createElement:fakeEl,getElementById(id){if(!elements.has(id))elements.set(id,fakeEl());return elements.get(id);},addEventListener(){}};
  const oldDoc=globalThis.document,oldWin=globalThis.window;globalThis.document=doc;globalThis.window={addEventListener(){}};
- const tick=()=>new Promise(resolve=>setImmediate(resolve)),db=fakeDb();let opened=0,commits=0;
+ const tick=()=>new Promise(r=>setImmediate(r)),$=id=>doc.getElementById(id);let started=0;const opened=[];
  try{
-  const ui=connectCurriculum({openLearn:()=>opened++,onCommit:()=>commits++});ui.setDb(db);await tick();ui.route('learn');await tick();
-  const $=id=>doc.getElementById(id);
-  assert.equal($('course-title').textContent,'Open strings · low three');assert.equal($('course-stage').textContent,'Learn');assert(!$('course-explain').hidden);assert($('course-check').hidden);
-  $('course-home-start').click();assert.equal(opened,1);
-  for(let i=0;i<3;i++){$('course-continue').click();await tick();}
-  assert.equal($('course-stage').textContent,'Guided practice');
-  for(let i=0;i<3;i++){
-   const id=nextItem(db.saved,'open-low',Date.now()),q=questionFor(id,itemProgress(db.saved,id),Date.now());const answer=$('course-choices').children.find(b=>b.textContent===q.answer);assert(answer);answer.click();$('course-check').click();await tick();assert(!$('course-feedback').hidden);assert($('course-feedback').textContent.startsWith('Correct.'));$('course-continue').click();await tick();
-  }
-  assert.equal($('course-stage').textContent,'Independent recall');assert($('course-explain').hidden);assert.equal($('course-explain').textContent,'');assert.equal($('course-prompt').textContent,'What is the open note of string 6?');assert.equal(commits,6);
-  // New controller reading persisted state starts at the same independent step.
-  const resumed=connectCurriculum({openLearn:()=>{}});resumed.setDb(db);await tick();resumed.route('learn');await tick();assert.equal($('course-stage').textContent,'Independent recall');assert.equal(db.saved.revision,6);
+  const ui=connectCurriculum({startSession:()=>started++,openLesson:id=>opened.push(id)});ui.setDb(fakeDb());await tick();
+  assert.equal($('today-title').textContent,'Open strings');assert.match($('today-copy').textContent,/^About \d+ minutes, silent\.$/);assert(!$('today-start').disabled);$('today-start').click();assert.equal(started,1);
+  const groups=$('course-path').children;assert.equal(groups.length,5);assert.deepEqual(groups.map(g=>g.open),[true,false,false,false,false]);
+  const first=groups[0].children[1];assert.equal(first.dataset.state,'next');first.click();assert.deepEqual(opened,['open-low']);
+  const bad=connectCurriculum();bad.setDb(null);assert($('today-start').disabled);
  }finally{globalThis.document=oldDoc;globalThis.window=oldWin;}
 });

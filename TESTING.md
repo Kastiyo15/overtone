@@ -103,3 +103,8 @@ Retain a copy/commit of the full ZIP. Revert source via GitHub when needed, rebu
 - iPhone, installed PWA: start the lesson from Today. Check that the close button clears the status bar, the main button clears the home indicator, and every fret responds to a thumb tap.
 - During the memory step, tap one wrong fret. The step should repeat from an empty neck. Finish, reload and open C major triad from Learn: it should start at the empty neck.
 - Repeat left-handed, in light theme and with reduced motion. Go offline, reopen the app and start the lesson.
+
+## Today, Path and sessions (v1.4.0)
+- iPhone, installed PWA: Today shows Start above the navigation without scrolling. Run a full session with one thumb, including one wrong answer, then close another session halfway and check that Path kept the finished facts.
+- With existing progress: learned lessons still show as Learned, due facts appear in Warm up, and old quiz history, collections and XP remain under Path → More practice and Progress.
+- Open old links `#train` and `#progress`. Check the MySpace tile and widgets. Repeat left-handed, in light theme and offline.

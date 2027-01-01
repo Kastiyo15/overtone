@@ -14,8 +14,11 @@ const unseen=()=>({stage:0,attempts:0,correct:0,misses:0,reviews:0,lastAt:0,dueA
 export const itemProgress=(s,id)=>Object.hasOwn(s.items,id)?s.items[id]:unseen();
 export function lessonProgress(s,lesson){const records=lesson.items.map(id=>itemProgress(s,id));return {total:records.length,recalled:records.filter(r=>r.stage>=3).length,retained:records.filter(r=>r.stage===4).length,started:records.some(r=>r.stage>0),complete:records.every(r=>r.stage>=3)};}
 export function dueItems(s,now=Date.now()){return Object.keys(s.items).filter(id=>s.items[id].stage>=3&&s.items[id].dueAt<=now).sort((a,b)=>s.items[a].dueAt-s.items[b].dueAt||a.localeCompare(b));}
+// A first chord shape comes straight after the open strings, before the long run of note names.
+const FIRST=['open-low','open-high','triad-c-major'];
+export const PATH=Object.freeze([...FIRST.map(lessonById),...LESSONS.filter(l=>!FIRST.includes(l.id))]);
 export function recommend(s){
- const incomplete=LESSONS.filter(l=>!lessonProgress(s,l).complete);
+ const incomplete=PATH.filter(l=>!lessonProgress(s,l).complete);
  // Resume work already introduced; prioritise repairing a missed fact rather than
  // abandoning an independently chosen lesson for the first course in the list.
  const started=incomplete.map(l=>({l,rows:l.items.map(id=>itemProgress(s,id)).filter(p=>p.stage===1||p.stage===2)})).filter(v=>v.rows.length);

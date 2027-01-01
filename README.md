@@ -1,6 +1,6 @@
-# Overtone — first fretboard lesson (v1.3.0)
+# Overtone — Today and Path (v1.4.0)
 
-v1.3.0 adds a full-screen C major lesson answered on the neck and fixes two answer-marking faults. See docs/LESSON-1.md. Apply it over v1.2.0; no saved data format changes.
+v1.4.0 cuts five tabs to three (Today, Path, Fretboard), adds a daily session with one Start button, and runs every lesson full screen. See docs/SESSION.md. v1.3.0 added the C major fretboard lesson; see docs/LESSON-1.md. This release includes v1.3.0 and applies over v1.2.0 or v1.3.0. No saved data format changes.
 
 Personal guitar fluency trainer for Max's MySpace ecosystem. REF-5/6/7 expands the Studio Modern curriculum to 57 micro-lessons and 179 individual facts, introduces interactive fret and theory diagrams, five teaching games, and adaptive curriculum flashcards with a shared saved schedule. Existing theory, exploration, practice, games, reviews, library, backup, ear training and optional manual cloud features remain. Default standard 24-fret guitar, ten-minute goal and silent mode are unchanged.
 
@@ -38,6 +38,7 @@ Open http://localhost:8000/. To simulate the deployed subpath, serve the parent 
 - tests/: settings, adapter doubles, backup and viewer tests plus service-worker doubles. GitHub Actions checks generated assets and Node tests.
 - STANDARDS.md and AGENTS.md: inherited MySpace platform requirements. Never rename the live app ID casually.
 
+- js/session/: daily session plan, one-fact cards and the full-screen player. See docs/SESSION.md.
 - js/lessons/: full-screen fretboard lessons that record to the curriculum. See docs/LESSON-1.md.
 - js/curriculum/: stable theory-derived starter facts, progressive stages, per-item spaced retention, local study time and transactional persistence. See docs/REF-3-4.md.
 - js/release/: isolated educational audio, ear history, full backup validation, private widget publisher and authenticated manual snapshot transfers.

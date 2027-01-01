@@ -1,6 +1,7 @@
 import {connectStudy} from './curriculum/study-controller.js';
 import {connectCurriculum} from './curriculum/controller.js';
 import {connectPlayer} from './lessons/player.js';
+import {connectSession} from './session/player.js';
 import { connectEar } from './release/ear.js';
 import { connectWidgets } from './release/widgets.js';
 import { connectRelease } from './release/controller.js';
@@ -20,7 +21,7 @@ import { connectViewer } from './viewer.js';
 import { connectRouter } from './router.js';
 import { fillIcons } from './ui.js';
 import { bindDialog,createBackup,previewBackup } from '../vendor/dashboard-core-1.0.0/js/index.js';
-const $=id=>document.getElementById(id),status=s=>{$('status').textContent=s;};
+const $=id=>document.getElementById(id),status=s=>{$('status').textContent=s;$('status').dataset.quiet=String(['Saved locally','Local · ready','Saving…','Opening storage…'].includes(s));};
 const inputs=[...document.querySelectorAll('[data-setting]')], dialog=bindDialog($('settings'));
 let db=null,state=null,busy=false,preview=null,sequence=0,reloadPending=false,channel=null;
 $('version').textContent='Overtone v'+APP.version+' · Theory studio';
@@ -46,8 +47,8 @@ reference=connectReference({openPattern:options=>openWorkspace({...options,tab:'
 for(const b of document.querySelectorAll('[data-workspace]'))b.addEventListener('click',()=>openWorkspace({tab:b.dataset.workspace}));
 let learning,engagement,toolbox,study,trainTab='exercises',currentRoute='home',practiceState={screen:'setup',active:false,busy:false};
 const player=connectPlayer({onCommit:()=>{engagement?.activityChanged();widgets.refresh();},onClose:()=>{course.refresh();study?.refresh();}});
-$('lesson-invite-start').addEventListener('click',()=>player.open('triad-c-major'));
-const course=connectCurriculum({openPlayer:id=>player.open(id),openLearn:()=>{if(location.hash!=='#learn')location.hash='#learn';},onCommit:()=>{engagement?.activityChanged();widgets.refresh();study?.refresh();},openReview:()=>{$('study-legacy-cards').open=false;openTraining('flashcards');}});
+const session=connectSession({openFretboard:(id,options)=>player.open(id,options),onCommit:()=>{course.refresh();study?.refresh();engagement?.activityChanged();widgets.refresh();}});
+const course=connectCurriculum({startSession:()=>session.start(),openLesson:id=>session.openLesson(id)});
 study=connectStudy({onCommit:()=>{course.refresh();engagement?.activityChanged();widgets.refresh();}});
 function paintTrain(){
  const focused=practiceState.screen==='session'||practiceState.screen==='results',view=focused?'exercises':trainTab;
@@ -76,18 +77,15 @@ const guide=connectGuide({openWorkspace,applyPractice});
 engagement=connectEngagement({applyPractice});
 learning=connectLearning({applyPractice,onCommit:()=>{engagement.activityChanged();widgets.refresh();},onData:(cards,meta)=>{toolbox?.setCards(cards);guide.setLearning(meta);widgets.refresh();}});
 toolbox=connectToolbox({practice,openExercise:()=>openTraining('exercises'),reviewCollection:(id,name,keys)=>{const ok=learning.useCollection(id,name,keys);if(ok){openTraining('flashcards');$('study-legacy-cards').open=true;}return ok;},onCollections:items=>learning.syncCollections(items)});
-connectRouter({onRoute:(route,previous)=>{if(previous&&route!=='learn')player.close();currentRoute=route;course.route(route);if(route==='explore'){if(workspace==='fretboard')explorer.refresh();else if(workspace==='shapes')shapes.refresh();}explorer.stopAudio();practice.route(route);learning.route(route);engagement.route(route);toolbox.route(route);paintTrain();$('section-name').textContent=({home:'Today',train:'Practice'})[route]||route[0].toUpperCase()+route.slice(1);if(previous){window.scrollTo(0,0);const heading=document.querySelector('[data-page="'+route+'"] h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}});
+connectRouter({onRoute:(route,previous)=>{if(previous){player.close();session.close();}currentRoute=route;course.route(route);if(route==='explore'){if(workspace==='fretboard')explorer.refresh();else if(workspace==='shapes')shapes.refresh();}explorer.stopAudio();practice.route(route);learning.route(route);engagement.route(route);toolbox.route(route);paintTrain();$('section-name').textContent=({home:'Today',learn:'Path',explore:'Fretboard',train:'More practice',progress:'Progress'})[route];if(previous){window.scrollTo(0,0);const heading=document.querySelector('[data-page="'+route+'"] h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}});
 function paint(){
  const s=state?.settings||defaults();document.documentElement.dataset.theme=s.theme;
  const light=s.theme==='light'||s.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches;
  document.querySelector('meta[name="theme-color"]').content=light?'#F3F4EF':'#151719';
  for(const input of inputs){input.disabled=!state||busy;if(input.type==='checkbox')input.checked=s[input.dataset.setting];else input.value=String(s[input.dataset.setting]);}
  for(const id of ['export','import','recovery'])$(id).disabled=!state||busy;
- $('home-goal').textContent=state?s.dailyMinutes+' minutes':'—';
- $('home-guitar').textContent=state?s.fretCount+' frets · Standard':'—';
- $('home-mode').textContent=state?(s.silent?'Silent':'Sound permitted'):'—';
  $('guitar-config').textContent=state?s.fretCount+' frets · '+(s.orientation==='right'?'Right-handed':'Left-handed')+' · Standard tuning ('+STANDARD_TUNING.join(' ')+')':'Settings unavailable · Standard tuning preview';
- course.setGuitar(s);player.setGuitar(s);study.setGuitar(s);ear.setSilent(!state||s.silent);explorer.setSilent(!state||s.silent);explorer.setGuitar(s);shapes.setGuitar(s);practice.setGuitar(s);engagement.setGoal(s.dailyMinutes);
+ player.setGuitar(s);session.setGuitar(s);study.setGuitar(s);ear.setSilent(!state||s.silent);explorer.setSilent(!state||s.silent);explorer.setGuitar(s);shapes.setGuitar(s);practice.setGuitar(s);engagement.setGoal(s.dailyMinutes);
 }
 async function load(){
  if(!db)return;if(busy){reloadPending=true;return;}
@@ -114,8 +112,8 @@ $('confirm').addEventListener('click',async()=>{if(!preview||busy)return;const p
 $('cancel').addEventListener('click',clearPreview);$('settings').addEventListener('close',clearPreview);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});window.addEventListener('focus',load);
 paint();
-try{db=await openDatabase();practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);player.setDb(db);study.setDb(db);ear.setDb(db);widgets.setDb(db);release.setDb(db);if('BroadcastChannel' in window){channel=new BroadcastChannel('myspace-app-'+APP.id);channel.onmessage=e=>{if(e.data==='full-restored'){location.reload();return;}load();widgets.refresh();};}await load();}
-catch(e){status(e.message);practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);player.setDb(db);study.setDb(db);ear.setDb(db);widgets.setDb(db);release.setDb(db);paint();}
+try{db=await openDatabase();practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);player.setDb(db);session.setDb(db);study.setDb(db);ear.setDb(db);widgets.setDb(db);release.setDb(db);if('BroadcastChannel' in window){channel=new BroadcastChannel('myspace-app-'+APP.id);channel.onmessage=e=>{if(e.data==='full-restored'){location.reload();return;}load();widgets.refresh();};}await load();}
+catch(e){status(e.message);practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);player.setDb(db);session.setDb(db);study.setDb(db);ear.setDb(db);widgets.setDb(db);release.setDb(db);paint();}
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
  navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent='Offline shell ready · Data stays on this device';}).catch(()=>{$('offline').textContent='Offline installation unavailable. Use HTTPS or localhost.';});
 }else $('offline').textContent='Offline installation unavailable in this browser.';

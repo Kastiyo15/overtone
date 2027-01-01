@@ -52,7 +52,7 @@ export function connectEngagement({applyPractice}){
   set('gm-level','Level '+level.level);set('gm-xp',number(level.xp)+' XP');
   set('gm-next-level',number(level.next-level.xp)+' XP to level '+(level.level+1));
   bar('gm-level-bar',level.progress,level.span);
-  set('gm-goal-time',formatDuration(today.ms)+' / '+goal+'m');set('gm-goal-status',goalMet?'Goal reached':'Active study today');
+  set('gm-goal-time',goalMet?'Daily goal reached':Math.floor(today.ms/60000)+' of '+goal+' minutes today');
   bar('gm-goal-bar',today.ms,goalMs);
   set('gm-streak',streak.current+' '+(streak.current===1?'day':'days'));
   set('gm-streak-detail',today.qualified?'Today counted':Math.min(today.engaged,STREAK_TARGET)+' / '+STREAK_TARGET+' distinct activities today');

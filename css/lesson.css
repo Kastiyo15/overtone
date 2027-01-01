@@ -33,6 +33,5 @@ html.lesson-open{overflow:hidden}
 .lesson-done{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:clamp(20px,7dvh,64px) 20px calc(16px + var(--safe-bottom))}.lesson-done p{margin:0;font-size:17px;line-height:1.5;color:var(--ms-muted)}
 .lesson-done ul{list-style:none;margin:22px 0;padding:0}.lesson-done li{display:flex;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:1px solid var(--ot-rule);font-size:18px}.lesson-done li span{color:var(--ms-muted)}
 .lesson-done #lesson-saved{color:var(--ms-text);margin-top:16px}.lesson-end{margin-top:auto;padding-top:22px;display:grid;gap:8px}
-.lesson-invite{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;margin:0 0 22px;background:var(--ms-surface);border-radius:8px}.lesson-invite h2{margin:0 0 3px;font-size:20px;letter-spacing:-.03em;line-height:1.2}.lesson-invite p{margin:0;font-size:14px;color:var(--ms-muted)}.lesson-invite .ms-button{flex:none;min-height:48px;min-width:84px}
 @keyframes neck-in{from{transform:scale(.6);opacity:0}}@keyframes neck-no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @media(max-height:620px){.neck-legend{margin-top:8px}.lesson-text{font-size:16px}}

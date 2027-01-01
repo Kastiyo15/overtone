@@ -3,7 +3,7 @@
 Changes-only over v1.2.0. A trial of the new lesson style: C major on the top three strings, full screen, answered by tapping the neck.
 
 ## Behaviour
-- Opens from Today (Start), or from Learn whenever the C major triad lesson is chosen or recommended.
+- Opens inside the daily session, or from Path. (v1.3.0 opened it from a Start button on Today.)
 - Teach (root, third, fifth) → place the third and fifth → build C major from an empty neck → slide to D major → lower the third for D minor.
 - Right notes outside the top three strings get a pointer, not a miss. A wrong fret or Show me during recall is recorded once per note, and the recall repeats from empty (up to three rounds).
 - Uses the existing facts `triad-c-major:0` and `:1` in `curriculum:v1`. No new saved format. D major and D minor are practice only and do not change saved progress.

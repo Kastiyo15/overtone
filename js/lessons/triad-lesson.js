@@ -1,6 +1,6 @@
 // Fretboard lesson: C major on the top three strings. Pure model; no DOM or storage.
 import {triadShapes,buildChord,createFretboard,positionAt,pitchClassName} from '../theory/index.js';
-import {showNote,STRING_NAMES} from '../curriculum/catalog.js';
+import {showNote} from '../curriculum/catalog.js';
 export const ROLES=Object.freeze(['root','third','fifth']);
 export const FRETS=Object.freeze([3,4,5,6,7]);
 export const STRINGS=Object.freeze([1,2,3,4,5,6]);
@@ -64,4 +64,3 @@ export function next(s){
 }
 export const willRepeat=s=>!!currentStep(s)?.recall&&stepComplete(s)&&s.missed.length>0&&s.rounds<MAX_ROUNDS;
 export const seenFacts=s=>{const step=currentStep(s);return step?.kind==='show'?step.given.filter(r=>FACTS[r]).map(r=>({id:FACTS[r],type:'seen'})):[];};
-export const cellName=(string,fret)=>STRING_NAMES[string]+' string, fret '+fret;
