@@ -10,11 +10,11 @@ export function planAction(course,event,{review=false,at=Date.now()}={}){
  return type?{type,id:event.id,at:Math.max(at,p.lastAt),expectedRevision:course.revision,...(type==='answer'?{answer:q.answer}:{})}:null;
 }
 export function createRecorder({onCommit=()=>{}}={}){
- let db=null,tail=Promise.resolve();
+ let db=null,tail=Promise.resolve(),xp=0;
  async function write(event,options,elapsedMs){
   for(let attempt=0;;attempt++){
    const action=planAction(await readCourse(db),event,options);if(!action)return 0;
-   try{await saveCourse(db,{...action,elapsedMs});return elapsedMs;}catch(e){if(attempt||!/another tab/.test(e.message))throw e;}
+   try{await saveCourse(db,{...action,elapsedMs},{onXP:n=>{xp+=n;}});return elapsedMs;}catch(e){if(attempt||!/another tab/.test(e.message))throw e;}
   }
  }
  return {
@@ -26,6 +26,6 @@ export function createRecorder({onCommit=()=>{}}={}){
    tail=tail.then(async ok=>{let left=Math.round(Math.min(120000,Math.max(0,elapsedMs)));for(const event of events)left-=await write(event,options,left);onCommit();return ok!==false;}).catch(()=>false);
    return tail;
   },
-  settled(){return tail;},reset(){tail=Promise.resolve(true);}
+  settled(){return tail;},reset(){tail=Promise.resolve(true);xp=0;},earned(){return xp;}
  };
 }

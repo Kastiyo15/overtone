@@ -1,4 +1,6 @@
-# Overtone — Today and Path (v1.4.0)
+# Overtone — XP and streaks (v1.7.0)
+
+Lessons and games now earn XP and count towards streaks. See docs/REWARDS.md. Applies over v1.2.0 or later.
 
 v1.4.0 cuts five tabs to three (Today, Path, Fretboard), adds a daily session with one Start button, and runs every lesson full screen. See docs/SESSION.md. v1.3.0 added the C major fretboard lesson; see docs/LESSON-1.md. This release includes v1.3.0 and applies over v1.2.0 or v1.3.0. No saved data format changes.
 

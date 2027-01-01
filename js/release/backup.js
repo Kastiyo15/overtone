@@ -5,8 +5,9 @@ import {TOOLBOX_KEY,validToolbox} from '../toolbox/model.js';
 import {validSession} from '../practice/session.js';
 import {validLearning,validCard,validReviewEvent} from '../learning/model.js';
 import {EAR_KEY,validEar} from './ear.js';
+import {REWARDS_KEY,validRewards} from '../rewards/model.js';
 export const LIMIT=20*1024*1024, NAMES=['settings','sessions','attempts','reviews'];
-const validators={profile:validState,[TOOLBOX_KEY]:validToolbox,[EAR_KEY]:validEar,[COURSE_KEY]:validCourse};
+const validators={profile:validState,[TOOLBOX_KEY]:validToolbox,[EAR_KEY]:validEar,[COURSE_KEY]:validCourse,[REWARDS_KEY]:validRewards};
 const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
 function stable(v){return Array.isArray(v)?'['+v.map(stable).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}':JSON.stringify(v);}
 export const fingerprint=b=>stable(Object.fromEntries(NAMES.map(n=>[n,[...b.stores[n]].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0)])));

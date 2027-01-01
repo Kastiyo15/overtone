@@ -45,6 +45,7 @@ export function connectPlayer({onCommit=()=>{},onClose=()=>{}}={}){
   $('lesson-saved').textContent='Saving…';if(focus)$('lesson-done-title').focus({preventScroll:true});
   const ok=await recorder.settled(),finished=state;let text='Your progress could not be saved on this device.';
   if(ok!==false)try{const course=await recorder.read(),rows=lesson.facts.map(id=>itemProgress(course,id));text=rows.every(r=>r.stage>=3)?dueText(Math.min(...rows.map(r=>r.dueAt))):'This needs another go. Open the lesson again when you’re ready.';}catch{}
+  if(ok!==false&&recorder.earned())text='+'+recorder.earned()+' XP. '+text;
   if(isDone(state)&&state===finished)$('lesson-saved').textContent=text;
  }
  function apply(r){
@@ -59,7 +60,7 @@ export function connectPlayer({onCommit=()=>{},onClose=()=>{}}={}){
  $('lesson-help').addEventListener('click',()=>{const r=reveal(state);if(!r.role)return;state=r.state;message='';picked=null;save(r.events);render();if(stepComplete(state))$('lesson-next').focus({preventScroll:true});});
  $('lesson-again').addEventListener('click',()=>begin(false));
  for(const id of ['lesson-close','lesson-exit'])$(id).addEventListener('click',()=>dialog.close());
- dialog.addEventListener('close',()=>{document.documentElement.classList.remove('lesson-open');const back=opener,exit=onExit,done=isDone(state);opener=onExit=null;recorder.settled().then(()=>{onClose();exit?.(done);});if(back?.isConnected)back.focus({preventScroll:true});});
+ dialog.addEventListener('close',()=>{document.documentElement.classList.remove('lesson-open');const back=opener,exit=onExit,done=isDone(state);opener=onExit=null;recorder.settled().then(()=>{onClose();exit?.(done,recorder.earned());});if(back?.isConnected)back.focus({preventScroll:true});});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)since=performance.now();});
  return {
   setDb(v){recorder.setDb(v);},setGuitar(s){left=s.orientation==='left';if(dialog.open)render();},

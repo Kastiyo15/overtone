@@ -1,3 +1,4 @@
+import {fakeDb} from './fake-db.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -52,13 +53,6 @@ test('reject invalid transitions, stale revisions, invalid IDs, malformed record
  assert.throws(()=>applyCourse(s,{type:'introduce',id,at,expectedRevision:0,elapsedMs:-1}),/duration/);
  assert.equal(step(s,id,at,null,999999).days[courseDay(at)].ms,120000);
 });
-function fakeDb(initial){
- let saved=initial;return {get saved(){return saved;},transaction(stores,mode){
-  assert.deepEqual(stores,['settings']);let staged=saved,aborted=false;
-  const tx={abort(){aborted=true;queueMicrotask(()=>tx.onabort?.());},objectStore(){return {get(key){assert.equal(key,COURSE_KEY);const req={};queueMicrotask(()=>{req.result=structuredClone(saved);req.onsuccess?.();if(!aborted){if(mode==='readwrite')saved=staged;tx.oncomplete?.();}});return req;},put(value,key){assert.equal(key,COURSE_KEY);staged=structuredClone(value);}};}};
-  return tx;
- }};
-}
 test('course storage is additive, transactional, stale-safe and fails closed',async()=>{
  const db=fakeDb(),id=LESSONS[0].items[0];assert.deepEqual(await readCourse(db),blankCourse());const n=await saveCourse(db,{id,type:'introduce',expectedRevision:0,at});assert.deepEqual(await readCourse(db),n);
  await assert.rejects(saveCourse(db,{id,type:'introduce',expectedRevision:0,at}),/changed/);assert.deepEqual(db.saved,n);

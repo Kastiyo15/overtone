@@ -3,6 +3,8 @@ import {connectCurriculum} from './curriculum/controller.js';
 import {connectPlayer} from './lessons/player.js';
 import {connectSession} from './session/player.js';
 import {connectGames} from './games/player.js';
+import {allBests,saveBests} from './games/best.js';
+import {saveGameReward,syncBests} from './rewards/store.js';
 import { connectEar } from './release/ear.js';
 import { connectWidgets } from './release/widgets.js';
 import { connectRelease } from './release/controller.js';
@@ -49,7 +51,9 @@ for(const b of document.querySelectorAll('[data-workspace]'))b.addEventListener(
 let learning,engagement,toolbox,study,trainTab='exercises',currentRoute='home',practiceState={screen:'setup',active:false,busy:false};
 const player=connectPlayer({onCommit:()=>{engagement?.activityChanged();widgets.refresh();},onClose:()=>{course.refresh();study?.refresh();}});
 const session=connectSession({openFretboard:(id,options)=>player.open(id,options),onCommit:()=>{course.refresh();study?.refresh();engagement?.activityChanged();widgets.refresh();}});
-const games=connectGames();
+// Game XP and bests go through the saved ledger, so full backups carry both.
+async function keepBests(){if(!db)return;try{const r=await syncBests(db,allBests());saveBests(r.bests);}catch{}}
+const games=connectGames({onBests:()=>keepBests(),onReward:async reward=>{if(!db)return 0;const {gain}=await saveGameReward(db,reward);if(gain){engagement?.activityChanged();widgets.refresh();}return gain;}});
 const course=connectCurriculum({startSession:()=>session.start(),openLesson:id=>session.openLesson(id)});
 study=connectStudy({onCommit:()=>{course.refresh();engagement?.activityChanged();widgets.refresh();}});
 function paintTrain(){
@@ -87,7 +91,7 @@ function paint(){
  for(const input of inputs){input.disabled=!state||busy;if(input.type==='checkbox')input.checked=s[input.dataset.setting];else input.value=String(s[input.dataset.setting]);}
  for(const id of ['export','import','recovery'])$(id).disabled=!state||busy;
  $('guitar-config').textContent=state?s.fretCount+' frets · '+(s.orientation==='right'?'Right-handed':'Left-handed')+' · Standard tuning ('+STANDARD_TUNING.join(' ')+')':'Settings unavailable · Standard tuning preview';
- player.setGuitar(s);session.setGuitar(s);games.setGuitar(s);study.setGuitar(s);ear.setSilent(!state||s.silent);explorer.setSilent(!state||s.silent);explorer.setGuitar(s);shapes.setGuitar(s);practice.setGuitar(s);engagement.setGoal(s.dailyMinutes);
+ player.setGuitar(s);session.setGuitar(s);games.setGuitar(s);study.setGuitar(s);ear.setSilent(!state||s.silent);explorer.setSilent(!state||s.silent);explorer.setGuitar(s);shapes.setGuitar(s);practice.setGuitar(s);engagement.setGuitar(s);engagement.setGoal(s.dailyMinutes);
 }
 async function load(){
  if(!db)return;if(busy){reloadPending=true;return;}
@@ -114,7 +118,7 @@ $('confirm').addEventListener('click',async()=>{if(!preview||busy)return;const p
 $('cancel').addEventListener('click',clearPreview);$('settings').addEventListener('close',clearPreview);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});window.addEventListener('focus',load);
 paint();
-try{db=await openDatabase();practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);player.setDb(db);session.setDb(db);study.setDb(db);ear.setDb(db);widgets.setDb(db);release.setDb(db);if('BroadcastChannel' in window){channel=new BroadcastChannel('myspace-app-'+APP.id);channel.onmessage=e=>{if(e.data==='full-restored'){location.reload();return;}load();widgets.refresh();};}await load();}
+try{db=await openDatabase();practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);player.setDb(db);session.setDb(db);study.setDb(db);ear.setDb(db);widgets.setDb(db);release.setDb(db);keepBests();if('BroadcastChannel' in window){channel=new BroadcastChannel('myspace-app-'+APP.id);channel.onmessage=e=>{if(e.data==='full-restored'){location.reload();return;}load();widgets.refresh();};}await load();}
 catch(e){status(e.message);practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);player.setDb(db);session.setDb(db);study.setDb(db);ear.setDb(db);widgets.setDb(db);release.setDb(db);paint();}
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
  navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent='Offline shell ready · Data stays on this device';}).catch(()=>{$('offline').textContent='Offline installation unavailable. Use HTTPS or localhost.';});

@@ -8,6 +8,9 @@ function read(storage){
  if(!data||data.version!==1||typeof data.best!=='object'||!data.best||Object.values(data.best).some(v=>!Number.isFinite(v)||v<0))throw Error('Unreadable or newer');
  return data;
 }
+export function allBests(storage=safeStorage()){try{return read(storage).best;}catch{return {};}}
+// Restores bests carried by a backup. Unreadable data is never overwritten.
+export function saveBests(best,storage=safeStorage()){try{read(storage);storage.setItem(KEY,JSON.stringify({version:1,best}));}catch{}}
 export function bestFor(id,storage=safeStorage()){
  try{const v=read(storage).best[id];return v===undefined?null:v;}catch{return null;}
 }

@@ -1,3 +1,4 @@
+import {fakeDb} from './fake-db.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -49,9 +50,9 @@ test('spaced reviews only count from an empty neck, and early replays leave the 
  const reviewed=play(learned,{review:true,when:at+DAY});for(const id of ids){assert.equal(itemProgress(reviewed,id).stage,4);assert.equal(itemProgress(reviewed,id).reviews,1);}
 });
 test('recorder saves in order and reports a failed save',async()=>{
- let saved;const db={transaction(stores,mode){let staged=saved,aborted=false;const tx={abort(){aborted=true;queueMicrotask(()=>tx.onabort?.());},objectStore:()=>({get(key){assert.equal(key,COURSE_KEY);const r={};queueMicrotask(()=>{r.result=structuredClone(saved);r.onsuccess();if(!aborted){if(mode==='readwrite')saved=staged;tx.oncomplete();}});return r;},put(v){staged=structuredClone(v);}})};return tx;}};
+ const db=fakeDb();
  const r=createRecorder();r.setDb(db);r.record(ids.map(id=>({id,type:'seen'})),{},900);r.record(ids.map(id=>({id,type:'guided'})),{},500);assert.equal(await r.record(ids.map(id=>({id,type:'recalled'})),{},400),true);
- assert(ids.every(id=>itemProgress(saved,id).stage===3));assert.equal(Object.values(saved.days)[0].ms,1800);
+ assert(ids.every(id=>itemProgress(db.saved,id).stage===3));assert.equal(Object.values(db.saved.days)[0].ms,1800);
  r.reset();r.setDb({transaction(){throw Error('offline');}});assert.equal(await r.record([{id:ids[0],type:'seen'}],{},0),false);
 });
 test('open string and fret 12 are both right, and wrong-spelling twins are not offered',()=>{

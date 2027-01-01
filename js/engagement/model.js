@@ -1,6 +1,8 @@
 // GTR-7 read-only rewards and statistics. No mutable XP wallet or duplicate award writes.
 import {validSession,questionsFor} from '../practice/session.js';
 import {cardSpec,TOPIC_IDS,validReviewEvent} from '../learning/model.js';
+import {LESSONS} from '../curriculum/catalog.js';
+import {seedRewards,recalledToday,PAST_DAY_ACTIONS} from '../rewards/model.js';
 const DAY=86400000,MIN=60000,MAX_ITEM=2*MIN;
 export const STREAK_TARGET=5,CHALLENGE_TARGET=5,CHALLENGE_XP=25;
 export function dayKey(ms){
@@ -41,10 +43,10 @@ export function collectActivity(sessions,ratings,cache=new Map()){
  }
  return {attempts,reviews,completed};
 }
-function makeDay(key){return {key,topic:dailyTopic(key),attempted:0,correct:0,reviewed:0,ms:0,engaged:new Set(),challenge:new Set(),quizXP:new Map(),reviewXP:new Set()};}
+function makeDay(key){return {key,topic:dailyTopic(key),attempted:0,correct:0,reviewed:0,ms:0,engaged:new Set(),challenge:new Set(),quizXP:new Map(),reviewXP:new Set(),lessonXP:0,past:false};}
 function summarizeDay(d){
  const challenge=d.challenge.size,quizXP=[...d.quizXP.values()].reduce((a,b)=>a+b,0);
- return {key:d.key,topic:d.topic,attempted:d.attempted,correct:d.correct,reviewed:d.reviewed,ms:d.ms,engaged:d.engaged.size,challenge,challengeDone:challenge>=CHALLENGE_TARGET,qualified:d.engaged.size>=STREAK_TARGET,xp:quizXP+3*d.reviewXP.size+(challenge>=CHALLENGE_TARGET?CHALLENGE_XP:0)};
+ return {key:d.key,topic:d.topic,attempted:d.attempted,correct:d.correct,reviewed:d.reviewed,ms:d.ms,engaged:d.engaged.size,challenge,challengeDone:challenge>=CHALLENGE_TARGET,qualified:d.past||d.engaged.size>=STREAK_TARGET,xp:d.lessonXP+quizXP+3*d.reviewXP.size+(challenge>=CHALLENGE_TARGET?CHALLENGE_XP:0)};
 }
 function streaks(days,today){
  const qualified=new Set(days.filter(d=>d.qualified).map(d=>d.key));
@@ -71,19 +73,32 @@ export function summarizeActivity(activity,now=Date.now(),goalMinutes=10){
   if(r.at>now)continue;const d=get(dayKey(r.at)),spent=Math.min(MAX_ITEM,Math.max(0,r.elapsedMs));ms+=spent;d.ms+=spent;reviewed++;d.reviewed++;d.engaged.add(r.key);d.reviewXP.add(r.key);uniqueReviewed.add(r.key);
  }
  for(const [key,v] of Object.entries(activity.courseDays||{})){if(key>today||!Number.isFinite(v.ms)||v.ms<0)continue;get(key).ms+=v.ms;ms+=v.ms;}
+ // Lessons and games. Without a ledger yet, show what the first one will contain.
+ const course=activity.course,rewards=activity.rewards||seedRewards(course,now);
+ for(const [key,v] of Object.entries(rewards.days)){if(key>today)continue;const d=get(key);d.lessonXP+=v.xp;for(const mark of recalledToday(v))d.engaged.add(mark);}
+ // Lesson days from before XP existed still count towards a streak.
+ for(const [key,v] of Object.entries(activity.courseDays||{}))if(key<=today&&key<rewards.since&&v.actions>=PAST_DAY_ACTIONS)get(key).past=true;
  const days=[...map.values()].map(summarizeDay).sort((a,b)=>a.key.localeCompare(b.key));
  const current=days.find(d=>d.key===today)||summarizeDay(makeDay(today));
- const xp=days.reduce((sum,d)=>sum+d.xp,0),streak=streaks(days,today),challenges=days.filter(d=>d.challengeDone).length;
- const stats={answered,correct,unaided,skipped,reviewed,ms,completed:activity.completed,accuracy:answered?Math.round(correct/answered*100):null,independentAccuracy:answered?Math.round(unaided/answered*100):null,activeDays:days.filter(d=>d.qualified).length,challenges};
+ const xp=rewards.start+days.reduce((sum,d)=>sum+d.xp,0),streak=streaks(days,today),challenges=days.filter(d=>d.challengeDone).length;
+ const facts=Object.values(course?.items||{}),learned=facts.filter(p=>p.stage>=3).length,retained=facts.filter(p=>p.stage===4).length;
+ const lessonsDone=course?LESSONS.filter(l=>l.items.every(id=>course.items[id]?.stage>=3)).length:0;
+ const stats={learned,retained,answered,correct,unaided,skipped,reviewed,ms,completed:activity.completed,accuracy:answered?Math.round(correct/answered*100):null,independentAccuracy:answered?Math.round(unaided/answered*100):null,activeDays:days.filter(d=>d.qualified).length,challenges};
  const achievements=[
-  badge('first','First steps','Answer your first practice question.',answered,1),
-  badge('recall25','Building fluency','Recall 25 distinct questions without hints.',uniqueCorrect.size,25),
+  badge('first','First steps','Answer your first question or learn your first fact.',answered+learned,1),
+  badge('recall25','Building fluency','Recall 25 distinct questions or facts without hints.',uniqueCorrect.size+learned,25),
   badge('review25','Memory keeper','Review 25 distinct flashcards.',uniqueReviewed.size,25),
   badge('streak3','Finding rhythm','Practise on 3 consecutive qualified days.',streak.best,3),
   badge('streak7','In the groove','Practise on 7 consecutive qualified days.',streak.best,7),
   badge('challenge3','Daily discipline','Complete 3 daily challenges.',challenges,3),
   badge('focus10','Focused practice','Record 10 minutes of active study in one day.',Math.floor(days.reduce((max,d)=>Math.max(max,d.ms),0)/MIN),10),
-  badge('xp500','Rising musician','Earn 500 XP.',xp,500)
+  badge('xp500','Rising musician','Earn 500 XP.',xp,500),
+  badge('lesson1','Off the mark','Learn every fact in one lesson.',lessonsDone,1),
+  badge('lesson10','Ten down','Learn ten lessons.',lessonsDone,10),
+  badge('facts100','Neck knowledge','Learn 100 facts.',learned,100),
+  badge('retain25','It stuck','Remember 25 facts a day or more later.',retained,25),
+  badge('streak30','Daily player','Practise on 30 consecutive qualified days.',streak.best,30),
+  badge('xp2000','Seasoned','Earn 2,000 XP.',xp,2000)
  ];
  const history=Array.from({length:14},(_,i)=>{const key=shiftDay(today,i-13);return days.find(d=>d.key===key)||summarizeDay(makeDay(key));});
  const goalMs=goalMinutes*MIN;

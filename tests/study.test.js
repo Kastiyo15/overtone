@@ -1,3 +1,4 @@
+import {fakeDb} from './fake-db.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -51,12 +52,6 @@ test('visuals conceal independent target and direct fret controls respect orient
   const buttons=all(host).filter(n=>n.tag==='button');assert.equal(buttons.length,13);assert.equal(buttons[0].attrs['aria-label'],'Fret 12');assert.equal(buttons.at(-1).attrs['aria-label'],'Fret 0');buttons[9].click();assert.equal(selected,'3');
  }finally{globalThis.document=old;}
 });
-function fakeDb(initial){
- let saved=initial;return {get saved(){return saved;},transaction(stores,mode){
-  assert.deepEqual(stores,['settings']);let staged=saved,aborted=false;
-  const tx={abort(){aborted=true;queueMicrotask(()=>tx.onabort?.());},objectStore(){return {get(key){assert.equal(key,COURSE_KEY);const req={};queueMicrotask(()=>{req.result=structuredClone(saved);req.onsuccess?.();if(!aborted){if(mode==='readwrite')saved=staged;tx.oncomplete?.();}});return req;},put(value,key){assert.equal(key,COURSE_KEY);staged=structuredClone(value);}};}};return tx;
- }};
-}
 test('actual study controller: new game introduces before asking, stores answers, then deck resumes same fact',async()=>{
  const oldDoc=globalThis.document,oldWin=globalThis.window,els=new Map(),listeners={};globalThis.document={hidden:false,createElement:fakeEl,getElementById(id){if(!els.has(id))els.set(id,fakeEl());return els.get(id);},addEventListener(k,fn){listeners[k]=fn;}};globalThis.window={addEventListener(){}};
  const id=LESSONS[0].items[0],db=fakeDb(),tick=()=>new Promise(r=>setImmediate(r)),$=id=>document.getElementById(id);

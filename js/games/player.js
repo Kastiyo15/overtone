@@ -1,6 +1,7 @@
 // Full-screen games. Rules live in engine.js; this file only draws and listens.
 import * as G from './engine.js';
-import {bestFor,record} from './best.js';
+import {bestFor,record,allBests} from './best.js';
+import {XP,huntReward} from '../rewards/model.js';
 import {createNeck,legend} from '../lessons/neck.js';
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
@@ -12,11 +13,17 @@ export const GAMES=Object.freeze({
 const MISS_SECONDS=3;
 const seconds=ms=>(ms/1000).toFixed(1)+' s';
 const misses=n=>n===0?'no misses':n===1?'1 miss':n+' misses';
-export function connectGames({random=Math.random}={}){
+export function connectGames({random=Math.random,onReward=async()=>0,onBests=()=>{}}={}){
  const dialog=$('game-player'),necks=[createNeck($('game-neck'),{onTap:press}),createNeck($('game-neck-2'),{onTap:press})];
  let game='hunt',phase='setup',state=null,left=false,message='',opener=null;
- let note='C',timed=false,set='known',elapsed=0,since=null,ticker=null,queue=[],round=0,clean=0,routeAt=0,summary=null;
+ let note='C',timed=false,set='known',elapsed=0,since=null,ticker=null,queue=[],round=0,clean=0,routeAt=0,summary=null,earned=0,screen=0;
  const time=()=>elapsed+(since===null?0:performance.now()-since);
+ // XP arrives after the save; it is only shown if the same screen is still up.
+ function award(reward){
+  if(!reward)return;const mine=screen;
+  Promise.resolve(onReward(reward)).then(gain=>{if(gain&&mine===screen){earned+=gain;footer();}}).catch(()=>{});
+ }
+ function bestReward(r){onBests(allBests());if(r.saved&&r.improved&&r.previous!==null)award({item:'best:'+game,amount:XP.best});}
  function clock(running){
   if(since!==null){elapsed+=performance.now()-since;since=null;}
   clearInterval(ticker);ticker=null;
@@ -77,6 +84,7 @@ export function connectGames({random=Math.random}={}){
   else if(game==='hunt'){say.textContent=summary.title;detail.textContent=summary.text;next.textContent='Play again';}
   else if(game==='build'){say.textContent=state.helped?'One way to play it':G.inversionName(state.placed);detail.textContent=state.chord.name+' = '+state.chord.tones.map(t=>t.note).join(', ')+'.';next.textContent=round+1<queue.length?'Next chord':'See score';}
   else{say.textContent=state.helped?'The closest shape':'Closest possible';const moved=G.movement(state.from,state.placed);detail.textContent=moved?'Your fingers moved '+G.frets(moved)+' in total.':'Nothing had to move.';next.textContent=G.closestLast(state)?'See score':'Next chord';}
+  if(earned&&(solved||phase==='done'))detail.textContent+=' +'+earned+' XP';
   $('game-foot').dataset.state=good?'right':message&&!solved?'wrong':'';
   $('game-again').hidden=!(phase==='done'||solved&&game==='hunt');
  }
@@ -94,11 +102,12 @@ export function connectGames({random=Math.random}={}){
   clock(false);
   if(state.helped){summary={title:'Take a good look',text:'A shown run doesn’t count towards your best.'};return;}
   const score=timed?Math.round(elapsed+state.misses*MISS_SECONDS*1000):state.misses,r=record(huntId(),score),fmt=v=>timed?seconds(v):misses(v);
+  award(huntReward(note,state.misses));bestReward(r);
   summary={title:(r.improved&&r.previous!==null?'New best: ':'')+(timed?seconds(score):state.misses?misses(score):'Clean run'),
    text:!r.saved?'This best could not be saved on this device.':r.previous===null?'That’s your first score for '+note+'.':r.improved?'You beat '+fmt(r.previous)+'.':'Your best is '+fmt(r.best)+'.'};
  }
  function finishScore(id,score,of,unit){
-  const r=record(id,score,{higher:true});
+  const r=record(id,score,{higher:true});bestReward(r);
   summary={title:score+' of '+of+' '+unit+' first try',text:!r.saved?'This best could not be saved on this device.':r.previous!==null&&r.improved?'That’s a new best.':'Your best is '+r.best+'.'};
   phase='done';
  }
@@ -106,6 +115,7 @@ export function connectGames({random=Math.random}={}){
   if(r.result==='ignored')return false;
   state=r.state;message=r.message;
   if(game==='hunt'&&G.huntDone(state))finishHunt();
+  else if(game!=='hunt'&&isSolved()&&!state.helped&&!state.misses)award({item:game==='build'?'build:'+state.chord.symbol:'closest:'+state.route[state.step]+'-'+state.chord.symbol,amount:XP.shape});
   render();if(isSolved())$('game-next').focus({preventScroll:true});return true;
  }
  function press(string,fret){
@@ -115,7 +125,7 @@ export function connectGames({random=Math.random}={}){
   if(apply(r)&&['wrong','far'].includes(r.result))necks[game==='hunt'&&fret>5?1:0].flash(string,fret);
  }
  function start(){
-  message='';summary=null;phase='play';
+  message='';summary=null;phase='play';earned=0;screen++;
   if(game==='hunt'){state=G.startHunt(note);elapsed=0;since=null;clock(timed);}
   else if(game==='build'){queue=G.pickChords(set,random);round=0;clean=0;state=G.startBuild(queue[0]);}
   else{state=G.startClosest(G.ROUTES[routeAt%G.ROUTES.length]);routeAt++;}
@@ -125,6 +135,7 @@ export function connectGames({random=Math.random}={}){
   message='';
   if(phase!=='play'||game==='hunt'){start();return;}
   if(!isSolved())return;
+  earned=0;screen++;
   if(game==='build'){
    if(!state.helped&&!state.misses)clean++;
    if(++round<queue.length)state=G.startBuild(queue[round]);else finishScore('build:'+set,clean,queue.length,'chords');
@@ -142,7 +153,7 @@ export function connectGames({random=Math.random}={}){
   const reveal={hunt:G.huntReveal,build:G.buildReveal,closest:G.closestReveal}[game];
   apply({state:reveal(state),result:'shown',message:''});
  });
- $('game-again').addEventListener('click',()=>{phase='setup';message='';render();focusTitle();});
+ $('game-again').addEventListener('click',()=>{phase='setup';message='';earned=0;screen++;render();focusTitle();});
  $('game-close').addEventListener('click',()=>dialog.close());
  dialog.addEventListener('close',()=>{clock(false);document.documentElement.classList.remove('lesson-open');const back=opener;opener=null;if(back?.isConnected)back.focus({preventScroll:true});});
  document.addEventListener('visibilitychange',()=>{if(dialog.open&&game==='hunt'&&phase==='play'&&timed&&!G.huntDone(state))clock(!document.hidden);});
@@ -150,7 +161,7 @@ export function connectGames({random=Math.random}={}){
   setGuitar(s){left=s.orientation==='left';if(dialog.open)render();},
   open(id){
    if(!Object.hasOwn(GAMES,id)||dialog.open)return false;
-   opener=document.activeElement;game=id;phase='setup';state=null;message='';
+   opener=document.activeElement;game=id;earned=0;screen++;phase='setup';state=null;message='';
    dialog.setAttribute('aria-label',GAMES[id].name);dialog.showModal();document.documentElement.classList.add('lesson-open');render();focusTitle();return true;
   },
   close(){if(dialog.open)dialog.close();}

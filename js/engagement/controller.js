@@ -1,11 +1,13 @@
 import {TOPICS} from '../practice/questions.js';
 import {collectActivity,summarizeActivity,formatDuration,STREAK_TARGET,CHALLENGE_TARGET,CHALLENGE_XP} from './model.js';
 import {readActivity} from './store.js';
+import {ITEMS} from '../curriculum/catalog.js';
+import {neckMastery} from '../rewards/model.js';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const number=n=>n.toLocaleString();
 export function connectEngagement({applyPractice}){
- let db=null,goal=10,activity=null,snapshot=null,busy=false,pending=false,failed=false,route='',announce=false,midnight=null,toast=null;
+ let db=null,goal=10,activity=null,snapshot=null,busy=false,pending=false,failed=false,route='',announce=false,midnight=null,toast=null,left=false;
  const cache=new Map();
  function set(id,text){$(id).textContent=text;}
  function bar(id,value,max){const b=$(id);b.max=Math.max(1,max);b.value=Math.min(value,max);}
@@ -20,7 +22,7 @@ export function connectEngagement({applyPractice}){
   set('gm-history-scale','Scale '+formatDuration(max));
   for(const d of list){
    const col=el('div',undefined,'gm-day');
-   col.title=d.key+' · '+formatDuration(d.ms)+' · '+d.engaged+' distinct activities';
+   col.title=d.key+' · '+formatDuration(d.ms)+' · '+d.engaged+' recalls and answers';
    col.setAttribute('role','img');col.setAttribute('aria-label',col.title);
    const track=el('div',undefined,'gm-day-track'),fill=el('i');
    fill.style.height=Math.max(d.ms?3:0,100*d.ms/max)+'%';
@@ -40,6 +42,15 @@ export function connectEngagement({applyPractice}){
   }
   set('gm-achievement-count',list.filter(a=>a.unlocked).length+' / '+list.length+' unlocked');
  }
+ const LEVELS=['new','learning','learned','retained'],STRINGS=['E','B','G','D','A','E'];
+ function drawMap(){
+  const host=$('gm-map'),grid=neckMastery(activity.course,ITEMS),frets=[...grid[0].keys()],order=left?[...frets].reverse():frets;
+  const label=el('span','','gm-map-name'),head=[label,...order.map(f=>el('span',[0,3,5,7,9,12].includes(f)?String(f):'','gm-map-fret'))];
+  const cells=grid.flatMap((row,s)=>[el('span',STRINGS[s],'gm-map-name'),...order.map(f=>{const c=el('i');c.dataset.level=LEVELS[row[f]];return c;})]);
+  if(left){head.push(head.shift());for(let s=0;s<6;s++){const i=s*14;cells.splice(i,14,...cells.slice(i+1,i+14),cells[i]);}}
+  host.dataset.left=String(left);host.replaceChildren(...head,...cells);
+  const all=grid.flat();host.setAttribute('aria-label',all.filter(v=>v>=2).length+' of '+all.length+' positions from open to fret 12 learned');
+ }
  function render(){
   const loaded=activity&&!failed;
   $('gm-challenge-start').disabled=!loaded;
@@ -52,10 +63,11 @@ export function connectEngagement({applyPractice}){
   set('gm-level','Level '+level.level);set('gm-xp',number(level.xp)+' XP');
   set('gm-next-level',number(level.next-level.xp)+' XP to level '+(level.level+1));
   bar('gm-level-bar',level.progress,level.span);
+  set('gm-home-streak',(streak.current?streak.current+'-day streak':'No streak yet')+' · '+(today.qualified?'today counted':(STREAK_TARGET-today.engaged)+' more to count today')+' · '+number(today.xp)+' XP today');
   set('gm-goal-time',goalMet?'Daily goal reached':Math.floor(today.ms/60000)+' of '+goal+' minutes today');
   bar('gm-goal-bar',today.ms,goalMs);
   set('gm-streak',streak.current+' '+(streak.current===1?'day':'days'));
-  set('gm-streak-detail',today.qualified?'Today counted':Math.min(today.engaged,STREAK_TARGET)+' / '+STREAK_TARGET+' distinct activities today');
+  set('gm-streak-detail',today.qualified?'Today counted':Math.min(today.engaged,STREAK_TARGET)+' / '+STREAK_TARGET+' recalls today');
   set('gm-challenge-topic',TOPICS[today.topic]);set('gm-challenge-description','Recall '+CHALLENGE_TARGET+' different questions in this topic without hints.');
   set('gm-challenge-count',Math.min(today.challenge,CHALLENGE_TARGET)+' / '+CHALLENGE_TARGET);
   set('gm-challenge-reward',today.challengeDone?'Completed · +'+CHALLENGE_XP+' XP':'+'+CHALLENGE_XP+' XP on completion');
@@ -64,7 +76,7 @@ export function connectEngagement({applyPractice}){
   set('gm-total-xp',number(level.xp));set('gm-best-streak',number(streak.best)+'d');set('gm-total-time',formatDuration(stats.ms));
   set('gm-total-answers',number(stats.answered));set('gm-total-reviews',number(stats.reviewed));set('gm-total-sessions',number(stats.completed));
   set('gm-accuracy',stats.accuracy===null?'—':stats.accuracy+'%');set('gm-challenges',number(stats.challenges));
-  drawHistory(history);drawAchievements(achievements);
+  drawHistory(history);drawAchievements(achievements);drawMap();
  }
  function schedule(){
   clearTimeout(midnight);if(document.hidden)return;
@@ -78,7 +90,7 @@ export function connectEngagement({applyPractice}){
   busy=true;const notify=announce;announce=false;
   try{
    const raw=await readActivity(db),before=snapshot;
-   activity={...collectActivity(raw.sessions,raw.ratings,cache),courseDays:raw.courseDays};failed=false;render();
+   activity={...collectActivity(raw.sessions,raw.ratings,cache),courseDays:raw.courseDays,course:raw.course,rewards:raw.rewards};failed=false;render();
    if(notify&&before&&snapshot.level.xp>before.level.xp){
     const gain=snapshot.level.xp-before.level.xp,unlocked=snapshot.achievements.filter(a=>a.unlocked&&!before.achievements.find(b=>b.id===a.id)?.unlocked);
     announceXP('+'+number(gain)+' XP'+(snapshot.level.level>before.level.level?' · Level '+snapshot.level.level:unlocked.length?' · '+unlocked[0].name+' unlocked':''));
@@ -90,5 +102,5 @@ export function connectEngagement({applyPractice}){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(midnight);else{refresh();schedule();}});
  window.addEventListener('focus',()=>refresh());
  render();
- return {setDb(value){db=value;if(db)refresh();else{failed=true;render();}},setGoal(value){goal=value;render();},route(value){route=value;if(['home','progress','train','learn'].includes(route))refresh();},activityChanged(){refresh({reward:true});}};
+ return {setDb(value){db=value;if(db)refresh();else{failed=true;render();}},setGoal(value){goal=value;render();},setGuitar(s){left=s.orientation==='left';render();},route(value){route=value;if(['home','progress','train','learn'].includes(route))refresh();},activityChanged(){refresh({reward:true});}};
 }

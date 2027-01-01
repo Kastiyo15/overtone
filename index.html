@@ -29,7 +29,7 @@
     <p id="home-date" class="today-date"></p><h1 id="today-title">Today</h1><p id="today-copy">Opening your progress…</p>
     <ol id="today-plan" class="today-plan"></ol>
     <div class="today-foot">
-     <div id="gm-home-content" class="today-goal-line" hidden><span id="gm-goal-time"></span><progress id="gm-goal-bar" value="0" max="100" aria-label="Daily study goal"></progress></div>
+     <div id="gm-home-content" class="today-goal-line" hidden><span id="gm-home-streak"></span><span id="gm-goal-time"></span><progress id="gm-goal-bar" value="0" max="100" aria-label="Daily study goal"></progress></div>
      <p class="muted small gm-status" id="gm-home-status" role="status"></p>
      <button type="button" class="ms-button ms-button--primary" id="today-start" disabled>Start</button>
      <div class="today-games"><h2>Games</h2><div><button type="button" data-game="hunt">Fret Hunt</button><button type="button" data-game="build">Shape Builder</button><button type="button" data-game="closest">Closest Chord</button></div></div>
@@ -266,7 +266,8 @@
     <p class="muted small gm-status" id="gm-progress-status" role="status"></p>
     <div id="gm-progress-content" hidden>
      <div class="gm-today-grid"><article class="panel gm-metric"><div class="gm-metric-top"><span class="muted small" id="gm-level">Level —</span><strong class="gm-accent" id="gm-xp">—</strong></div><progress id="gm-level-bar" value="0" max="100" aria-label="Level progress"></progress><p id="gm-next-level" class="muted small"></p></article><article class="panel gm-metric"><span class="muted small">Practice streak</span><strong class="gm-metric-value" id="gm-streak">—</strong><p id="gm-streak-detail" class="muted small"></p></article></div>
-     <p class="muted small activity-note">XP and streaks still count classic quizzes and quiz cards only, not lessons.</p>
+     <section class="gm-map-block"><h2>Notes you know</h2><div id="gm-map" class="gm-map" role="img"></div><p class="gm-map-key muted small"><span data-level="new">Not started</span><span data-level="learning">Learning</span><span data-level="learned">Learned</span><span data-level="retained">Remembered later</span></p></section>
+     <details class="gm-rules"><summary>How XP and streaks work</summary><ul class="muted small"><li>Recall a note or fact without help: 10 XP. Bring it back when it is due: 15 XP or more.</li><li>Get one right that you missed before: 5 extra. Guided steps: 2.</li><li>Each fact pays once a day. Looking up the answer pays nothing and lowers that day’s reward.</li><li>Games pay once a day for each note or chord change, up to 60 XP.</li><li>A day counts towards your streak after 5 different recalls, game solves, quiz answers or cards.</li></ul></details>
      <div class="gm-stat-grid">
       <article class="panel gm-stat"><span>Total XP</span><strong id="gm-total-xp">—</strong></article>
       <article class="panel gm-stat"><span>Best streak</span><strong id="gm-best-streak">—</strong></article>
@@ -277,7 +278,7 @@
       <article class="panel gm-stat"><span>Quiz accuracy</span><strong id="gm-accuracy">—</strong></article>
       <article class="panel gm-stat"><span>Challenges completed</span><strong id="gm-challenges">—</strong></article>
      </div>
-     <article class="panel gm-history"><div class="gm-metric-top"><h2>Study time · last 14 days</h2><span class="muted small" id="gm-history-scale"></span></div><div id="gm-history-chart" class="gm-history-chart" role="group" aria-label="Daily study time"></div><p class="muted small">Accent bars mark days with at least five distinct answered questions or reviewed cards. Study time counts active, submitted lesson steps, answers and rated reviews, capped at two minutes per item.</p></article>
+     <article class="panel gm-history"><div class="gm-metric-top"><h2>Study time · last 14 days</h2><span class="muted small" id="gm-history-scale"></span></div><div id="gm-history-chart" class="gm-history-chart" role="group" aria-label="Daily study time"></div><p class="muted small">Accent bars mark days that counted towards your streak. Study time counts active, submitted lesson steps, answers and rated reviews, capped at two minutes per item.</p></article>
           <article class="panel gm-challenge">
       <div><p class="gm-challenge-label">Open practice challenge</p><h3 id="gm-challenge-topic"></h3><p class="muted small" id="gm-challenge-description"></p></div>
       <div class="gm-challenge-progress"><div class="gm-metric-top"><strong id="gm-challenge-count"></strong><span class="muted small" id="gm-challenge-reward"></span></div><progress id="gm-challenge-bar" value="0" max="5" aria-label="Daily challenge progress"></progress><button id="gm-challenge-start" class="ms-button ms-button--primary" type="button" disabled>Start challenge</button></div>
