@@ -1,6 +1,7 @@
 import {ITEMS,LESSONS,lessonById,STRING_NAMES,NATURAL,showNote,noteAt} from './catalog.js';
 import {seeded,shuffle} from '../practice/questions.js';
 import {UNITS} from './units.js';
+import {lessonAvailable} from './availability.js';
 export const COURSE_KEY='curriculum:v1',DAY=86400000;
 const isInt=v=>Number.isSafeInteger(v)&&v>=0;
 const validDay=k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&Number.isFinite(Date.parse(k))&&new Date(k+'T00:00:00Z').toISOString().slice(0,10)===k;
@@ -18,7 +19,7 @@ export function dueItems(s,now=Date.now()){return Object.keys(s.items).filter(id
 const ordered=[...new Set([...UNITS.flatMap(u=>u.lessons),...LESSONS.map(l=>l.id)])];
 export const PATH=Object.freeze(ordered.map(lessonById));
 export function recommend(s){
- const incomplete=PATH.filter(l=>!lessonProgress(s,l).complete);
+ const incomplete=PATH.filter(l=>lessonAvailable(s,l.id)&&!lessonProgress(s,l).complete);
  // Resume work already introduced; prioritise repairing a missed fact rather than
  // abandoning an independently chosen lesson for the first course in the list.
  const started=incomplete.map(l=>({l,rows:l.items.map(id=>itemProgress(s,id)).filter(p=>p.stage===1||p.stage===2)})).filter(v=>v.rows.length);

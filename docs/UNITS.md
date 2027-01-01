@@ -19,3 +19,8 @@ Units: 1 Find your way (notes and octave shapes), 2 Distances (intervals as shap
 - With the three beginner units in place, Find your way is Unit 4 and Inside a key is Unit 7.
 - Find your way now ends with two movable power-chord lessons (G5, A5, C5, D5). Inside a key adds real-guitar guidance to the scale and chord lessons.
 - Guitar time offers the matching timed practice after learning its prerequisite lessons. No practical exercise blocks the Path. See docs/POWER-AND-KEYS.md.
+
+## Units 8–11 (v1.15.0)
+- Unit 8, First solo: two A minor pentatonic boxes, split into low/high strings, then connect and make phrases.
+- Units 9–11: Move your chords (CAGED and barre chords), Chord tones (arpeggios and seventh chords), Modes (all seven relative modes). These guided lessons and their fresh cards stay hidden until the five solo lessons are learned.
+- Ear training opens after the new advanced lessons are learned, with five-question listening rounds and a silent alternative. Existing reference and legacy tools are retained.

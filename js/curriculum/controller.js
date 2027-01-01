@@ -1,6 +1,7 @@
 // Today, Path and the learning summary. Questions themselves run in js/session/ and js/lessons/.
 import {LESSONS,GROUPS,lessonById} from './catalog.js';
 import {UNITS} from './units.js';
+import {lessonAvailable,advancedUnlocked,earUnlocked} from './availability.js';
 import {courseSummary,lessonProgress,recommend,itemProgress} from './model.js';
 import {readCourse} from './store.js';
 import {planSession,lessonName,fullName} from '../session/plan.js';
@@ -31,12 +32,13 @@ export function connectCurriculum({startSession=()=>{},openLesson=()=>{},openCar
   $('today-start').textContent=!now?'Keep going':open.length===list.length?'Start':'Continue';$('today-start').disabled=false;
  }
  function renderPath(){
-  const host=$('course-path'),next=recommend(state),seen=new Set([...host.querySelectorAll('details')].map(d=>d.dataset.group)),open=new Set([...host.querySelectorAll('details[open]')].map(d=>d.dataset.group)),sum=courseSummary(state);
-  $('path-summary').textContent=sum.completed?sum.completed+' of '+sum.lessons+' lessons learned.':sum.lessons+' short lessons. Start anywhere.';host.replaceChildren();
+  const host=$('course-path'),next=recommend(state),seen=new Set([...host.querySelectorAll('details')].map(d=>d.dataset.group)),open=new Set([...host.querySelectorAll('details[open]')].map(d=>d.dataset.group)),visible=LESSONS.filter(l=>lessonAvailable(state,l.id)),completed=visible.filter(l=>lessonProgress(state,l).complete).length;
+  $('path-summary').textContent=completed?completed+' of '+visible.length+' lessons learned.':visible.length+' short lessons. Start anywhere.';host.replaceChildren();
   const inUnits=new Set(UNITS.flatMap(u=>u.lessons));
-  const sections=[...UNITS.map(u=>({id:u.id,name:u.name,goal:u.goal,rows:u.lessons.map(lessonById)})),...GROUPS.map(g=>({id:g,name:g==='Fretboard'?'More fretboard':'More '+g.toLowerCase(),rows:LESSONS.filter(l=>l.group===g&&!inUnits.has(l.id))})).filter(v=>v.rows.length)];
+  const sections=[...UNITS.filter(u=>!u.advanced||advancedUnlocked(state)).map(u=>({id:u.id,name:u.name,goal:u.goal,rows:u.lessons.map(lessonById)})),...GROUPS.map(g=>({id:g,name:g==='Fretboard'?'More fretboard':'More '+g.toLowerCase(),rows:visible.filter(l=>l.group===g&&!inUnits.has(l.id))})).filter(v=>v.rows.length)];
+  $('path-ear').hidden=!earUnlocked(state);
   for(const {id,name,goal,rows} of sections){
-   const details=el('details',undefined,'path-group');details.dataset.group=id;details.open=seen.size?open.has(id):rows.some(l=>l.id===next?.id);
+   const details=el('details',undefined,'path-group');details.dataset.group=id;details.open=seen.has(id)?open.has(id):rows.some(l=>l.id===next?.id);
    const summary=el('summary'),done=rows.filter(l=>lessonProgress(state,l).complete).length,bar=el('progress');bar.max=rows.length;bar.value=done;bar.setAttribute('aria-label',name+' lessons learned');
    summary.append(el('strong',name),el('span',done+' of '+rows.length),bar);details.append(summary);if(goal)details.append(el('p','Goal: '+goal+'.','path-goal'));
    for(const [i,lesson] of rows.entries()){
@@ -48,9 +50,9 @@ const mark=el('span',p.complete?'✓':String(i+1),'path-node'),copy=el('span',un
   }
  }
  function renderSummary(){
-  const sum=courseSummary(state),groups=$('course-group-progress');$('course-progress-summary').textContent=sum.learned+' of '+sum.total+' facts learned';$('course-progress-detail').textContent=sum.retained+' still remembered a day or more later.';
-  $('course-progress-bar').max=sum.total;$('course-progress-bar').value=sum.learned;groups.replaceChildren();
-  for(const group of GROUPS){const ids=LESSONS.filter(l=>l.group===group).flatMap(l=>l.items),known=ids.filter(id=>itemProgress(state,id).stage>=3).length,row=el('div',undefined,'study-group-row'),bar=el('progress');bar.max=ids.length;bar.value=known;bar.setAttribute('aria-label',group+' facts learned');row.append(el('strong',group),bar,el('small',known+' of '+ids.length,'muted'));groups.append(row);}
+  const sum=courseSummary(state),groups=$('course-group-progress'),visible=LESSONS.filter(l=>lessonAvailable(state,l.id)),total=visible.reduce((n,l)=>n+l.items.length,0);$('course-progress-summary').textContent=sum.learned+' of '+total+' facts learned';$('course-progress-detail').textContent=sum.retained+' still remembered a day or more later.';
+  $('course-progress-bar').max=total;$('course-progress-bar').value=sum.learned;groups.replaceChildren();
+  for(const group of GROUPS){const ids=visible.filter(l=>l.group===group).flatMap(l=>l.items),known=ids.filter(id=>itemProgress(state,id).stage>=3).length,row=el('div',undefined,'study-group-row'),bar=el('progress');bar.max=ids.length;bar.value=known;bar.setAttribute('aria-label',group+' facts learned');row.append(el('strong',group),bar,el('small',known+' of '+ids.length,'muted'));groups.append(row);}
  }
  function schedule(){clearTimeout(timer);if(!state||document.hidden)return;const now=Date.now(),future=Object.values(state.items).filter(v=>v.stage>=3&&v.dueAt>now).map(v=>v.dueAt);if(future.length)timer=setTimeout(render,Math.min(2147483647,Math.max(50,Math.min(...future)-now+10)));}
  function render(){

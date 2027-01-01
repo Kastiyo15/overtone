@@ -2,6 +2,7 @@
 import {OPEN_CHORDS,FINGERS,fretted} from '../guitar/chords.js';
 import {tabColumns} from '../guitar/tab.js';
 import {POWER_SETS} from '../guitar/power.js';
+import {NEXT_CONTENT} from './next-content.js';
 import {createFretboard,positionAt,buildChord,buildScale,buildKey,pitchClassName} from '../theory/index.js';
 const board=createFretboard({fretCount:12});
 export const NATURAL=['C','D','E','F','G','A','B'];
@@ -193,6 +194,8 @@ for(const [id,shapes] of Object.entries(POWER_SETS)){
  :choice('Which two strings sound in the A-string power chord shape?','A and D',['Low E and A','A and D','D and G'],'An A-string power chord uses A and D','Strike only those two strings. The low E and the thinner strings stay quiet.');
  add(id,'Fretboard',low?'Power chords · low E string':'Power chords · A string','Move the same two-note shape along the neck.',[concept,...shapes.flatMap(c=>[powerFact(c,0),powerFact(c,1)])]);
 }
+// Batches 5–6: only append, preserving all earlier entries and their ordering.
+for(const l of NEXT_CONTENT)add(l.id,l.group,l.title,l.description,l.facts.map(x=>x.fact));
 export const LESSONS=Object.freeze(lessons);
 export const ITEMS=Object.freeze(items);
 export const GROUPS=Object.freeze([...new Set(LESSONS.map(l=>l.group))]);

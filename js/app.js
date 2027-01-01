@@ -12,6 +12,8 @@ import {guitarSkills} from './guitar/session.js';
 import {connectPlay} from './play/page.js';
 import {sound,pressKind} from './sound.js';
 import {ITEMS} from './curriculum/catalog.js';
+import {earUnlocked} from './curriculum/availability.js';
+import {connectListening} from './release/listening.js';
 import { connectEar } from './release/ear.js';
 import { connectWidgets } from './release/widgets.js';
 import { connectRelease } from './release/controller.js';
@@ -72,8 +74,10 @@ const games=connectGames({run,learned:learnedSpots,onBests:()=>keepBests(),onRew
 const cards=connectCards({run,onCommit:changed,onReward:gameReward});
 // Chords learned on the Path wait in Guitar time until there is a guitar to hand.
 const guitar=connectGuitar({run,skills:()=>guitarSkills(course.state()),onReward:gameReward,onBests:()=>keepBests(),openGame:()=>games.open('name',true)});
-const play=connectPlay({openGuitar:()=>guitar.open(),openCards:group=>cards.open(group),openGame:id=>games.open(id)});
-const course=connectCurriculum({startSession:()=>session.start(),openLesson:id=>session.openLesson(id),openCards:group=>cards.open(group),openGame:(id,now)=>games.open(id,now),openPlay:()=>guitar.open({ask:true}),onState:state=>play.render(state)});
+const listening=connectListening({run,onReward:gameReward,onCommit:changed,openSilent:()=>games.open('name',true)});
+$('path-ear').addEventListener('click',()=>listening.open());
+const play=connectPlay({openListening:()=>listening.open(),openGuitar:()=>guitar.open(),openCards:group=>cards.open(group),openGame:id=>games.open(id)});
+const course=connectCurriculum({startSession:()=>session.start(),openLesson:id=>session.openLesson(id),openCards:group=>cards.open(group),openGame:(id,now)=>games.open(id,now),openPlay:()=>guitar.open({ask:true}),onState:state=>{play.render(state);const unlocked=earUnlocked(state);document.querySelector('[data-train-tab="listening"]').hidden=!unlocked;if(!unlocked&&trainTab==='listening'){trainTab='exercises';paintTrain();}}});
 study=connectStudy({onCommit:()=>{course.refresh();engagement?.activityChanged();widgets.refresh();}});
 function paintTrain(){
  const focused=practiceState.screen==='session'||practiceState.screen==='results',view=focused?'exercises':trainTab;
@@ -88,7 +92,7 @@ function paintTrain(){
  ear.route(currentRoute==='train'&&view==='listening'?'train':'home');
 }
 function openTraining(tab='exercises'){
- if(!['exercises','games','flashcards','library','listening'].includes(tab))return;
+ if(!['exercises','games','flashcards','library','listening'].includes(tab)||tab==='listening'&&!earUnlocked(course.state()))return;
  if(practiceState.screen!=='setup'&&!practice.showSetup())return;trainTab=tab;paintTrain();if(location.hash!=='#train')location.hash='#train';
 }
 $('study-legacy-cards').addEventListener('toggle',paintTrain);
@@ -102,7 +106,7 @@ const guide=connectGuide({openWorkspace,applyPractice});
 engagement=connectEngagement({applyPractice,onTotals:snapshot=>run.setTotals(snapshot)});
 learning=connectLearning({applyPractice,onCommit:()=>{engagement.activityChanged();widgets.refresh();},onData:(cards,meta)=>{toolbox?.setCards(cards);guide.setLearning(meta);widgets.refresh();}});
 toolbox=connectToolbox({practice,openExercise:()=>openTraining('exercises'),reviewCollection:(id,name,keys)=>{const ok=learning.useCollection(id,name,keys);if(ok){openTraining('flashcards');$('study-legacy-cards').open=true;}return ok;},onCollections:items=>learning.syncCollections(items)});
-connectRouter({onRoute:(route,previous)=>{if(previous){player.close();session.close();games.close();cards.close();guitar.close();run.close();}if(previous==='settings'){clearPreview();release.leave();}else if(previous)$('settings-back').href='#'+previous;currentRoute=route;if(route==='play')course.refresh();course.route(route);if(route==='explore'){if(workspace==='fretboard')explorer.refresh();else if(workspace==='shapes')shapes.refresh();}explorer.stopAudio();practice.route(route);learning.route(route);engagement.route(route);toolbox.route(route);paintTrain();$('section-name').textContent=({home:'Today',learn:'Path',explore:'Fretboard',play:'Play',train:'Extra tools',progress:'Progress',settings:'Settings'})[route];if(previous){window.scrollTo(0,0);const heading=document.querySelector('[data-page="'+route+'"] h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}});
+connectRouter({onRoute:(route,previous)=>{if(previous){player.close();session.close();games.close();cards.close();guitar.close();listening.close();run.close();}if(previous==='settings'){clearPreview();release.leave();}else if(previous)$('settings-back').href='#'+previous;currentRoute=route;if(route==='play')course.refresh();course.route(route);if(route==='explore'){if(workspace==='fretboard')explorer.refresh();else if(workspace==='shapes')shapes.refresh();}explorer.stopAudio();practice.route(route);learning.route(route);engagement.route(route);toolbox.route(route);paintTrain();$('section-name').textContent=({home:'Today',learn:'Path',explore:'Fretboard',play:'Play',train:'Extra tools',progress:'Progress',settings:'Settings'})[route];if(previous){window.scrollTo(0,0);const heading=document.querySelector('[data-page="'+route+'"] h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}});
 function paint(){
  const s=state?.settings||defaults();document.documentElement.dataset.theme=s.theme;
  const light=s.theme==='light'||s.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches;
@@ -110,7 +114,7 @@ function paint(){
  for(const input of inputs){input.disabled=!state||busy;if(input.dataset.setting==='silent')input.checked=!s.silent;else if(input.type==='checkbox')input.checked=s[input.dataset.setting];else input.value=String(s[input.dataset.setting]);}
  for(const id of ['export','import','recovery'])$(id).disabled=!state||busy;
  $('guitar-config').textContent=state?s.fretCount+' frets · '+(s.orientation==='right'?'Right-handed':'Left-handed')+' · Standard tuning ('+STANDARD_TUNING.join(' ')+')':'Settings unavailable · Standard tuning preview';
- player.setGuitar(s);session.setGuitar(s);games.setGuitar(s);cards.setGuitar(s);guitar.setGuitar(s);study.setGuitar(s);paintSound(!!state&&!s.silent);ear.setSilent(!state||s.silent);explorer.setSilent(!state||s.silent);explorer.setGuitar(s);shapes.setGuitar(s);practice.setGuitar(s);engagement.setGuitar(s);engagement.setGoal(s.dailyMinutes);
+ player.setGuitar(s);session.setGuitar(s);games.setGuitar(s);cards.setGuitar(s);guitar.setGuitar(s);study.setGuitar(s);paintSound(!!state&&!s.silent);ear.setSilent(!state||s.silent);listening.setSilent(!state||s.silent);explorer.setSilent(!state||s.silent);explorer.setGuitar(s);shapes.setGuitar(s);practice.setGuitar(s);engagement.setGuitar(s);engagement.setGoal(s.dailyMinutes);
 }
 async function load(){
  if(!db)return;if(busy){reloadPending=true;return;}
@@ -147,8 +151,8 @@ $('confirm').addEventListener('click',async()=>{if(!preview||busy)return;const p
 $('cancel').addEventListener('click',clearPreview);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});window.addEventListener('focus',load);
 paint();
-try{db=await openDatabase();practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);player.setDb(db);session.setDb(db);cards.setDb(db);study.setDb(db);ear.setDb(db);widgets.setDb(db);release.setDb(db);keepBests();if('BroadcastChannel' in window){channel=new BroadcastChannel('myspace-app-'+APP.id);channel.onmessage=e=>{if(e.data==='full-restored'){location.reload();return;}load();widgets.refresh();};}await load();await introduceSound();}
-catch(e){status(e.message);practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);player.setDb(db);session.setDb(db);cards.setDb(db);study.setDb(db);ear.setDb(db);widgets.setDb(db);release.setDb(db);paint();}
+try{db=await openDatabase();practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);player.setDb(db);session.setDb(db);cards.setDb(db);study.setDb(db);ear.setDb(db);listening.setDb(db);widgets.setDb(db);release.setDb(db);keepBests();if('BroadcastChannel' in window){channel=new BroadcastChannel('myspace-app-'+APP.id);channel.onmessage=e=>{if(e.data==='full-restored'){location.reload();return;}load();widgets.refresh();};}await load();await introduceSound();}
+catch(e){status(e.message);practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);player.setDb(db);session.setDb(db);cards.setDb(db);study.setDb(db);ear.setDb(db);listening.setDb(db);widgets.setDb(db);release.setDb(db);paint();}
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
  navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent='Offline shell ready · Data stays on this device';}).catch(()=>{$('offline').textContent='Offline installation unavailable. Use HTTPS or localhost.';});
 }else $('offline').textContent='Offline installation unavailable in this browser.';

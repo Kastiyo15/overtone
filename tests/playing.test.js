@@ -21,7 +21,7 @@ test('movable power chords are a named root and seven-semitone fifth on adjacent
   assert(chord.marks.every(m=>POWER_FRETS.includes(m.fret)&&showNote(noteAt(m.string,m.fret))===m.label));
  }
  assert.deepEqual(UNITS.find(u=>u.id==='unit-1').lessons.slice(-2),['power-low-e','power-a-string']);
- assert.equal(Object.keys(ITEMS)[263],'power-low-e:0');assert.equal(LESSONS.length,83);
+ assert.equal(Object.keys(ITEMS)[263],'power-low-e:0');assert.equal(LESSONS.length,101);
  for(const [id,shapes] of Object.entries(POWER_SETS)){
   const l=buildLesson(id);
   for(const fact of l.facts){

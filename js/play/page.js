@@ -1,4 +1,5 @@
 // The Play tab: flashcard decks first, then the neck games with your bests.
+import {earUnlocked} from '../curriculum/availability.js';
 import {GROUPS,ITEMS,showNote} from '../curriculum/catalog.js';
 import {deckInfo,buildDeck} from '../cards/deck.js';
 import {deckName} from '../cards/player.js';
@@ -14,7 +15,7 @@ export function bestLine(id,bests){
  if(id==='name')return plain.length?'Best '+Math.max(...plain.map(r=>r[1]))+' of 10':'Best '+Math.max(...rows.map(r=>r[1]))+' in 60 s';
  return id==='build'?'Best '+Math.max(...rows.map(r=>r[1]))+' of 5':rows.length+' of 6 routes';
 }
-export function connectPlay({openCards,openGame,openGuitar=()=>{}}){
+export function connectPlay({openCards,openGame,openGuitar=()=>{},openListening=()=>{}}){
  function row(title,detail,side,onClick){const b=el('button',undefined,'play-row'),copy=el('span');b.type='button';copy.append(el('strong',title),el('small',detail));b.append(copy,el('span',side,'play-side'));b.addEventListener('click',onClick);return b;}
  $('play-all').addEventListener('click',()=>openCards('all'));
  return {render(course){
@@ -24,7 +25,8 @@ export function connectPlay({openCards,openGame,openGuitar=()=>{}}){
   $('play-due').textContent=all.due?all.due+(all.due===1?' card due':' cards due'):all.started?'Nothing due, so flip for practice':'New cards, taught first';
   $('play-decks').replaceChildren(...GROUPS.map(g=>{const d=deckInfo(course,g);return row(deckName(g),d.known+' of '+d.total+' learned',d.due?d.due+' due':'',()=>openCards(g));}));
   const bests=allBests(),skills=guitarSkills(course),focus=preferredGuitarFocus(skills),steps=guitarSteps(skills.chords,skills),pair=steps.find(s=>s.kind==='changes')?.pair,changes=pair?bests[changesId(pair)]:undefined;
-  $('play-guitar').replaceChildren(row('Guitar time',focus==='power'?'Move your power chords in time':focus==='c'?'Practise your C major shapes':focus==='g'?'Practise your G major shapes':steps.some(s=>s.id==='progression-g')?'Play G, D, Em and C in time':steps.some(s=>s.id==='progression-a')?'Play your A, D and E progression':'Tune up, play your chords, keep the beat',changes===undefined?'':'Best '+changes+' changes',()=>openGuitar()));
+  $('play-guitar').replaceChildren(row('Guitar time',focus==='solo'?'Play your pentatonic shapes over a beat':focus==='power'?'Move your power chords in time':focus==='c'?'Practise your C major shapes':focus==='g'?'Practise your G major shapes':steps.some(s=>s.id==='progression-g')?'Play G, D, Em and C in time':steps.some(s=>s.id==='progression-a')?'Play your A, D and E progression':'Tune up, play your chords, keep the beat',changes===undefined?'':'Best '+changes+' changes',()=>openGuitar()));
+  const listening=$('play-listening');listening.hidden=!earUnlocked(course);listening.replaceChildren(...(listening.hidden?[]:[row('Ear training','Listen and recognise notes, chords and intervals','5 questions',openListening)]));
   $('play-games').replaceChildren(...Object.entries(GAMES).map(([id,g])=>row(g.name,g.short,bestLine(id,bests),()=>openGame(id))));
  }};
 }

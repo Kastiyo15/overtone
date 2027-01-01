@@ -1,3 +1,4 @@
+import {lessonAvailable} from './availability.js';
 import {ITEMS,LESSONS,lessonById} from './catalog.js';
 import {itemProgress,dueItems,questionFor} from './model.js';
 export const GAMES=Object.freeze([
@@ -15,7 +16,7 @@ export function reviewQueue(state,now=Date.now(),group='all'){
 }
 export function planRound(state,{mode,group='all',lessonId='',limit=5,now=Date.now()}={}){
  if(!Number.isInteger(limit)||limit<1||limit>10)throw Error('Invalid batch size.');
- const available=LESSONS.filter(l=>!['spot','pick'].includes(ITEMS[l.items[0]].kind)&&(group==='all'||l.group===group)&&(!lessonId||l.id===lessonId));
+ const available=LESSONS.filter(l=>lessonAvailable(state,l.id)&&!['spot','pick'].includes(ITEMS[l.items[0]].kind)&&(group==='all'||l.group===group)&&(!lessonId||l.id===lessonId));
  const allowed=new Set(available.flatMap(l=>l.items)),review=reviewQueue(state,now,group).filter(id=>allowed.has(id));
  if(mode==='review')return review.slice(0,limit);
  if(mode==='game'&&review.length)return review.slice(0,limit);

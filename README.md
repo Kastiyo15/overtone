@@ -1,4 +1,6 @@
-# Overtone — Power chords and playing in a key (v1.13.0)
+# Overtone — First solo and advanced path (v1.15.0)
+
+v1.15.0 combines batches 5 and 6: First solo (two A minor pentatonic boxes and optional original practice beat), then guided CAGED, barre chords, arpeggios, seventh chords, seven modes and optional ear training. Advanced guided units unlock after First solo; listening after the advanced lessons. See docs/FIRST-SOLO.md and docs/ADVANCED-PATH.md. Apply the changes-only release over v1.13.0.
 
 v1.13.0 adds movable two-note power chords to Unit 4 and practical scale and triad loops to Unit 7. Guitar time offers the latest learned focus, with earlier routines selectable. See docs/POWER-AND-KEYS.md. Apply the changes-only release over v1.12.0.
 
@@ -21,7 +23,7 @@ v1.4.0 cuts five tabs to three (Today, Path, Fretboard), adds a daily session wi
 Personal guitar fluency trainer for Max's MySpace ecosystem. REF-5/6/7 expands the Studio Modern curriculum to 57 micro-lessons and 179 individual facts, introduces interactive fret and theory diagrams, five teaching games, and adaptive curriculum flashcards with a shared saved schedule. Existing theory, exploration, practice, games, reviews, library, backup, ear training and optional manual cloud features remain. Default standard 24-fret guitar, and ten-minute goal are unchanged; sound is on from v1.9.0.
 
 ## Install on GitHub Pages
-1. For this changes-only release, extract the ZIP into your existing Overtone v1.12.0 repository and replace the included files. For a fresh install use a complete repository release.
+1. For this changes-only release, extract the ZIP into your existing Overtone v1.13.0 repository and replace the included files. For a fresh install use a complete repository release.
 2. Commit/push. Enable Pages for the root of the intended branch (e.g. main). This code has no data, tokens or dependencies to configure.
 3. Open the published Pages URL, wait for “Offline shell ready”, open Settings, adjust a preference and refresh. Check it persists. Install on iPhone from Safari Share → Add to Home Screen. Follow TESTING.md before treating the build as verified.
 4. In MySpace Settings → General → Registered apps, register ID overtone and the actual HTTPS base URL of your deployed repo, then select it for an app tile. Use a trusted same-origin GitHub Pages site for embedded mode.

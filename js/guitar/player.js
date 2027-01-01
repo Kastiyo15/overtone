@@ -16,7 +16,7 @@ export function connectGuitar({run,skills=()=>({chords:[]}),onReward=async()=>0,
  let steps=[],index=0,phase='ready',left=false,bpm=60,tip='',done=[],count=10,rows=[],began=0,ticked=0,ticker=null,lock=null,opener=null,drawn='',drawnNeck='',currentSkills={chords:[]},focusId='open';
  const step=()=>steps[index];
  const awake=async on=>{try{if(on)lock=await navigator.wakeLock?.request('screen');else{await lock?.release();lock=null;}}catch{lock=null;}};
- function stop(){clearInterval(ticker);ticker=null;awake(false);}
+ function stop(){clearInterval(ticker);ticker=null;sound.stopBacking();awake(false);}
  const show=(id,on)=>{$(id).hidden=!on;};
  // One chord, or the two you are changing between.
  function box(...chords){
@@ -52,7 +52,10 @@ export function connectGuitar({run,skills=()=>({chords:[]}),onReward=async()=>0,
    const countIn=ticked<S.COUNT_IN,slot=ticked-S.COUNT_IN,when=countIn?ticked*gap:(S.COUNT_IN+slot/subdivisions)*gap;
    if(when-ms>=120)break;
    // Skip stale clicks after a delayed frame rather than firing them all together.
-   if(when-ms>-gap/2) sound.tick(countIn?ticked===0:slot%(S.BEATS*subdivisions)===0,Math.max(0,when-ms)/1000);
+   if(when-ms>-gap/2){
+    const delay=Math.max(0,when-ms)/1000;
+    if(!countIn&&s.backing)sound.backingBeat(slot%S.BEATS,delay);else sound.tick(countIn?ticked===0:slot%(S.BEATS*subdivisions)===0,delay);
+   }
    ticked++;
   }
   if(S.beatAt(ms,bpm,s.bars.length).over){stop();complete();phase='after';render(true);return;}

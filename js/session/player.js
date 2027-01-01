@@ -1,4 +1,5 @@
 // Runs a session: warm up, learn, quick mix. One question per screen; one tap answers.
+import {lessonAvailable} from '../curriculum/availability.js';
 import {ITEMS,lessonById,showNote} from '../curriculum/catalog.js';
 import {itemProgress} from '../curriculum/model.js';
 import {readCourse,saveCourse} from '../curriculum/store.js';
@@ -111,8 +112,8 @@ export function connectSession({run:xp,openFretboard=async()=>false,onCommit=()=
   setDb(v){db=v;},setGuitar(s){left=s.orientation==='left';if(dialog.open&&card)render();},
   start(){return launch(()=>begin(sessionParts(),''));},
   openLesson(id,prefer='lesson'){
-   const lesson=lessonById(id);if(!lesson)return Promise.resolve(false);if(hasPlayer(id))return openFretboard(id);
-   return launch(()=>{const open=lesson.items.filter(i=>itemProgress(course,i).stage<3);return begin([open.length?{kind:'learn',lesson,queue:open}:{kind:'mix',queue:[...lesson.items]}],lessonName(lesson).title,prefer);});
+   const lesson=lessonById(id);if(!lesson)return Promise.resolve(false);if(hasPlayer(id))return launch(()=>lessonAvailable(course,id)?openFretboard(id):false);
+   return launch(()=>{if(!lessonAvailable(course,id))return false;const open=lesson.items.filter(i=>itemProgress(course,i).stage<3);return begin([open.length?{kind:'learn',lesson,queue:open}:{kind:'mix',queue:[...lesson.items]}],lessonName(lesson).title,prefer);});
   },
   close(){if(dialog.open)dialog.close();}
  };

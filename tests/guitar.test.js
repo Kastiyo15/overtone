@@ -92,13 +92,13 @@ test('Guitar time practises only the skills learned; the finished progression is
  assert.deepEqual(up.bars.map(b=>b.chord),['A','A','A','A']);
  assert.deepEqual(all.find(s=>s.kind==='changes').pair,['A','D']);
  assert.deepEqual(steps(['Em','Am','D','A']).find(s=>s.kind==='changes').pair,['D','A']);
- assert.deepEqual(S.guitarSkills(blankCourse()),{chords:[],upStrums:false,progression:false,commonStrum:false,progressionG:false,powerLow:false,powerA:false,cScale:false,cKey:false,gScale:false,gKey:false});
+ assert.deepEqual(S.guitarSkills(blankCourse()),{chords:[],upStrums:false,progression:false,commonStrum:false,progressionG:false,powerLow:false,powerA:false,cScale:false,cKey:false,gScale:false,gKey:false,solo1:false,solo2:false,soloLink:false});
  let c=blankCourse();for(const id of ['open-d','open-a','open-e','up-strums','first-progression-a']){
   for(const fact of lessonById(id).items)for(const type of ['seen','guided','recalled']){
    const action=planAction(c,{id:fact,type},{at});assert(action);c=applyCourse(c,{...action,elapsedMs:0});
   }
  }
- assert.deepEqual(S.guitarSkills(c),{chords:['D','A','E'],upStrums:true,progression:true,commonStrum:false,progressionG:false,powerLow:false,powerA:false,cScale:false,cKey:false,gScale:false,gKey:false});
+ assert.deepEqual(S.guitarSkills(c),{chords:['D','A','E'],upStrums:true,progression:true,commonStrum:false,progressionG:false,powerLow:false,powerA:false,cScale:false,cKey:false,gScale:false,gKey:false,solo1:false,solo2:false,soloLink:false});
 });
 test('down-up cues preserve four count-in beats, then alternate every half-beat',()=>{
  assert.deepEqual(S.strokeCues(2),['1 ↓','& ↑','2 ↓','& ↑','3 ↓','& ↑','4 ↓','& ↑']);
@@ -195,6 +195,17 @@ test('Guitar time controller shows silent half-beat cues and changes chord diagr
    now=loopStart+4000+i*4000;frame();assert.equal($('guitar-now').textContent,name);assert.equal(marked().length,3);assert.deepEqual(marked().map(m=>m[0]).sort(),[1,2,3]);
   }
   now=loopStart+36000;frame();go();assert.deepEqual(rewards,['guitar:scale-g','guitar:key-g']);assert.equal(finish.step,'game');
+  // The solo stage uses the same player, count-in and finish.
+  skills={...skills,solo1:true,solo2:true,soloLink:true};rewards.length=0;guitar.open();
+  assert.equal($('guitar-focus-options').children.at(-1).textContent,'First solo');skip();
+  assert.equal($('guitar-title').textContent,'A minor pentatonic · box 1');go();
+  let soloStart=now+80;now=soloStart+4000;frame();assert.equal($('guitar-now').textContent,'A → C');assert.equal(active().dataset.fret,'5');
+  now=soloStart+5000;frame();assert.equal(active().dataset.fret,'8');skip();assert.equal(frame,null);assert.deepEqual(rewards,[]);
+  go();soloStart=now+80;now=soloStart+28000;frame();go();
+  assert.equal($('guitar-title').textContent,'A minor pentatonic · box 2');go();soloStart=now+80;now=soloStart+28000;frame();go();
+  assert.equal($('guitar-title').textContent,'Make your own phrase');assert(marked().length===18);assert.equal(active(),undefined);go();
+  soloStart=now+80;now=soloStart+20000;frame();go();assert.deepEqual(rewards,['guitar:solo-box1','guitar:solo-box2','guitar:solo-free']);assert.equal(finish.step,'game');
+
  }finally{
   for(const [key,value] of Object.entries(old))globalThis[key]=value;
  }

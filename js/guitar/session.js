@@ -1,4 +1,5 @@
 // What a Guitar time run contains, and how its beat is counted. Pure: no DOM, sound or storage.
+import {SOLO_IDS} from './solo.js';
 import {OPEN_CHORDS} from './chords.js';
 import {lessonById} from '../curriculum/catalog.js';
 import {lessonProgress} from '../curriculum/model.js';
@@ -12,7 +13,7 @@ export const G_PROGRESSION=Object.freeze(['G','D','Em','C']);
 // Share availability between Play and Guitar time. An incomplete chord is never requested.
 export function guitarSkills(course){
  const learned=id=>!!course&&lessonProgress(course,lessonById(id)).complete;
- return {chords:Object.values(OPEN_CHORDS).filter(c=>learned(c.lesson)).map(c=>c.id),upStrums:learned('up-strums'),progression:learned('first-progression-a'),commonStrum:learned('common-strum'),progressionG:learned('first-progression-g'),powerLow:learned('power-low-e'),powerA:learned('power-a-string'),cScale:learned('c-scale-1')&&learned('c-scale-2'),cKey:learned('c-key-primary')&&learned('c-key-other'),gScale:learned('g-scale-1')&&learned('g-scale-2'),gKey:learned('g-key-primary')&&learned('g-key-other')};
+ return {chords:Object.values(OPEN_CHORDS).filter(c=>learned(c.lesson)).map(c=>c.id),upStrums:learned('up-strums'),progression:learned('first-progression-a'),commonStrum:learned('common-strum'),progressionG:learned('first-progression-g'),powerLow:learned('power-low-e'),powerA:learned('power-a-string'),cScale:learned('c-scale-1')&&learned('c-scale-2'),cKey:learned('c-key-primary')&&learned('c-key-other'),gScale:learned('g-scale-1')&&learned('g-scale-2'),gKey:learned('g-key-primary')&&learned('g-key-other'),solo1:SOLO_IDS.slice(0,2).every(learned),solo2:SOLO_IDS.slice(0,4).every(learned),soloLink:SOLO_IDS.every(learned)};
 }
 // Only chords already learned on the Path appear. Before that, open strings keep the beat.
 export function guitarSteps(learned,skills={}){

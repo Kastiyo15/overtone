@@ -36,6 +36,7 @@
    <section data-page="learn" class="path" hidden>
     <div class="page-heading"><h1>Path</h1><p id="path-summary"></p></div>
     <div id="course-path"></div>
+    <button type="button" id="path-ear" class="ms-button ms-button--primary" hidden>Ear training</button>
     
     <details class="course-reference"><summary>Additional theory guides</summary><p class="muted small">Quick reference for existing theory topics and connected shapes.</p><div id="curriculum" class="ws-guide-grid"></div></details>
    </section>
@@ -48,12 +49,13 @@
     <div id="play-decks" class="play-list"></div>
     <h2>Games</h2>
     <div id="play-games" class="play-list"></div>
-    <nav class="path-links" aria-label="More"><a href="#train">Extra tools<span>Quizzes, ear training, saved exercises</span></a></nav>
+    <div id="play-listening" class="play-list" hidden></div>
+    <nav class="path-links" aria-label="More"><a href="#train">Extra tools<span>Quizzes and saved exercises</span></a></nav>
    </section>
    <section data-page="train" hidden>
-    <a href="#play" class="back-link">‹ Play</a><div class="page-heading"><h1>Extra tools</h1><p>Custom quizzes, ear training and your saved exercises.</p></div>
+    <a href="#play" class="back-link">‹ Play</a><div class="page-heading"><h1>Extra tools</h1><p>Custom quizzes and your saved exercises.</p></div>
     <div class="studio-tabs train-tabs" id="train-tabs" role="group" aria-label="Practice activity">
-      <button type="button" data-train-tab="exercises" aria-pressed="true">Exercises</button><button type="button" data-train-tab="games" aria-pressed="false">Games</button><button type="button" data-train-tab="flashcards" aria-pressed="false">Flashcards</button><button type="button" data-train-tab="library" aria-pressed="false">Library</button><button type="button" data-train-tab="listening" aria-pressed="false">Ear training</button>
+      <button type="button" data-train-tab="exercises" aria-pressed="true">Exercises</button><button type="button" data-train-tab="games" aria-pressed="false">Games</button><button type="button" data-train-tab="flashcards" aria-pressed="false">Flashcards</button><button type="button" data-train-tab="library" aria-pressed="false">Library</button><button type="button" data-train-tab="listening" aria-pressed="false" hidden>Ear training</button>
     </div>
     <div id="train-active" class="train-active" hidden><p>A saved quiz session is in progress. Resume or end it to launch a different game.</p><button type="button" class="ms-button" id="train-manage">Manage session</button></div>
     <div id="practice" class="practice" data-train-panel="exercises">
@@ -331,7 +333,7 @@
 </dialog>
 <dialog class="lesson" id="lesson-player" aria-label="C major on three strings">
  <header class="lesson-top"><button type="button" class="lesson-close" id="lesson-close" aria-label="Close lesson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><progress id="lesson-bar" value="0" max="8" aria-label="Lesson progress"></progress><span class="run-xp" data-run-xp>0 XP</span><button type="button" class="lesson-sound" data-sound aria-label="Sound"></button></header>
- <div id="lesson-work" class="lesson-work"><h2 id="lesson-title" tabindex="-1"></h2><p id="lesson-text" class="lesson-text"></p><div id="lesson-box" class="box-host" hidden></div><div id="lesson-rhythm" class="lesson-rhythm" hidden></div><div id="lesson-tab" class="lesson-tab" hidden></div><div id="lesson-neck" class="neck"></div><div id="lesson-legend" class="neck-legend"></div><div id="lesson-choices" class="session-choices" hidden></div></div>
+ <div id="lesson-work" class="lesson-work"><h2 id="lesson-title" tabindex="-1"></h2><p id="lesson-text" class="lesson-text"></p><div id="lesson-box" class="box-host" hidden></div><div id="lesson-rhythm" class="lesson-rhythm" hidden></div><div id="lesson-tab" class="lesson-tab" hidden></div><div id="lesson-neck" class="neck"></div><div id="lesson-legend" class="neck-legend"></div><button type="button" class="ms-button" id="lesson-hear" hidden>Hear it</button><div id="lesson-choices" class="session-choices" hidden></div></div>
  <footer class="lesson-foot" id="lesson-foot"><div class="lesson-say" role="status"><strong id="lesson-result"></strong><span id="lesson-detail"></span></div><button type="button" class="ms-button ms-button--primary" id="lesson-next">Next</button><button type="button" class="ms-button" id="lesson-help" hidden>Show me</button></footer>
 </dialog>
 <dialog class="lesson" id="game-player" aria-label="Game">
@@ -346,6 +348,14 @@
   <article id="cards-back" class="cards-face cards-back"><small id="cards-back-topic"></small><h2 id="cards-back-title" tabindex="-1"></h2><p id="cards-back-text"></p><div id="cards-back-neck" class="neck"></div><div id="cards-back-visual" class="session-visual"></div></article>
  </div></div>
  <footer class="lesson-foot"><p id="cards-status" class="cards-status" role="status"></p><button type="button" class="ms-button ms-button--primary" id="cards-turn">Flip</button><div id="cards-grade" class="cards-grade" hidden><button type="button" class="ms-button" id="cards-missed">Missed it</button><button type="button" class="ms-button ms-button--primary" id="cards-got">Knew it</button></div><button type="button" class="ms-button ms-button--primary" id="cards-learn" hidden>Got it</button></footer>
+</dialog>
+<dialog class="lesson" id="listen-player" aria-label="Ear training">
+ <header class="lesson-top"><button type="button" class="lesson-close" id="listen-close" aria-label="Close listening round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><progress id="listen-bar" value="0" max="5" aria-label="Listening round progress"></progress><span class="run-xp" data-run-xp>0 XP</span><button type="button" class="lesson-sound" data-sound aria-label="Sound"></button></header>
+ <div class="lesson-work"><h2 id="listen-title" tabindex="-1"></h2><p class="lesson-text" id="listen-text"></p>
+  <select class="ms-input" id="listen-mode" aria-label="Listening exercise"><option value="match">Pitch comparison</option><option value="triads">Major or minor</option><option value="intervals">Intervals</option></select>
+  <button type="button" class="ms-button ms-button--primary" id="listen-play">Play example</button><div class="session-choices" data-long="true" id="listen-choices" role="group" aria-label="Choose an answer"></div>
+ </div>
+ <footer class="lesson-foot" id="listen-foot"><div class="lesson-say" role="status"><strong id="listen-result"></strong></div><button type="button" class="ms-button ms-button--primary" id="listen-next">Next</button><button type="button" class="ms-button" id="listen-silent" hidden>Play a silent game instead</button></footer>
 </dialog>
 <dialog class="lesson" id="guitar-player" aria-label="Guitar time">
  <header class="lesson-top"><button type="button" class="lesson-close" id="guitar-close" aria-label="Close Guitar time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><progress id="guitar-bar" value="0" max="1" aria-label="Guitar time progress"></progress><span class="run-xp" data-run-xp>0 XP</span><button type="button" class="lesson-sound" data-sound aria-label="Sound"></button></header>

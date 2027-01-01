@@ -37,7 +37,7 @@ export function pressKind(target){
  return c.matches('.ms-button--primary,.play-deck,.today-step,.path-lesson')?'main':'tap';
 }
 export function createSound(scope=globalThis){
- let on=false,ctx=null,master=null;const cache=new Map(),Context=()=>scope.AudioContext||scope.webkitAudioContext;
+ let on=false,ctx=null,master=null;const preview=new Set(),backing=new Set(),cache=new Map(),Context=()=>scope.AudioContext||scope.webkitAudioContext;
  // Browsers only start audio from a tap, so this runs on every tap until audio is going.
  function unlock(){
   if(!on||!Context())return;
@@ -56,16 +56,27 @@ export function createSound(scope=globalThis){
   const source=ctx.createBufferSource();source.buffer=buffer;source.connect(master);source.start();source.onended=()=>source.disconnect();
  }
  const ready=()=>on&&ctx&&ctx.state==='running';
- function pluck(midi,delay=0,level=.5){
+ function pluck(midi,delay=0,level=.5,voices=null){
   let entry=cache.get(midi);
   if(!entry){const {samples,speed}=pluckSamples(midi,ctx.sampleRate),buffer=ctx.createBuffer(1,samples.length,ctx.sampleRate);buffer.getChannelData(0).set(samples);entry={buffer,speed};cache.set(midi,entry);}
   const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=entry.buffer;source.playbackRate.value=entry.speed;gain.gain.value=level;
-  source.connect(gain);gain.connect(master);source.start(ctx.currentTime+delay);source.onended=()=>{source.disconnect();gain.disconnect();};
+  source.connect(gain);gain.connect(master);if(voices)voices.add(source);source.start(ctx.currentTime+delay);source.onended=()=>{voices?.delete(source);source.disconnect();gain.disconnect();};
  }
  const play=fn=>{if(!ready())return false;try{fn();return true;}catch{return false;}};
  const run=(notes,gap,level)=>notes.forEach((n,i)=>pluck(n,i*gap,level));
+ function stopVoices(voices){for(const o of voices)try{o.stop();}catch{}voices.clear();}
+ const stopBacking=()=>stopVoices(backing),stopPreview=()=>stopVoices(preview);
+ // Original training beat: soft kick on 1/3, brighter pulse on 2/4, A2 pedal
+ // on 1/3. No downloaded track or motif; use the existing audio clock/mute.
+ function backingVoice(t,from,to,duration,level,type='sine'){
+  const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;
+  o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+duration*.75);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(level,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  o.connect(g);g.connect(master);backing.add(o);o.onended=()=>{backing.delete(o);o.disconnect();g.disconnect();};o.start(t);o.stop(t+duration+.015);
+ }
+
  return {
-  unlock,setOn(v){on=!!v;if(!on&&ctx?.state==='running')ctx.suspend?.()?.catch?.(()=>{});},isOn:()=>on,
+  unlock,setOn(v){on=!!v;if(!on){stopBacking();stopPreview();if(ctx?.state==='running')ctx.suspend?.()?.catch?.(()=>{});}},isOn:()=>on,
   // The very first tap also starts audio, so its sound waits a moment for that.
   press(kind){
    if(!kind||!on||!ctx)return false;if(ready())return play(()=>strike(kind));
@@ -80,6 +91,11 @@ export function createSound(scope=globalThis){
   // A tuning note, struck three times so there is time to turn the peg.
   tone:midi=>play(()=>[0,1.3,2.6].forEach(t=>pluck(midi,t,.6))),
   tick:(accent,delay=0)=>play(()=>{const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=accent?1560:1040;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(accent?.5:.3,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(g);g.connect(master);o.start(t);o.stop(t+.06);o.onended=()=>{o.disconnect();g.disconnect();};}),
+  backingBeat:(beat,delay=0)=>play(()=>{
+   const t=ctx.currentTime+delay;if(beat%2===0){backingVoice(t,110,48,.15,.42);backingVoice(t,110,110,.55,.18,'triangle');}else backingVoice(t,920,420,.08,.16,'triangle');
+  }),
+  stopBacking,stopPreview,
+  preview:(midis,separate)=>play(()=>{stopPreview();midis.forEach((n,i)=>pluck(n,i*(separate ? .38 : .035),separate ? .48 : .24,preview));}),
   chord:midis=>play(()=>run([...new Set(midis)].sort((a,b)=>a-b),.045,.38)),
   wrong:()=>play(()=>{
    const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(165,t);o.frequency.exponentialRampToValueAtTime(98,t+.16);

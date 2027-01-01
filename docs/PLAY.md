@@ -21,3 +21,6 @@
 ## Known limits
 - Knew it / Missed it is self-marked.
 - iPhone audio, the mute switch and the PWA layout are untested on a real device.
+
+## v1.15.0
+First solo becomes a Guitar time focus when both box-1 lessons are learned. Once box 2 and the connection are learned, the other box and linked free playing appear. Optional listening rounds appear in Play after the new advanced units; the daily three-step plan remains unchanged.

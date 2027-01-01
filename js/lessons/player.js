@@ -1,5 +1,6 @@
 // Full-screen lesson player: one idea or question per screen, controls within thumb reach.
 import {startLesson,currentStep,isDone,stepComplete,visibleMarks,tap,choose,reveal,next,willRepeat,seenFacts} from './engine.js';
+import {lessonAvailable} from '../curriculum/availability.js';
 import {buildLesson,hasPlayer} from './index.js';
 import {createNeck,legend} from './neck.js';
 import {createRecorder} from './recorder.js';
@@ -34,6 +35,7 @@ export function connectPlayer({run,onCommit=()=>{},onClose=()=>{}}={}){
   const rhythm=$('lesson-rhythm');rhythm.hidden=!step.rhythm;rhythm.dataset.long=String((step.rhythm?.length||0)>5);rhythm.replaceChildren(...(step.rhythm||[]).map(cue=>el('span',cue)));
   const tab=$('lesson-tab');tab.hidden=!step.tab;if(step.tab)drawTab(tab,step.tab);
   $('lesson-legend').hidden=!lesson.legend||$('lesson-neck').hidden;if(lesson.legend)legend($('lesson-legend'),marks.map(m=>m.role));
+  const hearButton=$('lesson-hear');hearButton.hidden=!step.listen||step.kind!=='show';hearButton.textContent=step.listen==='chord'?'Hear chord':'Hear notes';
   const choices=$('lesson-choices');choices.hidden=step.kind!=='choose';choices.dataset.many=String(step.choices?.length>6);choices.dataset.long=String(!!step.choices?.some(c=>c.length>5));
   choices.replaceChildren(...(step.kind==='choose'?step.choices:[]).map(value=>{const b=el('button',value);b.type='button';b.className='session-choice';b.setAttribute('aria-disabled',String(complete));if(complete&&value===step.answer)b.dataset.state='right';else if(value===picked)b.dataset.state='wrong';b.addEventListener('click',()=>answer(value));return b;}));
   const won=step.kind!=='show'&&complete;$('lesson-foot').dataset.state=won?'right':message?'wrong':'';
@@ -74,18 +76,19 @@ export function connectPlayer({run,onCommit=()=>{},onClose=()=>{}}={}){
  function press(string,fret){if(apply(tap(state,string,fret))&&message)neck.flash(string,fret);}
  function answer(value){picked=value;apply(choose(state,value));}
  function begin(review){state=startLesson(lesson,review);message='';picked=null;since=performance.now();render(true);save(seenFacts(state));}
- function advance(){if(isDone(state))return;state=next(state);message='';picked=null;render(true);save(seenFacts(state));$('lesson-work').scrollTop=0;}
+ function advance(){if(isDone(state))return;sound.stopPreview();state=next(state);message='';picked=null;render(true);save(seenFacts(state));$('lesson-work').scrollTop=0;}
+ $('lesson-hear').addEventListener('click',()=>{const s=currentStep(state);if(!sound.isOn()){$('lesson-result').textContent='Sound is off. Tap the speaker to turn it on.';return;}if(s?.listen)sound.preview(s.marks.map(m=>midiAt(m.string,m.fret)),s.listen==='sequence');});
  $('lesson-next').addEventListener('click',advance);
  $('lesson-help').addEventListener('click',()=>{const r=reveal(state);if(!r.role)return;state=r.state;message='';picked=null;save(r.events);render();if(stepComplete(state))$('lesson-next').focus({preventScroll:true});});
  $('lesson-close').addEventListener('click',()=>dialog.close());
- dialog.addEventListener('close',()=>{unlockPage();const back=opener,exit=onExit,finished=isDone(state);opener=onExit=null;recorder.settled().then(()=>{onClose();exit?.(finished);});if(back?.isConnected)back.focus({preventScroll:true});});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)since=performance.now();});
+ dialog.addEventListener('close',()=>{sound.stopPreview();unlockPage();const back=opener,exit=onExit,finished=isDone(state);opener=onExit=null;recorder.settled().then(()=>{onClose();exit?.(finished);});if(back?.isConnected)back.focus({preventScroll:true});});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)sound.stopPreview();else since=performance.now();});
  const api={
   setDb(v){recorder.setDb(v);},setGuitar(s){left=s.orientation==='left';if(dialog.open)render();},
   async open(id,{nested:inside=false,onExit:leave=null}={}){
    if(!hasPlayer(id)||dialog.open||opening)return false;opening=true;opener=document.activeElement;recorder.reset();let review=false;lesson=buildLesson(id);
    // Once learned, start from recall so that a review is real recall.
-   try{const course=await recorder.read();review=lesson.facts.every(f=>itemProgress(course,f).stage>=3);}catch{}
+   try{const course=await recorder.read();if(!lessonAvailable(course,id)){opening=false;opener=null;return false;}review=lesson.facts.every(f=>itemProgress(course,f).stage>=3);}catch{opening=false;opener=null;return false;}
    opening=false;onExit=leave;nested=inside;if(!nested)run.begin();dialog.setAttribute('aria-label',lesson.title.replace(' · ',', '));dialog.showModal();lockPage();begin(review);return true;
   },
   close(){if(dialog.open)dialog.close();}

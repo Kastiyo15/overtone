@@ -38,3 +38,12 @@ html.lesson-open{overflow:hidden}
 @media(max-height:700px){#lesson-choices{margin-top:10px}#lesson-choices[data-many=true]{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}}
 @keyframes neck-in{from{transform:scale(.6);opacity:0}}@keyframes neck-no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @media(max-height:620px){.neck-legend{margin-top:8px}.lesson-text{font-size:16px}}
+
+/* Listening uses the same compact, full-screen activity layout and XP controls. */
+#listen-mode,#listen-play{width:100%;margin-top:14px}
+#listen-play{min-height:52px}
+#listen-choices{margin-top:18px}
+#listen-choices .session-choice{min-height:52px}
+#path-ear{width:100%;margin-top:16px}
+#play-listening:not([hidden]){margin-top:12px}
+#lesson-hear:not([hidden]){margin-top:12px;width:100%}

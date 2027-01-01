@@ -22,6 +22,7 @@ export function createAudio(){
  function stop(){generation++;for(const o of voices){try{o.stop();}catch{}}voices=[];}
  async function play(notes,simultaneous=false){
   stop();const epoch=generation,C=globalThis.AudioContext||globalThis.webkitAudioContext;if(!C)throw Error('Audio is not available in this browser.');
+  try{if(globalThis.navigator?.audioSession)globalThis.navigator.audioSession.type='ambient';}catch{}
   ctx??=new C();await ctx.resume();if(epoch!==generation)return false;if(ctx.state!=='running')throw Error('Tap Play to enable audio.');
   notes.forEach((n,i)=>{const t=ctx.currentTime+.035+(simultaneous?0:i*.65),o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=frequency(n);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.095/(simultaneous?notes.length:1),t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+.52);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.55);voices.push(o);o.onended=()=>{o.disconnect();g.disconnect();voices=voices.filter(v=>v!==o);};});return true;
  }
