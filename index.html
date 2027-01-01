@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Overtone</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/icon-192.png"><link rel="apple-touch-icon" href="./assets/icon-192.png">
-<link rel="stylesheet" href="./vendor/dashboard-core-1.0.0/css/core.css"><link rel="stylesheet" href="./css/app.css"><link rel="stylesheet" href="./css/identity.css"><link rel="stylesheet" href="./css/explorer.css">
+<link rel="stylesheet" href="./vendor/dashboard-core-1.0.0/css/core.css"><link rel="stylesheet" href="./css/app.css"><link rel="stylesheet" href="./css/identity.css"><link rel="stylesheet" href="./css/explorer.css"><link rel="stylesheet" href="./css/practice.css">
 </head>
 <body class="ms-theme">
 <a class="skip" href="#main">Skip to content</a>
@@ -36,7 +36,7 @@
     <div class="section-title"><h2>Find your focus</h2></div>
     <div class="feature-grid">
      <a class="panel feature" href="#learn"><span data-icon="learn" class="tile-icon"></span><h3>Learn the theory</h3><p>Notes, intervals, keys and chord construction.</p><span class="feature-link">Learning paths ↗</span></a>
-     <a class="panel feature" href="#train"><span data-icon="train" class="tile-icon"></span><h3>Train your recall</h3><p>Exercises, daily practice and spaced review.</p><span class="feature-link">Training library ↗</span></a>
+     <a class="panel feature" href="#train"><span data-icon="train" class="tile-icon"></span><h3>Train your recall</h3><p>Exercises and short active-recall sessions.</p><span class="feature-link">Start practice ↗</span></a>
      <a class="panel feature" href="#explore"><span data-icon="explore" class="tile-icon"></span><h3>Explore the neck</h3><p>Visualise the relationships between notes and shapes.</p><span class="feature-link">Fretboard workspace ↗</span></a>
     </div>
    </section>
@@ -46,9 +46,43 @@
     <p class="notice">The learning paths and interactive lessons will become available as the theory and practice engines are implemented.</p>
    </section>
    <section data-page="train" hidden>
-    <div class="page-heading"><h1>Train</h1><p>Build confidence through active recall.</p></div>
-    <article class="panel large-panel"><span data-icon="train" class="tile-icon"></span><h2>Daily practice</h2><p>Your personalised sessions will appear here when the practice engine is ready.</p><button class="ms-button" type="button" data-settings>Set practice preferences</button></article>
-    <div class="section-title"><h2>Planned exercise formats</h2></div><div id="games" class="feature-grid"></div>
+    <div class="page-heading"><h1>Train</h1><p>Recall notes and theory through short practice sessions.</p></div>
+    <div id="practice" class="practice">
+     <section id="pr-setup" class="panel pr-setup">
+      <h2>Practice session</h2>
+      <div id="pr-resume-box" hidden><p id="pr-resume-detail" class="muted"></p><button class="ms-button ms-button--primary" type="button" id="pr-resume">Resume session</button></div>
+      <div id="pr-config">
+       <div class="pr-config-grid">
+        <label class="ex-field">Exercise<select class="ms-input" id="pr-topic"></select></label>
+        <label class="ex-field">Difficulty<select class="ms-input" id="pr-difficulty"><option value="foundation">Foundation</option><option value="developing">Developing</option><option value="advanced">Advanced</option></select></label>
+        <label class="ex-field">Questions<select class="ms-input" id="pr-count"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+        <label class="ex-field">Strings<select class="ms-input" id="pr-strings"><option value="all">All strings</option><option value="top">High 3 (1–3)</option><option value="bottom">Low 3 (4–6)</option><option value="1">1 — High E</option><option value="2">2 — B</option><option value="3">3 — G</option><option value="4">4 — D</option><option value="5">5 — A</option><option value="6">6 — Low E</option></select></label>
+        <label class="ex-field">First fret<select class="ms-input" id="pr-min"></select></label>
+        <label class="ex-field">Last fret<select class="ms-input" id="pr-max"></select></label>
+       </div>
+       <p class="muted small">String and fret filters apply to fretboard exercises. Each fretboard question uses a window of up to five frets within your range. Untimed, silent practice.</p>
+       <button class="ms-button ms-button--primary" type="button" id="pr-start" disabled>Start practice</button>
+      </div>
+     </section>
+     <section class="panel pr-session" id="pr-session" hidden>
+      <div class="pr-session-top"><strong id="pr-counter"></strong><button type="button" class="text-button" id="pr-pause">Pause</button></div>
+      <progress id="pr-progress" value="0" max="10" aria-label="Practice progress"></progress>
+      <p class="pr-topic" id="pr-topic-label"></p><h2 id="pr-prompt"></h2><p class="muted small" id="pr-instruction"></p>
+      <div id="pr-board-holder" hidden><div id="pr-board"></div></div>
+      <div id="pr-choices" class="pr-choices" role="group" aria-label="Answer choices"></div>
+      <p id="pr-hint-text" class="pr-hint" hidden></p>
+      <div class="pr-feedback" id="pr-feedback" role="status" hidden><strong id="pr-feedback-title"></strong><p id="pr-feedback-answer"></p><p id="pr-feedback-explanation" class="muted small"></p></div>
+      <div class="pr-action-row"><button class="ms-button ms-button--primary" id="pr-submit" type="button">Check answer</button><button class="ms-button" id="pr-hint" type="button">Hint</button><button class="ms-button" id="pr-skip" type="button">Skip</button><button class="ms-button ms-button--primary" id="pr-next" type="button" hidden>Next question</button></div>
+      <div class="pr-end-row"><button class="text-button" id="pr-end" type="button">End session</button><div id="pr-end-confirm" hidden><span>End and keep recorded attempts?</span> <button class="ms-button" id="pr-end-no" type="button">Keep practising</button> <button class="ms-button" id="pr-end-yes" type="button">End</button></div></div>
+     </section>
+     <section class="panel pr-results" id="pr-results" hidden>
+      <h2 id="pr-results-title">Practice complete</h2><p class="muted small" id="pr-result-total"></p>
+      <div class="pr-result-grid"><div><span>Accuracy</span><strong id="pr-accuracy"></strong></div><div><span>Correct</span><strong id="pr-result-correct"></strong></div><div><span>Incorrect</span><strong id="pr-result-incorrect"></strong></div><div><span>Skipped</span><strong id="pr-result-skipped"></strong></div><div><span>Answer time</span><strong id="pr-result-time"></strong></div></div>
+      <h3>Review missed questions</h3><p id="pr-mistakes-empty" class="muted small">No missed questions recorded.</p><ul id="pr-mistakes" class="pr-mistakes"></ul>
+      <button class="ms-button ms-button--primary" type="button" id="pr-again">New practice</button>
+     </section>
+     <p class="muted small" id="pr-status" role="status"></p>
+    </div>
    </section>
    <section data-page="explore" hidden>
     <div class="page-heading"><h1>Explore</h1><p id="guitar-config">Loading settings…</p></div>
@@ -84,8 +118,9 @@
     </div>
    </section>
    <section data-page="progress" hidden>
-    <div class="page-heading"><h1>Progress</h1><p>Track your practice and knowledge over time.</p></div>
-    <article class="panel large-panel empty-state"><span data-icon="progress" class="tile-icon"></span><h2>No practice recorded yet</h2><p>Mastery, accuracy and practice history will appear after you complete exercises in a future release.</p><a href="#train" class="ms-button">View training</a></article>
+    <div class="page-heading"><h1>Progress</h1><p>Your recent practice activity.</p></div>
+    <h2 class="pr-history-title">Recent sessions</h2><div id="pr-history" class="pr-history"></div>
+    <article class="panel large-panel empty-state" id="pr-history-empty"><span data-icon="progress" class="tile-icon"></span><h2>No practice recorded yet</h2><p>Complete a practice session to see it here.</p><a href="#train" class="ms-button">Start training</a></article>
    </section>
   </div>
   <footer class="footer"><span id="offline" role="status">Checking offline access…</span><span id="version"></span></footer>
@@ -97,8 +132,8 @@
   <section><h3>Appearance</h3><label class="field">Theme<select id="theme" class="ms-input" data-setting="theme" disabled><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label></section>
   <section><h3>Guitar</h3><p class="muted small">Standard tuning · E A D G B E</p><label class="field">Fret count<select id="fretCount" class="ms-input" data-setting="fretCount" disabled><option>12</option><option>22</option><option>24</option></select></label><label class="field">Handedness<select id="orientation" class="ms-input" data-setting="orientation" disabled><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label></section>
   <section><h3>Practice</h3><label class="field">Daily goal<select id="dailyMinutes" class="ms-input" data-setting="dailyMinutes" disabled><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option></select></label><label class="field">Silent practice<input type="checkbox" id="silent" data-setting="silent" disabled></label><p class="muted small">Audio exercises are planned for a later release.</p></section>
-  <section><h3>Backup and recovery</h3><p class="muted small">Export or restore your saved preferences. No cloud account is connected.</p><div class="ms-toolbar"><button type="button" class="ms-button" id="export" disabled>Export JSON</button><button type="button" class="ms-button" id="import" disabled>Preview backup</button><button type="button" class="ms-button" id="recovery" disabled>Preview recovery</button><input type="file" accept=".json,application/json" id="file" hidden></div><div id="preview" hidden><p id="preview-text"></p><div class="ms-toolbar"><button class="ms-button ms-button--primary" id="confirm" type="button">Restore settings</button><button class="ms-button" id="cancel" type="button">Cancel</button></div></div><p id="backup-status" class="muted small" role="status"></p></section>
-  <section><h3>MySpace</h3><p class="muted small">Standalone and trusted embedded modes are supported. Practice widgets will be introduced once real practice data exists. No information is being shared.</p></section>
+  <section><h3>Backup and recovery</h3><p class="muted small">Export or restore your saved preferences. Practice history is local and is not included in this backup. No cloud account is connected.</p><div class="ms-toolbar"><button type="button" class="ms-button" id="export" disabled>Export JSON</button><button type="button" class="ms-button" id="import" disabled>Preview backup</button><button type="button" class="ms-button" id="recovery" disabled>Preview recovery</button><input type="file" accept=".json,application/json" id="file" hidden></div><div id="preview" hidden><p id="preview-text"></p><div class="ms-toolbar"><button class="ms-button ms-button--primary" id="confirm" type="button">Restore settings</button><button class="ms-button" id="cancel" type="button">Cancel</button></div></div><p id="backup-status" class="muted small" role="status"></p></section>
+  <section><h3>MySpace</h3><p class="muted small">Standalone and trusted embedded modes are supported. Practice widgets are planned for a later release. No information is being shared.</p></section>
  </div>
 </dialog>
 <script type="module" src="./js/app.js"></script>

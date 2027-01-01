@@ -36,3 +36,9 @@ test('GTR-4 explorer modules and CSS are in offline shell',async()=>{
   const url=f.scope+path;assert(f.added.includes(url),path+' not cached');assert.equal((await f.fetch(url)).cached,true);
  }
 });
+test('GTR-5 practice code and styling are cached offline',async()=>{
+ const f=fixture();await f.lifecycle('install');
+ for(const path of ['js/practice/questions.js','js/practice/session.js','js/practice/store.js','js/practice/board.js','js/practice/controller.js','css/practice.css']){
+  const url=f.scope+path;assert(f.added.includes(url),path+' not cached');assert.equal((await f.fetch(url)).cached,true);
+ }
+});

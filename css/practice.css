@@ -1,0 +1,30 @@
+.practice{display:grid;gap:12px;min-width:0}.practice h2{margin:0 0 12px;letter-spacing:-.025em;font-size:clamp(21px,3vw,30px);line-height:1.25}
+.pr-setup,.pr-session,.pr-results{padding:clamp(14px,3vw,25px);min-width:0}
+.pr-config-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 12px}
+.pr-config-grid .ms-input{width:100%;min-width:0}.pr-setup p{margin:10px 0 15px}
+.pr-session-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.pr-session-top strong{font-size:13px;color:var(--ms-muted)}
+.pr-session progress{width:100%;height:7px;border:0;border-radius:8px;overflow:hidden;appearance:none;background:var(--ms-bg);color:var(--ms-accent)}
+.pr-session progress::-webkit-progress-bar{background:var(--ms-bg);border-radius:8px}.pr-session progress::-webkit-progress-value{background:var(--ms-accent);border-radius:8px;transition:width 180ms}.pr-session progress::-moz-progress-bar{background:var(--ms-accent);border-radius:8px}
+.pr-topic{color:var(--ot-accent-text);font-size:12px;font-weight:650;margin:17px 0 7px}
+.pr-session #pr-prompt{margin-bottom:6px}
+.pr-session #pr-instruction{margin-bottom:17px}
+.pr-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+.pr-choice{min-height:54px;padding:10px 12px;background:var(--ms-bg);border:1px solid var(--ms-border);border-radius:10px;color:var(--ms-text);text-align:left;font-weight:600;transition:background 140ms,border-color 140ms,transform 120ms;overflow-wrap:anywhere}
+.pr-choice[aria-pressed=true]{border-color:var(--ms-accent);background:var(--ot-surface-alt);color:var(--ot-accent-text)}
+.pr-choice:hover:not(:disabled){background:var(--ot-hover)}.pr-choice:active:not(:disabled){transform:scale(.97)}
+.pr-choice[data-result=correct]{border:2px solid #649b79;background:var(--ot-surface-alt)}
+.pr-choice[data-result=correct]::after{content:" ✓";color:var(--ms-text)}
+.pr-choice[data-result=incorrect]{border:2px dashed #cd7777}.pr-choice[data-result=incorrect]::after{content:" ×";color:var(--ms-text)}
+.pr-choice:disabled{opacity:1;cursor:default}
+.pr-hint,.pr-feedback{border:1px solid var(--ms-border);border-radius:10px;padding:13px;margin:13px 0;background:var(--ot-surface-alt);font-size:14px}
+.pr-feedback[data-outcome=correct]{border-left:4px solid #649b79}.pr-feedback[data-outcome=incorrect]{border-left:4px solid #cd7777}.pr-feedback[data-outcome=skipped]{border-left:4px solid var(--ms-muted)}
+.pr-feedback p{margin:6px 0 0;overflow-wrap:anywhere}.pr-feedback p:empty{display:none}
+.pr-action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.pr-action-row .ms-button{min-height:44px}.pr-action-row .ms-button--primary{flex:1;min-width:140px}
+.pr-end-row{margin-top:12px;border-top:1px solid var(--ms-border);padding-top:8px}.pr-end-row #pr-end-confirm{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:13px}
+.pr-result-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:20px 0}
+.pr-result-grid div{background:var(--ms-bg);border:1px solid var(--ms-border);border-radius:9px;padding:12px;display:grid;gap:3px}.pr-result-grid span{font-size:12px;color:var(--ms-muted)}.pr-result-grid strong{font-size:clamp(17px,3vw,26px);font-variant-numeric:tabular-nums}
+.pr-mistakes{padding:0;list-style:none;display:grid;gap:8px}.pr-mistakes li{padding:12px;background:var(--ms-bg);border:1px solid var(--ms-border);border-radius:9px}.pr-mistakes li p{margin:4px 0 0}
+.pr-history{display:grid;gap:9px}.pr-history-title{font-size:19px}.pr-history-item{display:flex;justify-content:space-between;align-items:center;gap:12px}.pr-history-item p{margin:3px 0 0}.pr-score{color:var(--ot-accent-text);font-size:23px;flex:none}
+#pr-status:empty{display:none}.pr-history:empty{display:none}
+.practice .fret-hit[data-visible=false]:hover .fret-chip,.practice .fret-hit[data-visible=false]:focus-visible .fret-chip{opacity:0}
+@media(max-width:760px){.pr-config-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pr-config-grid label:first-child{grid-column:1/-1}.pr-choice{min-height:50px;padding:9px}.pr-result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pr-result-grid div:first-child{grid-column:1/-1}.pr-action-row .ms-button--primary{min-width:125px}}

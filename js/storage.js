@@ -1,6 +1,6 @@
 import { APP } from './config.js';
 import { blank,validState,apply } from './model.js';
-// Separate record stores for future features. Only settings/recovery are written in GTR-2.
+// Separate record stores for future features. Settings, recovery, sessions and attempts are written; reviews are reserved.
 export const STORES=['settings','sessions','attempts','reviews','recovery'];
 export function openDatabase(indexedDB=globalThis.indexedDB,appId=APP.id){
  return new Promise((resolve,reject)=>{
@@ -14,7 +14,7 @@ export function openDatabase(indexedDB=globalThis.indexedDB,appId=APP.id){
  });
 }
 function checked(v){if(v===undefined)return blank();if(!validState(v))throw Error('Saved data is unreadable or from a newer version. Nothing was overwritten.');return v;}
-function transact(db,stores,mode,work){
+export function transact(db,stores,mode,work){
  return new Promise((resolve,reject)=>{
   let tx,result,failure;
   try{tx=db.transaction(stores,mode);}catch(e){reject(e);return;}
