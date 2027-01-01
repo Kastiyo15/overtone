@@ -1,4 +1,4 @@
-import {ITEMS,LESSONS,lessonById,STRING_NAMES,NATURAL,showNote} from './catalog.js';
+import {ITEMS,LESSONS,lessonById,STRING_NAMES,NATURAL,showNote,noteAt} from './catalog.js';
 import {seeded,shuffle} from '../practice/questions.js';
 export const COURSE_KEY='curriculum:v1',DAY=86400000;
 const isInt=v=>Number.isSafeInteger(v)&&v>=0;
@@ -38,8 +38,11 @@ export function questionFor(itemId,progress,now=Date.now()){
  let choices=reverse?Array.from({length:13},(_,i)=>String(i)):[...new Set([item.answer,...item.options])];
  if(!reverse&&(stage==='discover'||stage==='guided')){const rng=seeded(hash(itemId+'-distractors-'+progress.attempts));choices=[answer,...shuffle(choices.filter(v=>v!==answer),rng).slice(0,3)];}
  const options=reverse?choices:shuffle(choices,seeded(hash(itemId+'-'+stage+'-'+progress.attempts)));
- return {stage,answer,prompt,options,reverse};
+ // The open string and fret 12 share a name, so every fret that carries the note is right.
+ const accepts=reverse?options.filter(f=>noteAt(item.string,Number(f))===item.answer):[answer];
+ return {stage,answer,accepts,prompt,options,reverse};
 }
+export const isRight=(question,answer)=>question.accepts.includes(answer);
 export function applyCourse(s,action){
  if(!validCourse(s))throw Error('Learning progress is invalid or from a newer version.');
  if(action.expectedRevision!==s.revision)throw Error('Learning progress changed in another tab. Reload the lesson.');
@@ -49,7 +52,7 @@ export function applyCourse(s,action){
  const next={...old,lastAt:action.at};
  if(action.type==='introduce'&&q.stage==='discover'){next.stage=1;}
  else if(q.stage!=='discover'&&(action.type==='hint'||action.type==='answer'&&q.options.includes(action.answer))){
-  next.attempts++;const correct=action.type==='answer'&&action.answer===q.answer;
+  next.attempts++;const correct=action.type==='answer'&&isRight(q,action.answer);
   if(correct){
    next.correct++;
    if(q.stage==='guided'){next.stage=2;next.dueAt=0;}

@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Overtone</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/icon-192.png"><link rel="apple-touch-icon" href="./assets/icon-192.png">
-<link rel="stylesheet" href="./vendor/dashboard-core-1.0.0/css/core.css"><link rel="stylesheet" href="./css/app.css"><link rel="stylesheet" href="./css/identity.css"><link rel="stylesheet" href="./css/explorer.css"><link rel="stylesheet" href="./css/practice.css"><link rel="stylesheet" href="./css/learning.css"><link rel="stylesheet" href="./css/engagement.css"><link rel="stylesheet" href="./css/toolbox.css"><link rel="stylesheet" href="./css/workspace.css"><link rel="stylesheet" href="./css/release.css"><link rel="stylesheet" href="./css/studio.css">
+<link rel="stylesheet" href="./vendor/dashboard-core-1.0.0/css/core.css"><link rel="stylesheet" href="./css/app.css"><link rel="stylesheet" href="./css/identity.css"><link rel="stylesheet" href="./css/explorer.css"><link rel="stylesheet" href="./css/practice.css"><link rel="stylesheet" href="./css/learning.css"><link rel="stylesheet" href="./css/engagement.css"><link rel="stylesheet" href="./css/toolbox.css"><link rel="stylesheet" href="./css/workspace.css"><link rel="stylesheet" href="./css/release.css"><link rel="stylesheet" href="./css/studio.css"><link rel="stylesheet" href="./css/lesson.css">
 </head>
 <body class="ms-theme">
 <a class="skip" href="#main">Skip to content</a>
@@ -28,6 +28,7 @@
    <div id="gm-notice" class="gm-notice" role="status" hidden></div>
    <section data-page="home">
     <div class="page-heading today-heading"><div><h1>Today</h1><p id="home-date"></p></div><span class="today-goal"><span data-icon="clock"></span><span id="home-goal">—</span> daily goal</span></div>
+    <section class="lesson-invite" aria-labelledby="lesson-invite-title"><div><h2 id="lesson-invite-title">C major on three strings</h2><p>New fretboard lesson. About 3 minutes, silent.</p></div><button type="button" class="ms-button ms-button--primary" id="lesson-invite-start">Start</button></section>
     <div class="today-layout">
      <section class="today-lesson" aria-labelledby="course-home-title">
       <p class="studio-kicker">Continue learning</p><h2 id="course-home-title">Your next lesson</h2><p id="course-home-copy" class="lesson-lead muted"></p>
@@ -326,6 +327,12 @@
   <footer class="footer"><span id="offline" role="status">Checking offline access…</span><span id="version"></span></footer>
  </main>
 </div>
+<dialog class="lesson" id="lesson-player" aria-label="C major on three strings">
+ <header class="lesson-top"><button type="button" class="lesson-close" id="lesson-close" aria-label="Close lesson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><progress id="lesson-bar" value="0" max="8" aria-label="Lesson progress"></progress></header>
+ <div id="lesson-work" class="lesson-work"><h2 id="lesson-title" tabindex="-1"></h2><p id="lesson-text" class="lesson-text"></p><div id="lesson-neck" class="neck"></div><div id="lesson-legend" class="neck-legend"></div></div>
+ <footer class="lesson-foot" id="lesson-foot"><div class="lesson-say" role="status"><strong id="lesson-result"></strong><span id="lesson-detail"></span></div><button type="button" class="ms-button ms-button--primary" id="lesson-next">Next</button><button type="button" class="ms-button" id="lesson-help" hidden>Show me</button></footer>
+ <div id="lesson-done" class="lesson-done" hidden><h2 id="lesson-done-title" tabindex="-1">Three chords from one shape</h2><p>Strum only the top three strings. Frets run from the G string to the high E.</p><ul id="lesson-chords"></ul><p id="lesson-saved" role="status"></p><div class="lesson-end"><button type="button" class="ms-button ms-button--primary" id="lesson-exit">Done</button><button type="button" class="ms-button" id="lesson-again">Replay the lesson</button></div></div>
+</dialog>
 <dialog class="ms-dialog ms-sheet" id="settings" aria-labelledby="settings-title">
  <header class="ms-dialog-header"><h2 class="ms-dialog-title" id="settings-title">Settings</h2><button type="button" class="ms-button" data-ms-close>Close</button></header>
  <div class="ms-dialog-body settings-body">

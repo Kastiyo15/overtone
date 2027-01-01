@@ -1,5 +1,5 @@
 import {ITEMS,LESSONS,GROUPS,lessonById,showNote,noteAt,STRING_NAMES} from './catalog.js';
-import {itemProgress,dueItems} from './model.js';
+import {itemProgress,dueItems,isRight} from './model.js';
 import {readCourse,saveCourse} from './store.js';
 import {GAMES,reviewQueue,planRound,studyQuestion,queueAfter} from './study-model.js';
 import {el,structureDiagram,fretChoices} from './visual.js';
@@ -96,7 +96,7 @@ export function connectStudy({onCommit=()=>{}}={}){
   stopClock();busy=true;const duration=Math.round(Math.min(120000,elapsed));render();
   try{
    if(!q.practice){state=await saveCourse(db,{id,type,answer,at,elapsedMs:duration,expectedRevision:state.revision});run.revision=state.revision;try{channel?.postMessage('course-changed');onCommit();}catch{}}
-   const correct=type==='introduce'||type==='answer'&&answer===q.answer;run.steps++;
+   const correct=type==='introduce'||type==='answer'&&isRight(q,answer);run.steps++;
    if(type!=='introduce'&&!correct){run.misses++;run.combo=0;}
    else if(correct&&['recall','review','practice'].includes(q.stage)){run.hits++;run.combo++;run.best=Math.max(run.best,run.combo);}
    run.feedback={id,q,correct};run.selected=null;

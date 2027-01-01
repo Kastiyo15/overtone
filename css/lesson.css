@@ -1,0 +1,38 @@
+/* Full-screen lessons. Root, third and fifth keep these colours wherever this neck appears. */
+.ms-theme{--tone-root:#c8e05b;--tone-third:#f2a07b;--tone-fifth:#8fc4e8;--tone-ink:#151719}
+html[data-theme=light] .ms-theme{--tone-root:#526900;--tone-third:#a3431b;--tone-fifth:#1f5f8f;--tone-ink:#fff}
+@media(prefers-color-scheme:light){html[data-theme=system] .ms-theme{--tone-root:#526900;--tone-third:#a3431b;--tone-fifth:#1f5f8f;--tone-ink:#fff}}
+html.lesson-open{overflow:hidden}
+.lesson{width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:var(--ms-bg);color:var(--ms-text);overflow:hidden}
+.lesson[open]{display:flex;flex-direction:column}.lesson::backdrop{background:var(--ms-bg)}
+.lesson-top,.lesson-work,.lesson-done,.lesson-foot>*{width:100%;max-width:520px;margin-inline:auto}
+.lesson-top{display:flex;align-items:center;gap:8px;padding:calc(8px + var(--safe-top)) 20px 4px 8px;flex:none}
+.lesson-close{display:grid;place-items:center;width:48px;height:48px;border:0;background:none;color:var(--ms-muted);border-radius:6px}.lesson-close svg{width:22px;height:22px}
+.lesson-top progress{flex:1;height:6px;border:0;border-radius:3px;overflow:hidden;appearance:none;background:var(--ms-border)}.lesson-top progress::-webkit-progress-bar{background:var(--ms-border)}.lesson-top progress::-webkit-progress-value{background:var(--ms-accent);transition:width 220ms ease-out}.lesson-top progress::-moz-progress-bar{background:var(--ms-accent)}
+.lesson-work{flex:1;min-height:0;overflow-y:auto;padding:clamp(8px,2.4dvh,26px) 16px 16px}
+.lesson h2{margin:0 0 8px;font-size:clamp(26px,7.4vw,34px);line-height:1.12;letter-spacing:-.035em;font-weight:700;text-wrap:balance}.lesson h2:focus{outline:0}
+.lesson-text{margin:0;font-size:17px;line-height:1.45;color:var(--ms-muted);min-height:2.9em;text-wrap:pretty}
+.neck{margin-top:clamp(8px,2.2dvh,24px);--row:clamp(36px,6.1dvh,50px)}
+.neck-grid{display:grid;grid-template-columns:22px repeat(5,minmax(0,1fr));align-items:center}
+.neck-name{color:var(--ms-muted);font-size:14px}.neck-fret{text-align:center;color:var(--ms-muted);font-size:13px;padding-top:8px}.neck-fret[data-marker=true]{color:var(--ms-text);font-weight:700}
+.neck-cell{position:relative;display:grid;place-items:center;height:var(--row);padding:0;border:0;border-right:2px solid var(--ms-border);background:var(--ms-surface);color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.neck-name+.neck-cell{border-left:2px solid var(--ms-border)}
+.neck-cell::before{content:"";position:absolute;inset-inline:0;top:50%;height:var(--gauge,1px);transform:translateY(-50%);background:var(--ms-muted)}
+.neck-cell[data-string="3"]{--gauge:1.5px}.neck-cell[data-string="4"]{--gauge:2px}.neck-cell[data-string="5"]{--gauge:2.5px}.neck-cell[data-string="6"]{--gauge:3px}
+.neck-chip{position:relative;display:grid;place-items:center;width:calc(var(--row) - 6px);height:calc(var(--row) - 6px);border-radius:50%;font-size:18px;font-weight:700;color:var(--tone-ink)}
+.neck-cell[data-role=root] .neck-chip{background:var(--tone-root)}.neck-cell[data-role=third] .neck-chip{background:var(--tone-third)}.neck-cell[data-role=fifth] .neck-chip{background:var(--tone-fifth)}
+.neck-cell:is([data-role=root],[data-role=third],[data-role=fifth]) .neck-chip{animation:neck-in 180ms ease-out}
+.neck-cell[data-role=ghost] .neck-chip{border:2px dashed var(--tone-third);background:var(--ms-surface);color:var(--ms-text)}
+.neck[data-interactive=true] .neck-cell:active{background:var(--ot-hover)}.neck[data-interactive=false] .neck-cell{cursor:default}
+.neck-cell:focus-visible{outline-offset:-3px;z-index:1}.neck-cell[data-wrong=true]{background:var(--ot-hover)}.neck-cell[data-wrong=true] .neck-chip{border:2px solid var(--ot-error);animation:neck-no 240ms ease-out}
+.neck-legend{display:flex;gap:18px;margin:14px 0 0 22px;font-size:14px}.neck-key{display:flex;align-items:center;gap:7px;color:var(--ms-muted)}.neck-key::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid currentColor}
+.neck-key[data-on=true]{color:var(--ms-text)}.neck-key[data-on=true]::before{border:0;background:var(--tone-root)}.neck-key[data-on=true][data-role=third]::before{background:var(--tone-third)}.neck-key[data-on=true][data-role=fifth]::before{background:var(--tone-fifth)}
+.lesson-foot{flex:none;padding:12px 16px calc(16px + var(--safe-bottom))}.lesson-foot[data-state=right]{background:var(--ms-surface)}
+.lesson-say{min-height:54px;margin-bottom:10px}.lesson-say strong{display:block;font-size:19px;line-height:1.3}.lesson-foot[data-state=right] strong{color:var(--ot-accent-text)}.lesson-foot[data-state=wrong] strong{font-size:16px;font-weight:600;color:var(--ot-error)}.lesson-say span{display:block;font-size:16px;line-height:1.4}
+.lesson-foot .ms-button,.lesson-done .ms-button{display:block;width:100%;min-height:54px;border-radius:10px;font-size:18px}
+.lesson-done{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:clamp(20px,7dvh,64px) 20px calc(16px + var(--safe-bottom))}.lesson-done p{margin:0;font-size:17px;line-height:1.5;color:var(--ms-muted)}
+.lesson-done ul{list-style:none;margin:22px 0;padding:0}.lesson-done li{display:flex;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:1px solid var(--ot-rule);font-size:18px}.lesson-done li span{color:var(--ms-muted)}
+.lesson-done #lesson-saved{color:var(--ms-text);margin-top:16px}.lesson-end{margin-top:auto;padding-top:22px;display:grid;gap:8px}
+.lesson-invite{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;margin:0 0 22px;background:var(--ms-surface);border-radius:8px}.lesson-invite h2{margin:0 0 3px;font-size:20px;letter-spacing:-.03em;line-height:1.2}.lesson-invite p{margin:0;font-size:14px;color:var(--ms-muted)}.lesson-invite .ms-button{flex:none;min-height:48px;min-width:84px}
+@keyframes neck-in{from{transform:scale(.6);opacity:0}}@keyframes neck-no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media(max-height:620px){.neck-legend{margin-top:8px}.lesson-text{font-size:16px}}

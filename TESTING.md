@@ -98,3 +98,8 @@ Retain a copy/commit of the full ZIP. Revert source via GitHub when needed, rebu
 - In Practice → Games launch each teaching game, including a never-started lesson. Confirm guided and independent steps, wrong-answer repair, completion, combo reset and replay of a completed not-due lesson without advancing its date. Open Classic quiz challenges and verify original launches and saved quiz behavior.
 - In Practice → Flashcards choose a topic, review due/unfinished facts and learn new cards. Check answer choices are concealed until requested during independent recall; Show answer sends a fact back to guidance. Switch to Learn or Games and verify same fact state. Open/close quiz flashcards and custom collections; verify legacy cards remain functional and adaptive timing is paused.
 - Test cross-tab updates while a round is open, tab background/time, full export/restore, offline reload and opt-in review widget due counts. Check smallest phone width, keyboard navigation, large text, light theme and silent practice. No real-browser test is provided by the synthetic DOM adapter.
+
+## First fretboard lesson (v1.3.0)
+- iPhone, installed PWA: start the lesson from Today. Check that the close button clears the status bar, the main button clears the home indicator, and every fret responds to a thumb tap.
+- During the memory step, tap one wrong fret. The step should repeat from an empty neck. Finish, reload and open C major triad from Learn: it should start at the empty neck.
+- Repeat left-handed, in light theme and with reduced motion. Go offline, reopen the app and start the lesson.

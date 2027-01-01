@@ -1,6 +1,6 @@
 import {structureDiagram,fretChoices} from './visual.js';
 import {LESSONS,GROUPS,ITEMS,lessonById,showNote,noteAt,STRING_NAMES} from './catalog.js';
-import {courseSummary,lessonProgress,recommend,dueItems,nextItem,itemProgress,questionFor} from './model.js';
+import {courseSummary,lessonProgress,recommend,dueItems,nextItem,itemProgress,questionFor,isRight} from './model.js';
 import {readCourse,saveCourse} from './store.js';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -22,17 +22,17 @@ function renderDiagram(host,lesson,{reveal=true,item=null,q=null,left=false}={})
  }
  host.append(figure);
 }
-export function connectCurriculum({openLearn,openReview,onCommit=()=>{}}){
+export function connectCurriculum({openLearn,openReview,openPlayer=()=>false,onCommit=()=>{}}){
  let db=null,state=null,lessonId=null,mode='lesson',repairId=null,feedback=null,busy=false,loading=false,pending=false,failed=false,selected=null,left=false,route='home',channel=null,dueTimer=null,clockKey='',elapsed=0,since=null;
  function syncClock(){if(since!==null){elapsed+=Math.max(0,performance.now()-since);since=null;}const id=currentId(),key=id&&!feedback?id+':'+itemProgress(state,id).stage:'';if(key!==clockKey){clockKey=key;elapsed=0;}if(key&&route==='learn'&&!document.hidden&&!busy&&!failed)since=performance.now();}
  function say(s){$('course-status').textContent=s;}
  function currentId(){if(!state)return null;if(mode==='review'){if(repairId&&itemProgress(state,repairId).stage<3)return repairId;return dueItems(state)[0]||null;}return nextItem(state,lessonId);}
  function selectLesson(id){if(!lessonById(id)||busy||!state)return;mode='lesson';lessonId=id;repairId=null;feedback=null;selected=null;render();if(route==='learn')$('course-title').focus({preventScroll:true});}
- function startRecommended(){if(!state||busy)return;const l=recommend(state);if(l){selectLesson(l.id);openLearn();}else startReview();}
+ function startRecommended(){if(!state||busy)return;const l=recommend(state);if(l){selectLesson(l.id);openLearn();openPlayer(l.id);}else startReview();}
  function startReview(){if(!state||busy)return;mode='review';feedback=null;repairId=null;selected=null;render();openLearn();}
  function renderPath(active){const host=$('course-path');const openGroups=new Set([...host.querySelectorAll('details[open]')].map(d=>d.dataset.group));host.replaceChildren();
   for(const group of GROUPS){const rows=LESSONS.filter(l=>l.group===group),details=el('details',undefined,'course-group');details.dataset.group=group;details.open=openGroups.has(group)||rows.some(l=>l.id===active);const summary=el('summary'),count=rows.filter(l=>lessonProgress(state,l).complete).length;summary.append(el('strong',group),el('span',count+'/'+rows.length,'muted small'));details.append(summary);
-   for(const lesson of rows){const p=lessonProgress(state,lesson),b=el('button',undefined,'course-path-item');b.type='button';b.disabled=busy;b.setAttribute('aria-current',lesson.id===active?'step':'false');const dot=el('span',p.complete?'✓':'','course-path-dot');dot.dataset.state=p.complete?'complete':p.started?'started':'new';dot.setAttribute('aria-hidden','true');b.append(dot,el('span',lesson.title),el('small',p.recalled+'/'+p.total,'muted'));b.addEventListener('click',()=>selectLesson(lesson.id));details.append(b);}host.append(details);
+   for(const lesson of rows){const p=lessonProgress(state,lesson),b=el('button',undefined,'course-path-item');b.type='button';b.disabled=busy;b.setAttribute('aria-current',lesson.id===active?'step':'false');const dot=el('span',p.complete?'✓':'','course-path-dot');dot.dataset.state=p.complete?'complete':p.started?'started':'new';dot.setAttribute('aria-hidden','true');b.append(dot,el('span',lesson.title),el('small',p.recalled+'/'+p.total,'muted'));b.addEventListener('click',()=>{selectLesson(lesson.id);openPlayer(lesson.id);});details.append(b);}host.append(details);
   }
  }
  function schedule(){clearTimeout(dueTimer);if(!state||document.hidden)return;const now=Date.now(),future=Object.values(state.items).filter(v=>v.stage>=3&&v.dueAt>now).map(v=>v.dueAt);if(future.length)dueTimer=setTimeout(()=>{if(!busy)render();},Math.min(2147483647,Math.max(50,Math.min(...future)-now+10)));}
@@ -80,13 +80,13 @@ export function connectCurriculum({openLearn,openReview,onCommit=()=>{}}){
   if(!db||!state||busy||failed)return;const id=currentId(),p=id?itemProgress(state,id):null,at=Math.max(Date.now(),p?.lastAt||0),q=id?questionFor(id,p,at):null;if(!q)return;
   if(type==='answer'&&(selected===null||!q.options.includes(selected)))return;const wasAnswer=selected;
   syncClock();const elapsedMs=Math.round(Math.min(120000,elapsed));busy=true;render();try{const next=await saveCourse(db,{type,id,at,answer:wasAnswer,elapsedMs,expectedRevision:state.revision});state=next;selected=null;
-   if(type==='answer'||type==='hint'){feedback={id,q,correct:type==='answer'&&wasAnswer===q.answer};if(mode==='review'&&!feedback.correct)repairId=id;else if(repairId===id&&itemProgress(state,id).stage>=3)repairId=null;}
+   if(type==='answer'||type==='hint'){feedback={id,q,correct:type==='answer'&&isRight(q,wasAnswer)};if(mode==='review'&&!feedback.correct)repairId=id;else if(repairId===id&&itemProgress(state,id).stage>=3)repairId=null;}
    say('Progress saved on this device.');try{channel?.postMessage('course-changed');onCommit();}catch{}
   }catch(e){say(e.message);failed=true;pending=true;}
   finally{busy=false;render();if(pending){pending=false;refresh();}if(route==='learn'&&(type==='answer'||type==='hint')&&feedback)$('course-continue').focus({preventScroll:true});}
  }
  $('course-home-start').addEventListener('click',startRecommended);$('course-home-review').addEventListener('click',openReview||startReview);$('course-review').addEventListener('click',startReview);
- $('course-finish-next').addEventListener('click',()=>{const l=state&&recommend(state);if(l)selectLesson(l.id);});
+ $('course-finish-next').addEventListener('click',()=>{const l=state&&recommend(state);if(l){selectLesson(l.id);openPlayer(l.id);}});
  $('course-check').addEventListener('click',()=>commit('answer'));$('course-hint').addEventListener('click',()=>commit('hint'));
  $('course-continue').addEventListener('click',()=>{if(feedback){feedback=null;selected=null;render();$('course-title').focus({preventScroll:true});}else commit('introduce');});
  document.addEventListener('visibilitychange',()=>{syncClock();if(document.hidden)clearTimeout(dueTimer);else refresh();});window.addEventListener('focus',refresh);

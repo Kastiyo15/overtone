@@ -5,6 +5,11 @@ export const NATURAL=['C','D','E','F','G','A','B'];
 const chromatic=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 export const STRING_NAMES={6:'Low E',5:'A',4:'D',3:'G',2:'B',1:'High E'};
 const lessons=[],items={};
+// Offer one spelling per pitch: a wrong-looking twin (A# beside Bb) tests notation, not the chord or scale.
+const letterPitch={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const pitchOf=n=>(letterPitch[n[0]]+(n[1]==='#'?1:n[1]==='b'?11:0))%12;
+const noteOptions=notes=>{const spelled=new Map(notes.map(n=>[pitchOf(n),n]));return chromatic.map(n=>spelled.get(pitchOf(n))??n);};
+const flatReason=(note,rule)=>note[1]==='b'?' It is written '+note+', not '+chromatic[pitchOf(note)]+', because '+rule+'.':'';
 const nameAt=(s,f)=>pitchClassName(positionAt(board,s,f).pitchClass);
 function add(id,group,title,description,facts,diagram=null){
  if(!facts.length||lessons.some(l=>l.id===id))throw Error('Invalid curriculum lesson');
@@ -40,12 +45,12 @@ add('distances','Intervals','Fret distances','One fret is one semitone. Learn a 
 ],{kind:'sequence',labels:['0','2','3','4','7','12'],caption:'Semitones from the root'});
 function chordLesson(root,quality){
  const chord=buildChord(root,quality),name=root+' '+quality,notes=chord.notes.map(n=>n.spelling),formula=quality==='major'?'1 · 3 · 5':'1 · ♭3 · 5';
- add('triad-'+root.toLowerCase()+'-'+quality,'Triads',name+' triad','Build the chord from its root, third and fifth.',[1,2].map(i=>fact('What is the '+(i===1?'third':'fifth')+' of '+name+'?',notes[i],chromatic.concat(notes.filter(n=>!chromatic.includes(n))),name+' = '+notes.join(' – ')+'. '+formula+'.',{kind:'triad',labels:chord.tones.map(t=>t.label),notes,target:i})),{kind:'sequence',labels:notes,caption:formula});
+ add('triad-'+root.toLowerCase()+'-'+quality,'Triads',name+' triad','Build the chord from its root, third and fifth.',[1,2].map(i=>fact('What is the '+(i===1?'third':'fifth')+' of '+name+'?',notes[i],noteOptions(notes),name+' = '+notes.join(' – ')+'. '+formula+'.'+flatReason(notes[i],'a triad skips one letter between each note'),{kind:'triad',labels:chord.tones.map(t=>t.label),notes,target:i})),{kind:'sequence',labels:notes,caption:formula});
 }
 chordLesson('C','major');chordLesson('A','minor');chordLesson('G','major');chordLesson('D','minor');chordLesson('F','major');
 function scaleLesson(root,quality,indices,id,title){
  const sc=buildScale(root,quality),notes=sc.notes.map(n=>n.spelling),name=root+' '+sc.name.toLowerCase();
- add(id,'Scales',title,'Learn the notes in small groups and connect their scale-degree positions.',indices.map(i=>fact('Which note is degree '+sc.tones[i].label+' of '+name+'?',notes[i],chromatic.concat(notes.filter(n=>!chromatic.includes(n))),name+' = '+notes.join(' – ')+'. Degree '+sc.tones[i].label+' is '+notes[i]+'.',{kind:'scale',labels:sc.tones.map(t=>t.label),notes,target:i,steps:sc.tones.map(t=>t.semitones)})),{kind:'sequence',labels:notes,caption:name+' · scale degrees '+sc.tones.map(t=>t.label).join(', ')});
+ add(id,'Scales',title,'Learn the notes in small groups and connect their scale-degree positions.',indices.map(i=>fact('Which note is degree '+sc.tones[i].label+' of '+name+'?',notes[i],noteOptions(notes),name+' = '+notes.join(' – ')+'. Degree '+sc.tones[i].label+' is '+notes[i]+'.'+flatReason(notes[i],notes.length===7?'a seven-note scale uses each letter once':'of its place in the scale'),{kind:'scale',labels:sc.tones.map(t=>t.label),notes,target:i,steps:sc.tones.map(t=>t.semitones)})),{kind:'sequence',labels:notes,caption:name+' · scale degrees '+sc.tones.map(t=>t.label).join(', ')});
 }
 scaleLesson('C','major',[1,2,3],'c-scale-1','C major scale · degrees 2–4');
 scaleLesson('C','major',[4,5,6],'c-scale-2','C major scale · degrees 5–7');
