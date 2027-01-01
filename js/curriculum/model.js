@@ -16,10 +16,11 @@ const unseen=()=>({stage:0,attempts:0,correct:0,misses:0,reviews:0,lastAt:0,dueA
 export const itemProgress=(s,id)=>Object.hasOwn(s.items,id)?s.items[id]:unseen();
 export function lessonProgress(s,lesson){const records=lesson.items.map(id=>itemProgress(s,id));return {total:records.length,recalled:records.filter(r=>r.stage>=3).length,retained:records.filter(r=>r.stage===4).length,started:records.some(r=>r.stage>0),complete:records.every(r=>r.stage>=3)};}
 export function dueItems(s,now=Date.now()){return Object.keys(s.items).filter(id=>s.items[id].stage>=3&&s.items[id].dueAt<=now).sort((a,b)=>s.items[a].dueAt-s.items[b].dueAt||a.localeCompare(b));}
-const ordered=[...new Set([...UNITS.flatMap(u=>u.lessons),...LESSONS.map(l=>l.id)])];
+export const GUIDED_PATH=Object.freeze(UNITS.flatMap(u=>u.lessons).map(lessonById));
+const ordered=[...new Set([...GUIDED_PATH.map(l=>l.id),...LESSONS.map(l=>l.id)])];
 export const PATH=Object.freeze(ordered.map(lessonById));
 export function recommend(s){
- const incomplete=PATH.filter(l=>lessonAvailable(s,l.id)&&!lessonProgress(s,l).complete);
+ const incomplete=GUIDED_PATH.filter(l=>lessonAvailable(s,l.id)&&!lessonProgress(s,l).complete);
  // Resume work already introduced; prioritise repairing a missed fact rather than
  // abandoning an independently chosen lesson for the first course in the list.
  const started=incomplete.map(l=>({l,rows:l.items.map(id=>itemProgress(s,id)).filter(p=>p.stage===1||p.stage===2)})).filter(v=>v.rows.length);

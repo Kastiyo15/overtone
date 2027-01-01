@@ -13,7 +13,7 @@ html.lesson-open{overflow:hidden}
 .lesson h2{margin:0 0 8px;font-size:clamp(26px,7.4vw,34px);line-height:1.12;letter-spacing:-.035em;font-weight:700;text-wrap:balance}.lesson h2:focus{outline:0}
 .lesson-text{margin:0;font-size:17px;line-height:1.45;color:var(--ms-muted);min-height:2.9em;text-wrap:pretty}
 .neck{margin-top:clamp(8px,2.2dvh,24px);--row:clamp(36px,6.1dvh,50px)}
-.neck-grid{display:grid;grid-template-columns:22px repeat(5,minmax(0,1fr));align-items:center}
+.neck-grid{display:grid;grid-template-columns:22px repeat(var(--neck-cols,5),minmax(0,1fr));align-items:center}
 .neck-name{color:var(--ms-muted);font-size:14px}.neck-fret{text-align:center;color:var(--ms-muted);font-size:13px;padding-top:8px}.neck-fret[data-marker=true]{color:var(--ms-text);font-weight:700}
 .neck-cell{position:relative;display:grid;place-items:center;height:var(--row);padding:0;border:0;border-right:2px solid var(--ms-border);background:var(--ms-surface);color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .neck-name+.neck-cell{border-left:2px solid var(--ms-border)}
@@ -34,9 +34,9 @@ html.lesson-open{overflow:hidden}
 .lesson-done ul{list-style:none;margin:22px 0;padding:0}.lesson-done li{display:flex;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:1px solid var(--ot-rule);font-size:18px}.lesson-done li span{color:var(--ms-muted)}
 .lesson-done #lesson-saved{color:var(--ms-text);margin-top:16px}.lesson-end{margin-top:auto;padding-top:22px;display:grid;gap:8px}
 .neck[hidden]{display:none}
-.neck-grid[data-frets="8"]{grid-template-columns:22px repeat(8,minmax(0,1fr))}
+
 @media(max-height:700px){#lesson-choices{margin-top:10px}#lesson-choices[data-many=true]{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}}
-@keyframes neck-in{from{transform:scale(.6);opacity:0}}@keyframes neck-no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes neck-in{from{transform:scale(.97);opacity:0}}@keyframes neck-no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @media(max-height:620px){.neck-legend{margin-top:8px}.lesson-text{font-size:16px}}
 
 /* Listening uses the same compact, full-screen activity layout and XP controls. */
@@ -47,3 +47,29 @@ html.lesson-open{overflow:hidden}
 #path-ear{width:100%;margin-top:16px}
 #play-listening:not([hidden]){margin-top:12px}
 #lesson-hear:not([hidden]){margin-top:12px;width:100%}
+
+/* Every fret window uses the actual number of columns. Wider answer boards scroll, rather than wrapping strings. */
+.neck-grid[data-frets="1"]{--neck-cols:1}
+.neck-grid[data-frets="2"]{--neck-cols:2}
+.neck-grid[data-frets="3"]{--neck-cols:3}
+.neck-grid[data-frets="4"]{--neck-cols:4}
+.neck-grid[data-frets="5"]{--neck-cols:5}
+.neck-grid[data-frets="6"]{--neck-cols:6}
+.neck-grid[data-frets="7"]{--neck-cols:7}
+.neck-grid[data-frets="8"]{--neck-cols:8}
+.neck-grid[data-frets="9"]{--neck-cols:9}
+.neck-grid[data-frets="10"]{--neck-cols:10}
+.neck-grid[data-frets="11"]{--neck-cols:11}
+.neck-grid[data-frets="12"]{--neck-cols:12}
+.neck-grid[data-frets="13"]{--neck-cols:13}
+
+.neck[data-interactive=true]{--row:clamp(44px,6.1dvh,52px);overflow-x:auto;overscroll-behavior-inline:contain;padding-bottom:4px}
+.neck[data-interactive=true] .neck-grid{grid-template-columns:22px repeat(var(--neck-cols,5),minmax(36px,1fr))}
+.neck[data-interactive=true] .neck-name{position:sticky;left:0;z-index:1;background:var(--ms-bg)}
+.neck[data-interactive=false] .neck-cell{pointer-events:none}
+.lesson-top,.lesson-work,.lesson-foot,.lesson-done{padding-left:max(16px,var(--safe-left));padding-right:max(16px,var(--safe-right))}
+.lesson-work{overscroll-behavior-y:contain;scroll-padding-bottom:12px}
+.lesson-say:has(>strong:empty):has(>span:empty){min-height:0;margin:0}
+.lesson-foot:not(#guitar-foot) .lesson-say:has(>strong:only-child:empty){min-height:0;margin:0}
+.lesson-foot .ms-button + .ms-button{margin-top:8px}
+.lesson-choices,.session-choices{min-width:0}

@@ -4,7 +4,7 @@
 .box-line{stroke:var(--ms-muted)}.box-nut{stroke:var(--ms-text);stroke-width:6;stroke-linecap:round}.box-dot{fill:var(--ms-text)}
 .box-finger{fill:var(--ms-bg);font-size:16px;font-weight:700;text-anchor:middle}.box-top{fill:var(--ms-text);font-size:19px;text-anchor:middle}
 .neck-cell[data-role=mute] .neck-chip{color:var(--ms-text);background:var(--ms-bg);font-size:20px}
-.neck-grid[data-frets="4"]{grid-template-columns:22px repeat(4,minmax(0,1fr))}
+
 .session-choices[data-long=true]{grid-template-columns:1fr}.session-choices[data-long=true] .session-choice{min-height:56px}
 #guitar-player .lesson-text{min-height:0}#guitar-player .lesson-say{min-height:46px}
 .guitar-strings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin-top:28px}.guitar-strings .session-choice{min-height:84px;font-size:20px}

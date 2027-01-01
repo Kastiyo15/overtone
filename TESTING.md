@@ -138,3 +138,17 @@ Retain a copy/commit of the full ZIP. Revert source via GitHub when needed, rebu
 - Check five CAGED forms of G and F / Bm barre shapes. Inspect C/Am arpeggios and Cmaj7/Am7/G7 voicings. For every modal lesson, check tonic, distinctive interval, ordered scale notes and optional Hear notes. The existing silent toggle should stop previews, as should leaving or backgrounding the activity.
 - After all advanced lessons are learned, open Ear training from Path or Play. Check the pitch, major/minor and interval examples; answer five questions, replay, mute/close/background mid-sound, open a silent game instead, check feedback, XP and retained existing ear history. Repeating an answer type on the same day must not pay again. Ear training never blocks the path or daily routine.
 - Check real iPhone Safari/PWA, phone sizes (320/390px), visual cue clarity, actual guitar fingering/playability, sound and beat timing, silent switch, screen wake lock, MySpace embed and real offline updates. Automated controller simulations cannot verify these.
+
+## Batch 7 — final physical-device acceptance (v1.16.0)
+
+After updating GitHub Pages, close all Overtone tabs/home-screen instances when the footer reports an update. Reopen and check the footer version. Back up learning data before manual tests.
+
+- iPhone Safari and home-screen PWA: look at Today, Path, Play, Fretboard, and Settings in portrait and landscape. Confirm the four tabs remain reachable, no clipping occurs under the notch or home indicator, and keyboard/screen-reader focus follows the activity.
+- Complete a narrow barre/shape diagram and a wide fretboard exercise; check that strings stay aligned and wide answer boards scroll. With VoiceOver, inspect a read-only diagram and use an interactive question (including left-handed settings).
+- Quickly dismiss one lesson finish screen while a save is pending; re-open Today and verify the completed step and total XP, then start a different activity. Check repeat rewards are still zero.
+- In Guitar time, test tuning through the speaker and headphones, mute in the app, change strings, stop the timed beat and background the app. Check the silent switch, beat timing at different BPMs and the screen staying awake during a timed exercise. The timer should reset when backgrounded and there should be no lingering clicks.
+- Open the installed app in airplane mode and run a lesson, cards and Guitar time without a network connection. Reopen and check saved progress. Return online and verify the update only swaps shells after closing the old clients.
+- Register the current manifest in the live MySpace dashboard; open Overtone embedded, navigate through the hub, check settings, opt into each private widget, verify updates, disable each and verify removal. Also open Overtone standalone; confirm navigation and widget privacy still work.
+- Export a full backup, then on a disposable browser profile restore it (including older v1.15 or earlier backups). Confirm progress, XP, history and bests, and repeat the operation with a lower best to check that stale cached bests are not restored accidentally.
+
+These are manual acceptance checks, not reported as passed by automated tests.

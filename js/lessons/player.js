@@ -21,7 +21,7 @@ export function dueText(due,now=Date.now()){
 export function connectPlayer({run,onCommit=()=>{},onClose=()=>{}}={}){
  const dialog=$('lesson-player'),recorder=createRecorder({onCommit,onXP:run.gain}),neck=createNeck($('lesson-neck'),{onTap:press});
  let lesson=buildLesson('triad-c-major'),state=startLesson(lesson),left=false,since=0,opener=null,opening=false,message='',onExit=null,picked=null,nested=false;
- const save=events=>{const now=performance.now(),spent=now-since;if(events.length)since=now;recorder.record(events,{review:state.review},spent);};
+ const save=events=>{const now=performance.now(),spent=now-since;if(events.length)since=now;recorder.record(events,{review:state.review},spent,run.scopedGain?.()??run.gain);};
  function render(focus=false){
   const step=currentStep(state);if(isDone(state)){done();return;}
   $('lesson-bar').max=state.steps.length;$('lesson-bar').value=state.index+(stepComplete(state)?1:0);

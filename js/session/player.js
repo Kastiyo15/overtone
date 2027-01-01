@@ -68,7 +68,7 @@ export function connectSession({run:xp,openFretboard=async()=>false,onCommit=()=
  }
  async function save(type,answer){
   const at=Math.max(Date.now(),itemProgress(course,card.id).lastAt),elapsedMs=Math.round(Math.min(120000,Math.max(0,performance.now()-since)));
-  course=await saveCourse(db,{type,id:card.id,at,answer,elapsedMs,expectedRevision:course.revision},{onXP:xp.gain});try{onCommit();}catch{}
+  course=await saveCourse(db,{type,id:card.id,at,answer,elapsedMs,expectedRevision:course.revision},{onXP:xp.scopedGain?.()??xp.gain});try{onCommit();}catch{}
  }
  // Saves first, then shows the verdict, so the screen never claims progress that was lost.
  async function settle(type,answer,outcome){

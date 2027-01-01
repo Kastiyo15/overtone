@@ -10,22 +10,23 @@ export function planAction(course,event,{review=false,at=Date.now()}={}){
  return type?{type,id:event.id,at:Math.max(at,p.lastAt),expectedRevision:course.revision,...(type==='answer'?{answer:q.answer}:{})}:null;
 }
 export function createRecorder({onCommit=()=>{},onXP=()=>{}}={}){
- let db=null,tail=Promise.resolve(),xp=0;
- async function write(event,options,elapsedMs){
+ let db=null,tail=Promise.resolve(),xp=0,generation=0;
+ async function write(event,options,elapsedMs,gain,gen){
   for(let attempt=0;;attempt++){
    const action=planAction(await readCourse(db),event,options);if(!action)return 0;
-   try{await saveCourse(db,{...action,elapsedMs},{onXP:n=>{xp+=n;onXP(n);}});return elapsedMs;}catch(e){if(attempt||!/another tab/.test(e.message))throw e;}
+   try{await saveCourse(db,{...action,elapsedMs},{onXP:n=>{if(gen===generation)xp+=n;gain(n);}});return elapsedMs;}catch(e){if(attempt||!/another tab/.test(e.message))throw e;}
   }
  }
  return {
   setDb(v){db=v;},
   read(){return db?readCourse(db):Promise.reject(Error('Local learning storage is unavailable.'));},
   // Saves run in order. Resolves true when everything is stored.
-  record(events,options,elapsedMs=0){
+  record(events,options,elapsedMs=0,gain=onXP){
+   const gen=generation;
    if(!events.length)return tail;
-   tail=tail.then(async ok=>{let left=Math.round(Math.min(120000,Math.max(0,elapsedMs)));for(const event of events)left-=await write(event,options,left);onCommit();return ok!==false;}).catch(()=>false);
+   tail=tail.then(async ok=>{let left=Math.round(Math.min(120000,Math.max(0,elapsedMs)));for(const event of events)left-=await write(event,options,left,gain,gen);onCommit();return ok!==false;}).catch(()=>false);
    return tail;
   },
-  settled(){return tail;},reset(){tail=Promise.resolve(true);xp=0;},earned(){return xp;}
+  settled(){return tail;},reset(){generation++;tail=tail.then(()=>true);xp=0;},earned(){return xp;}
  };
 }

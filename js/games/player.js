@@ -24,7 +24,7 @@ export function connectGames({random=Math.random,run,learned=()=>[],onReward=asy
  let note='C',timed=false,set='known',elapsed=0,since=null,ticker=null,queue=[],round=0,clean=0,routeAt=0,summary=null,area='',sharps=false,sprint=false,auto=null;
  const time=()=>elapsed+(since===null?0:performance.now()-since);
  // XP arrives after the save; the counter at the top shows it.
- const award=reward=>{if(reward)run.track(Promise.resolve(onReward(reward)).then(run.gain).catch(()=>{}));};
+ const award=reward=>{if(reward)run.track(Promise.resolve(onReward(reward)).then(run.scopedGain?.()??run.gain).catch(()=>{}));};
  const secondsLeft=()=>Math.max(0,Math.ceil(G.NAME_SECONDS-time()/1000));
  function bestReward(r){onBests(allBests());if(r.saved&&r.improved&&r.previous!==null)award({item:'best:'+game,amount:XP.best});}
  function clock(running){

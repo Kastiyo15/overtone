@@ -89,8 +89,8 @@ export function createSound(scope=globalThis){
   // All the strings of an open chord, quieter so six together stay clean.
   strum:midis=>play(()=>run(midis,.035,.24)),
   // A tuning note, struck three times so there is time to turn the peg.
-  tone:midi=>play(()=>[0,1.3,2.6].forEach(t=>pluck(midi,t,.6))),
-  tick:(accent,delay=0)=>play(()=>{const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=accent?1560:1040;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(accent?.5:.3,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(g);g.connect(master);o.start(t);o.stop(t+.06);o.onended=()=>{o.disconnect();g.disconnect();};}),
+  tone:midi=>play(()=>{stopPreview();[0,1.3,2.6].forEach(t=>pluck(midi,t,.6,preview));}),
+  tick:(accent,delay=0)=>play(()=>{const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=accent?1560:1040;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(accent?.5:.3,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(g);g.connect(master);backing.add(o);o.onended=()=>{backing.delete(o);o.disconnect();g.disconnect();};o.start(t);o.stop(t+.06);}),
   backingBeat:(beat,delay=0)=>play(()=>{
    const t=ctx.currentTime+delay;if(beat%2===0){backingVoice(t,110,48,.15,.42);backingVoice(t,110,110,.55,.18,'triangle');}else backingVoice(t,920,420,.08,.16,'triangle');
   }),

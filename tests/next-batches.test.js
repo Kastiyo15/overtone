@@ -145,3 +145,10 @@ test('new facts, listening history and earned XP round-trip through the unchange
  const bundle=makeBundle({settings:[['curriculum:v1',course],['ear:v1',history],['rewards:v1',r]],sessions:[],attempts:[],reviews:[]});
  assert(validateBundle(bundle));assert.deepEqual(parseBundle(JSON.stringify(bundle)),bundle);
 });
+
+test('stopping timed practice cancels scheduled clicks and changing tuning string cancels old plucks',()=>{
+ const {Audio,voices}=audioStub(),sound=createSound({AudioContext:Audio});sound.setOn(true);sound.unlock();
+ assert(sound.tick(true,.1));assert.equal(voices[0].started,10.1);sound.stopBacking();assert.equal(voices[0].stops,2);
+ assert(sound.tone(40));assert.deepEqual(voices.slice(1).map(v=>v.started),[10,11.3,12.6]);assert(sound.tone(45));
+ assert(voices.slice(1,4).every(v=>v.stops===1));sound.stopPreview();assert(voices.slice(4).every(v=>v.stops===1));
+});

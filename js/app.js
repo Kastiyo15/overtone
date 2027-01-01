@@ -4,6 +4,7 @@ import {connectPlayer} from './lessons/player.js';
 import {connectSession} from './session/player.js';
 import {connectGames} from './games/player.js';
 import {allBests,saveBests} from './games/best.js';
+import {REWARDS_KEY} from './rewards/model.js';
 import {saveGameReward,syncBests,saveStep} from './rewards/store.js';
 import {connectRun} from './rewards/run.js';
 import {connectCards} from './cards/player.js';
@@ -31,6 +32,7 @@ import { openDatabase,readState,readRecovery,commit } from './storage.js';
 import { validBackup,selectBackup,DATA_VERSION,defaults } from './model.js';
 import { connectViewer } from './viewer.js';
 import { connectRouter } from './router.js';
+import {watchOffline} from './pwa.js';
 import { fillIcons,addIcon } from './ui.js';
 import { createBackup,previewBackup } from '../vendor/dashboard-core-1.0.0/js/index.js';
 const $=id=>document.getElementById(id),status=s=>{$('status').textContent=s;$('status').dataset.quiet=String(['Saved locally','Local · ready','Saving…','Opening storage…'].includes(s));};
@@ -41,7 +43,7 @@ fillIcons();
 
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();$('main').focus();});
 const viewer=connectViewer(),ear=connectEar(),widgets=connectWidgets(viewer);
-const release=connectRelease({onAccount:()=>widgets.clear(),onRestore:()=>{widgets.clear();try{channel?.postMessage('full-restored');}catch{}location.reload();}});
+const release=connectRelease({onAccount:()=>widgets.clear(),onRestore:b=>{saveBests(b.stores.settings.find(([key])=>key===REWARDS_KEY)?.[1]?.bests||{});widgets.clear();try{channel?.postMessage('full-restored');}catch{}location.reload();}});
 const explorer=connectExplorer($('explorer'));
 const shapes=connectShapes();
 let workspace='fretboard',reference;
@@ -153,6 +155,4 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
 paint();
 try{db=await openDatabase();practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);player.setDb(db);session.setDb(db);cards.setDb(db);study.setDb(db);ear.setDb(db);listening.setDb(db);widgets.setDb(db);release.setDb(db);keepBests();if('BroadcastChannel' in window){channel=new BroadcastChannel('myspace-app-'+APP.id);channel.onmessage=e=>{if(e.data==='full-restored'){location.reload();return;}load();widgets.refresh();};}await load();await introduceSound();}
 catch(e){status(e.message);practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);player.setDb(db);session.setDb(db);cards.setDb(db);study.setDb(db);ear.setDb(db);listening.setDb(db);widgets.setDb(db);release.setDb(db);paint();}
-if('serviceWorker' in navigator&&location.protocol!=='file:'){
- navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent='Offline shell ready · Data stays on this device';}).catch(()=>{$('offline').textContent='Offline installation unavailable. Use HTTPS or localhost.';});
-}else $('offline').textContent='Offline installation unavailable in this browser.';
+watchOffline(location.protocol!=='file:'?navigator.serviceWorker:null,message=>{$('offline').textContent=message;});

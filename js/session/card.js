@@ -2,8 +2,11 @@
 import {ITEMS,NATURAL,STRING_NAMES,lessonById,noteAt,showNote} from '../curriculum/catalog.js';
 import {isRight} from '../curriculum/model.js';
 import {studyQuestion} from '../curriculum/study-model.js';
+import {NEXT_CONTENT} from '../curriculum/next-content.js';
+import {POWER_FRETS} from '../guitar/power.js';
 import {triadShapes} from '../theory/index.js';
 const ROLES=['root','third','fifth'];
+const taught=new Map(NEXT_CONTENT.flatMap(l=>l.facts.map((f,i)=>[l.id+':'+i,f.diagram.frets])));
 const range=(from,to)=>Array.from({length:to-from+1},(_,i)=>from+i);
 const sentence=s=>s[0].toUpperCase()+s.slice(1);
 const ORDER=['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B'];
@@ -41,7 +44,7 @@ export function cardFor(course,id,now=Date.now()){
  const card={id,q,teach,title:teach?statement(item):showNote(q.prompt),text:teach?reason(item):'',answer:statement(item),reason:reason(item),neck:null,choices:[],target:null,legend:!!shape};
  if(item.kind==='spot'){
   const full=[...item.given,item.target];card.spot=true;card.target=item.target;card.legend=item.lesson.startsWith('triad-');
-  card.neck={frets:windowFor(full),marks:teach?full:item.given,full};
+  card.neck={frets:taught.get(id)||(item.lesson.startsWith('power-')?POWER_FRETS:windowFor(full)),marks:teach?full:item.given,full};
  }else if(item.kind==='fret'){
   const mark={string:item.string,fret:item.fret,role:'note',label:showNote(item.answer)};
   card.neck={frets:item.fret<=6?range(0,6):range(6,12),marks:teach?[mark]:q.reverse?[]:[{...mark,role:'ask',label:'?'}],full:[mark]};

@@ -15,7 +15,7 @@ import {saveStep,readRewards} from '../js/rewards/store.js';
 const at=Date.parse('2027-01-01T12:00:00Z');
 function learn(s,ids,when=at){for(const id of ids)for(let i=0;i<3;i++){const q=questionFor(id,itemProgress(s,id),when);s=applyCourse(s,{type:q.stage==='discover'?'introduce':'answer',id,answer:q.answer,at:when,expectedRevision:s.revision,elapsedMs:0});}return s;}
 test('decks revise what is known, put due cards first and only teach new facts when a topic is thin',()=>{
- const fresh=buildDeck(blankCourse(),'all',at);assert.equal(fresh.length,NEW_SIZE);assert(fresh.every(id=>cardFor(blankCourse(),id,at).teach));
+ const fresh=buildDeck(blankCourse(),'all',at);assert.equal(fresh.length,3);assert(fresh.every(id=>cardFor(blankCourse(),id,at).teach));
  let s=learn(blankCourse(),[...lessonById('open-low').items,...lessonById('open-high').items]);
  s=learn(s,lessonById('string-6-landmarks').items,at+DAY);const deck=buildDeck(s,'all',at+DAY);
  assert(deck.length<=DECK_SIZE);assert(deck.slice(0,6).every(id=>s.items[id].dueAt<=at+DAY));assert(deck.every(id=>s.items[id]));

@@ -19,7 +19,7 @@ test('every fact has clear wording and a solvable card at each stage without giv
   let s=blankCourse();assert(!/undefined|#|\?/.test(statement(ITEMS[id])),statement(ITEMS[id]));
   for(const stage of ['discover','guided','recall','practice']){
    const c=cardFor(s,id,at);assert.equal(c.q.stage,stage);assert(c.reason.length>10&&!c.reason.includes('undefined'));
-   if(c.neck){assert(c.neck.frets.length<=7&&c.neck.frets.length>=5);assert(c.neck.full.every(m=>c.neck.frets.includes(m.fret)),id);if(!c.teach)assert(!c.neck.marks.some(m=>m.string===c.target.string&&m.fret===c.target.fret&&m.role!=='ask'),id);}
+   if(c.neck){assert(c.neck.frets.length<=13&&c.neck.frets.length>=1);assert(c.neck.full.every(m=>c.neck.frets.includes(m.fret)),id);if(!c.teach)assert(!c.neck.marks.some(m=>m.string===c.target.string&&m.fret===c.target.fret&&m.role!=='ask'),id);}
    if(c.kind==='choice'){assert(c.choices.includes(c.q.answer));assert.equal(new Set(c.choices).size,c.choices.length);}
    s=perfect(s,c);
   }

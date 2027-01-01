@@ -7,16 +7,17 @@ import {bestFor,record,allBests} from '../games/best.js';
 import {XP} from '../rewards/model.js';
 import {lockPage,unlockPage} from '../lessons/screen.js';
 import {sound,midiAt} from '../sound.js';
+import {createWakeGuard} from './wake.js';
 const $=id=>document.getElementById(id);
 const button=(text,cls='session-choice')=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;return b;};
 const BUZZ='Move each finger right up to the fret and press with the tip. Then pluck one string at a time.';
 export function connectGuitar({run,skills=()=>({chords:[]}),onReward=async()=>0,onBests=()=>{},openGame=()=>{}}={}){
  const dialog=$('guitar-player'),neck=createNeck($('guitar-neck'));
  // phase: 'ask' (got your guitar?), 'ready', 'going', or 'after' a timed step.
- let steps=[],index=0,phase='ready',left=false,bpm=60,tip='',done=[],count=10,rows=[],began=0,ticked=0,ticker=null,lock=null,opener=null,drawn='',drawnNeck='',currentSkills={chords:[]},focusId='open';
+ let steps=[],index=0,phase='ready',left=false,bpm=60,tip='',done=[],count=10,rows=[],began=0,ticked=0,ticker=null,opener=null,drawn='',drawnNeck='',currentSkills={chords:[]},focusId='open';
  const step=()=>steps[index];
- const awake=async on=>{try{if(on)lock=await navigator.wakeLock?.request('screen');else{await lock?.release();lock=null;}}catch{lock=null;}};
- function stop(){clearInterval(ticker);ticker=null;sound.stopBacking();awake(false);}
+ const wake=createWakeGuard();
+ function stop(){clearInterval(ticker);ticker=null;sound.stopBacking();sound.stopPreview();wake.stop();}
  const show=(id,on)=>{$(id).hidden=!on;};
  // One chord, or the two you are changing between.
  function box(...chords){
@@ -61,7 +62,7 @@ export function connectGuitar({run,skills=()=>({chords:[]}),onReward=async()=>0,
   if(S.beatAt(ms,bpm,s.bars.length).over){stop();complete();phase='after';render(true);return;}
   paint();
  }
- function begin(){phase='going';began=performance.now()+80;ticked=0;awake(true);render();ticker=setInterval(frame,25);}
+ function begin(){phase='going';began=performance.now()+80;ticked=0;wake.start();render();ticker=setInterval(frame,25);}
  const TITLES={tune:'Tune up',changes:'One-minute changes',open:'Pick on the beat','up-strums':'Down-up strumming','common-strum':'Your six-strum pattern','progression-a':'Your progression in A','progression-g':'Four chords without stopping',strum:'Strum on the beat'};
  function render(focus=false){
   const ask=phase==='ask',s=ask?null:step(),going=phase==='going',after=phase==='after';
@@ -117,8 +118,8 @@ export function connectGuitar({run,skills=()=>({chords:[]}),onReward=async()=>0,
   if(focus){$('guitar-work').scrollTop=0;$('guitar-title').focus({preventScroll:true});}
  }
  // XP once a day for each part, and only for parts that were played.
- function complete(){const id=step().id;if(done.includes(id))return;done.push(id);run.track(Promise.resolve(onReward({item:'guitar:'+id,amount:XP.guitar})).then(run.gain).catch(()=>{}));}
- function forward(){tip='';phase='ready';index++;if(index<steps.length){if(step().kind==='changes')count=bestFor(S.changesId(step().pair))??10;render(true);return;}finish();}
+ function complete(){const id=step().id;if(done.includes(id))return;done.push(id);run.track(Promise.resolve(onReward({item:'guitar:'+id,amount:XP.guitar})).then(run.scopedGain?.()??run.gain).catch(()=>{}));}
+ function forward(){sound.stopPreview();tip='';phase='ready';index++;if(index<steps.length){if(step().kind==='changes')count=bestFor(S.changesId(step().pair))??10;render(true);return;}finish();}
  function finish(){
   const chords=steps.filter(s=>s.kind==='chord'&&done.includes(s.id)).map(s=>s.chord);
   if(done.includes('progression-g'))rows.unshift(['Progression','G · D · Em · C']);if(done.includes('progression-a'))rows.unshift(['Progression','A · D · E · A']);if(done.includes('common-strum'))rows.unshift(['Rhythm','Six-strum pattern']);if(done.includes('up-strums'))rows.unshift(['Rhythm','Down-up strumming']);
@@ -144,7 +145,7 @@ export function connectGuitar({run,skills=()=>({chords:[]}),onReward=async()=>0,
   else if(s.kind==='chord'&&!tip){tip='Try this';render();}
   else forward();
  });
- const hear=button('Hear it');hear.addEventListener('click',()=>sound.strum(sounding(OPEN_CHORDS[step().chord]).map(([s,f])=>midiAt(s,f))));
+ const hear=button('Hear it');hear.addEventListener('click',()=>sound.preview(sounding(OPEN_CHORDS[step().chord]).map(([s,f])=>midiAt(s,f)),false));
  $('guitar-strings').append(...S.OPEN_STRINGS.map(([string,name])=>{const b=button(name);b.addEventListener('click',()=>sound.tone(midiAt(string,0)));return b;}));
  const total=document.createElement('strong');total.id='guitar-total';total.setAttribute('role','status');
  const nudge=(text,by)=>{const b=button(text);b.setAttribute('aria-label',(by>0?'Add ':'Take away ')+Math.abs(by));b.addEventListener('click',()=>{count=S.clampChanges(count+by);total.textContent=String(count);});return b;};
@@ -152,7 +153,9 @@ export function connectGuitar({run,skills=()=>({chords:[]}),onReward=async()=>0,
  $('guitar-close').addEventListener('click',()=>dialog.close());
  dialog.addEventListener('close',()=>{stop();phase='ready';unlockPage();const back=opener;opener=null;if(back?.isConnected)back.focus({preventScroll:true});});
  // Leaving the app stops the beat; a half-heard minute would not be a fair count.
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='going'){stop();phase='ready';render();}});
+ const pause=()=>{if(!dialog.open)return;stop();if(phase==='going'){phase='ready';render();}};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+ globalThis.addEventListener?.('pagehide',pause);
  const api={
   setGuitar(s){left=s.orientation==='left';if(dialog.open)render();},
   open({ask=false}={}){

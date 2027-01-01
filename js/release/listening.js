@@ -45,7 +45,7 @@ export function connectListening({run,onReward=async()=>0,openSilent=()=>{},onCo
  async function answer(i){if(busy||silent||!listened||phase!=='question')return;const t=ticket;busy=true;render();
   try{
    const correct=i===q.correct;await recordEar(db,{id:crypto.randomUUID(),mode,correct:q.correct,answer:i,at:Date.now()});
-   if(t!==ticket||!dialog.open)return;audio.stop();choice=i;count++;if(correct){right++;sound.right();run.track(Promise.resolve(onReward({item:'ear:'+mode+':'+q.correct,amount:XP.name})).then(run.gain).catch(()=>{}));}else sound.wrong();
+   if(t!==ticket||!dialog.open)return;audio.stop();choice=i;count++;if(correct){right++;sound.right();run.track(Promise.resolve(onReward({item:'ear:'+mode+':'+q.correct,amount:XP.name})).then(run.scopedGain?.()??run.gain).catch(()=>{}));}else sound.wrong();
    phase='after';$('listen-result').textContent=(correct?'Yes. ':'Not quite. ')+MODES[mode].answers[q.correct]+'.';$('listen-foot').dataset.state=correct?'right':'wrong';onCommit();
   }catch(e){$('listen-result').textContent=e.message;}finally{if(t===ticket){busy=false;render();if(phase==='after')$('listen-next').focus({preventScroll:true});}}
  }

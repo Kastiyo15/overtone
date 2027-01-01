@@ -1,7 +1,7 @@
 // Chooses and orders flashcards from saved progress. Pure: no DOM or storage.
 import {ITEMS,lessonById} from '../curriculum/catalog.js';
 import {lessonAvailable} from '../curriculum/availability.js';
-import {PATH,itemProgress,dueItems} from '../curriculum/model.js';
+import {PATH,recommend,itemProgress,dueItems} from '../curriculum/model.js';
 import {queueAfter} from '../curriculum/study-model.js';
 export const DECK_SIZE=10,NEW_SIZE=4,ENOUGH=5;
 export const groupOf=id=>lessonById(ITEMS[id].lesson).group;
@@ -14,7 +14,7 @@ export function buildDeck(course,group='all',now=Date.now()){
  const known=ids.filter(id=>p(id).stage>=3&&p(id).dueAt>now).sort((a,b)=>p(b).misses-p(a).misses||p(a).lastAt-p(b).lastAt||a.localeCompare(b));
  const deck=[...due,...learning,...known].slice(0,DECK_SIZE);
  if(deck.length>=ENOUGH)return deck;
- const fresh=PATH.flatMap(l=>l.items).filter(id=>mine(id)&&itemProgress(course,id).stage===0);
+ const current=recommend(course),fresh=(group==='all'?(current?[current]:[]):PATH).flatMap(l=>l.items).filter(id=>mine(id)&&itemProgress(course,id).stage===0);
  return [...deck,...fresh.slice(0,NEW_SIZE)];
 }
 export function deckInfo(course,group='all',now=Date.now()){

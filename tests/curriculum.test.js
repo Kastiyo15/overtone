@@ -82,7 +82,7 @@ test('Today and Path render the plan from saved progress and open the chosen les
  try{
   const ui=connectCurriculum({startSession:()=>started++,openLesson:id=>opened.push(id)});ui.setDb(fakeDb());await tick();
   assert.equal($('today-title').textContent,'Today');assert.match($('today-copy').textContent,/^About \d+ minutes\.$/);assert.deepEqual($('today-plan').children.map(li=>li.children[0].dataset.state),['next','later','later']);assert(!$('today-start').disabled);$('today-start').click();assert.equal(started,1);
-  const groups=$('course-path').children;assert.equal(groups.length,12);assert.deepEqual(groups.map(g=>g.open),[true,...Array(11).fill(false)]);assert(groups.some(g=>g.dataset.group==='unit-solo'));assert(!groups.some(g=>g.dataset.group==='unit-caged'));assert($('path-ear').hidden);
+  const groups=$('course-path').children;assert.equal(groups.length,8);assert.equal($('course-extra').children.length,4);assert.deepEqual(groups.map(g=>g.open),[true,...Array(7).fill(false)]);assert(groups.some(g=>g.dataset.group==='unit-solo'));assert(!groups.some(g=>g.dataset.group==='unit-caged'));assert($('path-ear').hidden);
   const first=groups[0].children.find(c=>c.tag==='button');assert.equal(first.dataset.state,'next');first.click();assert.deepEqual(opened,['open-low']);
   const bad=connectCurriculum();bad.setDb(null);assert($('today-start').disabled);
  }finally{globalThis.document=oldDoc;globalThis.window=oldWin;}
