@@ -1,19 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {SHAPES,FACTS,LESSON_ID,MAX_ROUNDS,startLesson,currentStep,isDone,stepComplete,tap,reveal,next,willRepeat,seenFacts,fretsText} from '../js/lessons/triad-lesson.js';
+import {SHAPES,FACTS,LESSON_ID,fretsText} from '../js/lessons/triad-lesson.js';
+import {MAX_ROUNDS,startLesson as start,currentStep,isDone,stepComplete,tap,choose,reveal,next,willRepeat,seenFacts} from '../js/lessons/engine.js';
+import {buildLesson,hasPlayer} from '../js/lessons/index.js';
+import {UNITS} from '../js/curriculum/units.js';
 import {planAction,createRecorder} from '../js/lessons/recorder.js';
 import {DAY,blankCourse,applyCourse,itemProgress,questionFor,isRight,validCourse,COURSE_KEY} from '../js/curriculum/model.js';
 import {ITEMS,lessonById} from '../js/curriculum/catalog.js';
+import {reviewQueue,planRound} from '../js/curriculum/study-model.js';
 const at=Date.parse('2027-01-01T12:00:00Z'),ids=Object.values(FACTS);
+const C=buildLesson(LESSON_ID),startLesson=(review=false)=>start(C,review);
 const commit=(course,events,options={})=>events.reduce((c,e)=>{const a=planAction(c,e,{at,...options});return a?applyCourse(c,{...a,elapsedMs:0}):c;},course);
 function play(course,{review=false,when=at,miss=()=>false}={}){
  let s=startLesson(review),guard=0;const options={review,at:when};course=commit(course,seenFacts(s),options);
  while(!isDone(s)&&guard++<40){
   const step=currentStep(s);
   if(step.kind==='place')for(const role of step.targets){
-   const p=SHAPES[step.shape][role];
-   if(miss(step,role,s)){const wrong=tap(s,p.string,p.fret===7?6:p.fret+1);assert.equal(wrong.result,'wrong');s=wrong.state;course=commit(course,wrong.events,options);}
+   const p=role;
+   if(miss(step,role.role,s)){const wrong=tap(s,p.string,p.fret===7?6:p.fret+1);assert.equal(wrong.result,'wrong');s=wrong.state;course=commit(course,wrong.events,options);}
    const r=tap(s,p.string,p.fret);assert.equal(r.result,'right');s=r.state;course=commit(course,r.events,options);
   }
   s=next(s);course=commit(course,seenFacts(s),options);
@@ -58,4 +63,38 @@ test('open string and fret 12 are both right, and wrong-spelling twins are not o
 test('lesson markup has every control the player uses, without inline styles',async()=>{
  const html=await readFile(new URL('../index.html',import.meta.url),'utf8'),js=await readFile(new URL('../js/lessons/player.js',import.meta.url),'utf8');
  for(const [,id] of js.matchAll(/\$\('([^']+)'\)/g))assert(html.includes('id="'+id+'"'),id);assert(html.includes('id="lesson-close"')&&html.includes('id="lesson-exit"'));assert(!/style=/.test(html.slice(html.indexOf('id="lesson-player"'),html.indexOf('id="settings"'))));
+});
+
+// Answers every step of a lesson correctly, using only what the engine accepts.
+function clear(lesson,course,review=false,when=at){
+ let s=start(lesson,review),guard=0;const options={review,at:when};course=commit(course,seenFacts(s),options);
+ while(!isDone(s)&&guard++<80){
+  const step=currentStep(s);
+  if(step.kind==='choose'){const r=choose(s,step.answer);assert.equal(r.result,'right',lesson.id+' '+step.title);s=r.state;course=commit(course,r.events,options);}
+  for(const t of step.targets||[]){const r=tap(s,t.string,t.fret);assert.equal(r.result,'right',lesson.id+' '+step.title);s=r.state;course=commit(course,r.events,options);}
+  s=next(s);course=commit(course,seenFacts(s),options);
+ }
+ assert(isDone(s),lesson.id);return course;
+}
+test('every unit lesson can be finished, learns all its facts and reviews them a day later',()=>{
+ for(const id of UNITS.flatMap(u=>u.lessons)){
+  assert(hasPlayer(id));const lesson=buildLesson(id);
+  for(const step of lesson.steps){
+   assert(step.title&&!/undefined/.test(JSON.stringify(step)),id);
+   for(const m of [...(step.marks||[]),...(step.targets||[])]){assert(step.frets.includes(m.fret),id+' '+step.title);assert(m.label,id);}
+   if(step.kind==='choose'){assert(step.choices.includes(step.answer),id+' '+step.title);assert.equal(new Set(step.choices).size,step.choices.length);}
+   else if(step.kind==='place'){const taken=step.targets.map(t=>t.string+':'+t.fret);assert.equal(new Set(taken).size,taken.length);assert(!step.marks.some(m=>taken.includes(m.string+':'+m.fret)),id+' gives away '+step.title);}
+  }
+  let course=clear(lesson,blankCourse());assert(validCourse(course));
+  for(const fact of lesson.facts){assert.equal(itemProgress(course,fact).stage,3,fact);assert.equal(itemProgress(course,fact).misses,0);}
+  course=clear(lesson,course,true,at+DAY);for(const fact of lesson.facts)assert.equal(itemProgress(course,fact).stage,4,fact);
+ }
+});
+test('neck-tap facts stay out of the older text-answer games and cards',()=>{
+ let c=clear(buildLesson('octave-e'),blankCourse());
+ assert.deepEqual(reviewQueue(c,at+DAY),[]);assert.deepEqual(planRound(c,{mode:'replay',group:'Fretboard',lessonId:'octave-e',now:at}),[]);
+});
+test('a wrong choice in recall is recorded and asked again',()=>{
+ const lesson=buildLesson('open-low');let s=start(lesson,true);const step=currentStep(s),wrong=choose(s,step.choices.find(v=>v!==step.answer));
+ assert.equal(wrong.events[0].type,'missed');s=choose(wrong.state,step.answer).state;assert(willRepeat(s));assert.equal(next(s).rounds,2);
 });

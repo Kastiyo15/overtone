@@ -1,5 +1,6 @@
 import {ITEMS,LESSONS,lessonById,STRING_NAMES,NATURAL,showNote,noteAt} from './catalog.js';
 import {seeded,shuffle} from '../practice/questions.js';
+import {UNITS} from './units.js';
 export const COURSE_KEY='curriculum:v1',DAY=86400000;
 const isInt=v=>Number.isSafeInteger(v)&&v>=0;
 const validDay=k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&Number.isFinite(Date.parse(k))&&new Date(k+'T00:00:00Z').toISOString().slice(0,10)===k;
@@ -16,7 +17,8 @@ export function lessonProgress(s,lesson){const records=lesson.items.map(id=>item
 export function dueItems(s,now=Date.now()){return Object.keys(s.items).filter(id=>s.items[id].stage>=3&&s.items[id].dueAt<=now).sort((a,b)=>s.items[a].dueAt-s.items[b].dueAt||a.localeCompare(b));}
 // A first chord shape comes straight after the open strings, before the long run of note names.
 const FIRST=['open-low','open-high','triad-c-major'];
-export const PATH=Object.freeze([...FIRST.map(lessonById),...LESSONS.filter(l=>!FIRST.includes(l.id))]);
+const ordered=[...new Set([...FIRST,...UNITS.flatMap(u=>u.lessons),...LESSONS.map(l=>l.id)])];
+export const PATH=Object.freeze(ordered.map(lessonById));
 export function recommend(s){
  const incomplete=PATH.filter(l=>!lessonProgress(s,l).complete);
  // Resume work already introduced; prioritise repairing a missed fact rather than

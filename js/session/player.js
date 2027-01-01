@@ -19,7 +19,7 @@ export function connectSession({openFretboard=async()=>false,onCommit=()=>{}}={}
  function progress(){const gone=1-remaining()/run.total;run.shown=Math.max(run.shown,Math.min(1,gone));$('session-bar').value=run.shown;}
  async function begin(parts,name){
   if(!parts.length)return false;
-  run={parts,name,total:1,shown:0,steps:0,reviewed:new Set(),learned:new Set(),mixRight:0,mixTotal:0,board:false};run.total=Math.max(1,remaining());
+  run={parts,name,total:1,shown:0,steps:0,reviewed:new Set(),learned:new Set(),mixRight:0,mixTotal:0,board:[]};run.total=Math.max(1,remaining());
   if(!dialog.open){run.opener=document.activeElement;dialog.showModal();document.documentElement.classList.add('lesson-open');}
   await step();return true;
  }
@@ -36,7 +36,7 @@ export function connectSession({openFretboard=async()=>false,onCommit=()=>{}}={}
    const p=part();
    if(p.kind==='board'){
     progress();blank(fullName(p.lesson));
-    const opened=await openFretboard(p.lesson.id,{exitLabel:run.parts.length>1?'Continue':'Done',onExit:async done=>{if(mine!==token||!dialog.open)return;if(!done){dialog.close();return;}document.documentElement.classList.add('lesson-open');run.board=true;run.parts.shift();try{await load();}catch{}await step();}});
+    const opened=await openFretboard(p.lesson.id,{exitLabel:run.parts.length>1?'Continue':'Done',onExit:async done=>{if(mine!==token||!dialog.open)return;if(!done){dialog.close();return;}document.documentElement.classList.add('lesson-open');run.board.push(fullName(p.lesson));run.parts.shift();try{await load();}catch{}await step();}});
     if(!opened)dialog.close();return;
    }
    if(p.kind==='mix'&&!p.queue)p.queue=mixItems(course);
@@ -93,7 +93,7 @@ export function connectSession({openFretboard=async()=>false,onCommit=()=>{}}={}
  }
  function finish(focus){
   const rows=[];if(run.reviewed.size)rows.push(['Warm up',plural(run.reviewed.size,'fact')+' revisited']);
-  if(run.board)rows.push(['Learned','C major shape']);if(run.learned.size)rows.push(['Learned',plural(run.learned.size,'new fact')]);
+  for(const name of run.board)rows.push(['Lesson',name]);if(run.learned.size)rows.push(['Learned',plural(run.learned.size,'new fact')]);
   if(run.mixTotal)rows.push(['Quick mix',run.mixRight+' of '+run.mixTotal+' right']);
   $('session-done-title').textContent=run.name?run.name+', done':'That’s your session';
   $('session-summary').replaceChildren(...rows.map(([a,b])=>{const li=document.createElement('li'),s=document.createElement('strong'),t=document.createElement('span');s.textContent=a;t.textContent=b;li.append(s,t);return li;}));

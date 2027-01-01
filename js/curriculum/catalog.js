@@ -86,6 +86,41 @@ keyLesson('D',[0,3,4],'d-key-primary','D major · I, IV, V');
 keyLesson('D',[1,2,5,6],'d-key-other','D major · remaining chords');
 keyLesson('F',[0,3,4],'f-key-primary','F major · I, IV, V');
 keyLesson('F',[1,2,5,6],'f-key-other','F major · remaining chords');
+// Units 1 to 3: facts answered by tapping one position on the neck. Appended only.
+// A mark is [string, fret, label, role].
+const mark=([string,fret,label,role])=>Object.freeze({string,fret,label,role});
+function spotLesson(id,group,title,description,facts){
+ add(id,group,title,description,facts.map(([prompt,say,explain,given,target])=>{
+  const t=mark(target),answer=t.string+':'+t.fret;
+  return {kind:'spot',prompt,say,explain,answer,options:[answer],given:Object.freeze(given.map(mark)),target:t};
+ }));
+}
+const octave=(low,high,fret,note)=>['Tap the higher '+note+' on the '+STRING_NAMES[high]+' string.','The octave of '+note+' is two strings up, two frets higher','From the '+STRING_NAMES[low]+' string, move two strings towards the floor and two frets up.',[[low,fret,note,'root']],[high,fret+2,note,'note']];
+spotLesson('octave-e','Fretboard','Octave shape · from the low E string','One shape links the low E string to the D string.',[octave(6,4,3,'G'),octave(6,4,5,'A'),octave(6,4,7,'B')]);
+spotLesson('octave-a','Fretboard','Octave shape · from the A string','The same shape links the A string to the G string.',[octave(5,3,3,'C'),octave(5,3,5,'D'),octave(5,3,7,'E')]);
+const interval=(name,role,rule,from,root,to,note)=>['Tap the '+name+' above '+root+'.','The '+name+' above '+root+' is '+note,rule,[[from[0],from[1],root,'root']],[to[0],to[1],note,role]];
+const M3='Major third: next string, one fret back.',m3='Minor third: next string, two frets back.';
+spotLesson('shape-thirds','Intervals','Thirds as shapes','A third sits on the next string, a little way back.',[
+ interval('major third','third',M3,[6,5],'A',[5,4],'C♯'),interval('minor third','third',m3,[6,5],'A',[5,3],'C'),
+ interval('major third','third',M3,[5,3],'C',[4,2],'E'),interval('minor third','third',m3,[5,5],'D',[4,3],'F')]);
+const P4='Perfect fourth: next string, same fret.',P5='Perfect fifth: next string, two frets up.';
+spotLesson('shape-fourths-fifths','Intervals','Fourths and fifths as shapes','The fifth is the power chord shape.',[
+ interval('fourth','note',P4,[6,3],'G',[5,3],'C'),interval('fifth','fifth',P5,[6,3],'G',[5,5],'D'),
+ interval('fourth','note',P4,[5,5],'D',[4,5],'G'),interval('fifth','fifth',P5,[5,3],'C',[4,5],'G')]);
+const shift=' From G to B, every shape moves up one fret.';
+spotLesson('shape-b-string','Intervals','Crossing to the B string','The B string is tuned differently, so shapes shift by one fret.',[
+ interval('major third','third','Same fret.'+shift,[3,5],'C',[2,5],'E'),interval('minor third','third','One fret back.'+shift,[3,5],'C',[2,4],'E♭'),
+ interval('fourth','note','One fret up.'+shift,[3,5],'C',[2,6],'F'),interval('fifth','fifth','Three frets up.'+shift,[3,5],'C',[2,8],'G')]);
+const C1=[[3,9,'E','third'],[2,8,'G','fifth'],[1,8,'C','root']],C2=[[3,0,'G','fifth'],[2,1,'C','root'],[1,0,'E','third']];
+const F2=[[3,5,'C','fifth'],[2,6,'F','root'],[1,5,'A','third']],G1=[[3,4,'B','third'],[2,3,'D','fifth'],[1,3,'G','root']];
+const missing=(shape,i,name,explain)=>['Tap the '+shape[i][2]+' that completes '+name+'.',name+': '+shape[i][2]+' on the '+STRING_NAMES[shape[i][0]]+' string',explain,shape.filter((_,n)=>n!==i),shape[i]];
+const first='First inversion: the third, E, is the lowest note.',second='Second inversion: the fifth, G, is the lowest note.';
+spotLesson('triad-c-first','Triads','C major · first inversion','The same three notes, with the third at the bottom.',[missing(C1,0,'C major with E at the bottom',first),missing(C1,2,'C major with C on top',first)]);
+spotLesson('triad-c-second','Triads','C major · second inversion','The same three notes, with the fifth at the bottom.',[missing(C2,0,'C major with G at the bottom',second),missing(C2,1,'C major with G at the bottom',second)]);
+spotLesson('triad-cfg','Triads','C, F and G in one place','Three chords without moving your hand.',[
+ missing(F2,2,'F major near fret 5','F, A and C. This is F with its fifth at the bottom.'),
+ missing(F2,1,'F major near fret 5','The root, F, sits in the middle on the B string.'),
+ missing(G1,0,'G major near fret 3','G, B and D. This is G with its third at the bottom.')]);
 export const LESSONS=Object.freeze(lessons);
 export const ITEMS=Object.freeze(items);
 export const GROUPS=Object.freeze([...new Set(LESSONS.map(l=>l.group))]);

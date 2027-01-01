@@ -1,5 +1,6 @@
 // Today, Path and the learning summary. Questions themselves run in js/session/ and js/lessons/.
-import {LESSONS,GROUPS} from './catalog.js';
+import {LESSONS,GROUPS,lessonById} from './catalog.js';
+import {UNITS} from './units.js';
 import {courseSummary,lessonProgress,recommend,itemProgress} from './model.js';
 import {readCourse} from './store.js';
 import {planSession,lessonName,fullName} from '../session/plan.js';
@@ -20,10 +21,12 @@ export function connectCurriculum({startSession=()=>{},openLesson=()=>{}}={}){
  function renderPath(){
   const host=$('course-path'),next=recommend(state),seen=new Set([...host.querySelectorAll('details')].map(d=>d.dataset.group)),open=new Set([...host.querySelectorAll('details[open]')].map(d=>d.dataset.group)),sum=courseSummary(state);
   $('path-summary').textContent=sum.completed?sum.completed+' of '+sum.lessons+' lessons learned.':sum.lessons+' short lessons. Start anywhere.';host.replaceChildren();
-  for(const group of GROUPS){
-   const rows=LESSONS.filter(l=>l.group===group),details=el('details',undefined,'path-group');details.dataset.group=group;details.open=seen.size?open.has(group):rows.some(l=>l.id===next?.id);
-   const summary=el('summary'),done=rows.filter(l=>lessonProgress(state,l).complete).length,bar=el('progress');bar.max=rows.length;bar.value=done;bar.setAttribute('aria-label',group+' lessons learned');
-   summary.append(el('strong',group),el('span',done+' of '+rows.length),bar);details.append(summary);
+  const inUnits=new Set(UNITS.flatMap(u=>u.lessons));
+  const sections=[...UNITS.map(u=>({id:u.id,name:u.name,goal:u.goal,rows:u.lessons.map(lessonById)})),...GROUPS.map(g=>({id:g,name:g==='Fretboard'?'More fretboard':'More '+g.toLowerCase(),rows:LESSONS.filter(l=>l.group===g&&!inUnits.has(l.id))})).filter(v=>v.rows.length)];
+  for(const {id,name,goal,rows} of sections){
+   const details=el('details',undefined,'path-group');details.dataset.group=id;details.open=seen.size?open.has(id):rows.some(l=>l.id===next?.id);
+   const summary=el('summary'),done=rows.filter(l=>lessonProgress(state,l).complete).length,bar=el('progress');bar.max=rows.length;bar.value=done;bar.setAttribute('aria-label',name+' lessons learned');
+   summary.append(el('strong',name),el('span',done+' of '+rows.length),bar);details.append(summary);if(goal)details.append(el('p','Goal: '+goal+'.','path-goal'));
    for(const lesson of rows){
     const p=lessonProgress(state,lesson),isNext=lesson.id===next?.id,b=el('button',undefined,'path-lesson');b.type='button';b.dataset.state=p.complete?'done':isNext?'next':p.started?'started':'new';
     b.append(el('span',fullName(lesson)),el('small',p.complete?'Learned':isNext?'Next':p.started?p.recalled+' of '+p.total:''));b.addEventListener('click',()=>openLesson(lesson.id));details.append(b);

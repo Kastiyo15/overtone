@@ -9,6 +9,7 @@ const sentence=s=>s[0].toUpperCase()+s.slice(1);
 const ORDER=['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B'];
 // Turns each stored question into the statement it teaches.
 export function statement(item){
+ if(item.kind==='spot')return showNote(item.say);
  const a=showNote(item.answer);
  if(item.kind==='fret')return item.openOnly?'String '+item.string+' is '+a:'Fret '+item.fret+' is '+a;
  const forms=[[/^What is the (.+)\?$/,m=>'The '+m[1]+' is '+a],[/^Which note is degree (.+)\?$/,m=>'Degree '+m[1]+' is '+a],[/^Which chord is (.+)\?$/,m=>m[1]+' is '+a],[/^How many frets are in a (.+)\?$/,m=>'A '+m[1]+' is '+a+' frets'],[/^How many (semitones|frets) make an? (.+)\?$/,m=>(m[2]==='octave'?'An ':'A ')+m[2]+' is '+a+' '+m[1]]];
@@ -38,7 +39,10 @@ function windowFor(marks){
 export function cardFor(course,id,now=Date.now()){
  const item=ITEMS[id],q=studyQuestion(course,id,now),teach=q.stage==='discover',shape=item.kind==='fact'?triadShape(item):null;
  const card={id,q,teach,title:teach?statement(item):showNote(q.prompt),text:teach?reason(item):'',answer:statement(item),reason:reason(item),neck:null,choices:[],target:null,legend:!!shape};
- if(item.kind==='fret'){
+ if(item.kind==='spot'){
+  const full=[...item.given,item.target];card.spot=true;card.target=item.target;card.legend=item.lesson.startsWith('triad-');
+  card.neck={frets:windowFor(full),marks:teach?full:item.given,full};
+ }else if(item.kind==='fret'){
   const mark={string:item.string,fret:item.fret,role:'note',label:showNote(item.answer)};
   card.neck={frets:item.fret<=6?range(0,6):range(6,12),marks:teach?[mark]:q.reverse?[]:[{...mark,role:'ask',label:'?'}],full:[mark]};
   card.target=mark;
@@ -47,7 +51,7 @@ export function cardFor(course,id,now=Date.now()){
   card.neck={frets:windowFor(shape),marks:teach?shape:shape.filter(m=>m!==target),full:shape};
   if(!teach)card.title='Tap the '+item.prompt.match(/^What is the (.+)\?$/)[1];
  }
- card.kind=teach?'teach':q.reverse||shape?'neck':'choice';
+ card.kind=teach?'teach':q.reverse||shape||item.kind==='spot'?'neck':'choice';
  if(card.kind==='choice')card.choices=[...q.options].sort((a,b)=>ORDER.includes(a)&&ORDER.includes(b)?ORDER.indexOf(a)-ORDER.indexOf(b):item.visual?.kind==='key'?item.visual.notes.indexOf(a)-item.visual.notes.indexOf(b):Number(a)-Number(b)||0);
  return card;
 }
@@ -55,7 +59,7 @@ export const gradeChoice=(card,value)=>({result:isRight(card.q,value)?'right':'w
 export function gradeTap(card,string,fret){
  const t=card.target;
  if(string!==t.string)return card.neck.marks.some(m=>m.string===string&&m.fret===fret)?{result:'ignored',message:''}:{result:'elsewhere',message:'Use the '+STRING_NAMES[t.string]+' string for this one.'};
- const right=card.legend?fret===t.fret:isRight(card.q,String(fret));
- return {result:right?'right':'wrong',message:right?'':'That’s '+showNote(noteAt(string,fret))+'.',answer:card.legend?card.q.answer:String(fret)};
+ const right=card.legend||card.spot?fret===t.fret:isRight(card.q,String(fret));
+ return {result:right?'right':'wrong',message:right?'':'That’s '+showNote(noteAt(string,fret))+'.',answer:card.legend||card.spot?card.q.answer:String(fret)};
 }
 export const lessonOf=id=>lessonById(ITEMS[id].lesson);
