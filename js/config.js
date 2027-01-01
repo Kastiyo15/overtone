@@ -4,7 +4,7 @@ export const APP = Object.freeze({
   "id": "overtone",
   "name": "Overtone",
   "description": "Personal guitar fluency and music theory trainer",
-  "version": "1.9.1",
+  "version": "1.10.0",
   "entry": "./",
   "icon": "music",
   "category": "education",

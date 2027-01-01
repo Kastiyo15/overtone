@@ -17,13 +17,13 @@ export function connectStudy({onCommit=()=>{}}={}){
  function status(msg){$('study-game-status').textContent=msg;$('study-deck-status').textContent=msg;}
  function schedule(){clearTimeout(timer);if(!state||document.hidden)return;const now=Date.now(),next=Math.min(...Object.values(state.items).filter(r=>r.stage>=3&&r.dueAt>now).map(r=>r.dueAt));if(Number.isFinite(next))timer=setTimeout(()=>{if(!busy)render();},Math.min(2147483647,Math.max(50,next-now+10)));}
  function option(value,label=value){const o=el('option',label);o.value=value;return o;}
- for(const group of GROUPS)$('study-deck-topic').append(option(group));
+ for(const group of GROUPS.filter(g=>LESSONS.some(l=>l.group===g&&!['spot','pick'].includes(ITEMS[l.items[0]].kind))))$('study-deck-topic').append(option(group));
  function gameCards(){
   const h=$('study-games');h.replaceChildren();
   for(const g of GAMES){
    const card=el('article',undefined,'study-game-tile'),title=el('h3',g.name),copy=el('p',g.description,'muted small'),select=el('select',undefined,'ms-input');
    select.setAttribute('aria-label',g.name+' lesson');select.append(option('','Recommended'));
-   for(const l of LESSONS.filter(l=>l.group===g.group&&ITEMS[l.items[0]].kind!=='spot'))select.append(option(l.id,l.title));
+   for(const l of LESSONS.filter(l=>l.group===g.group&&!['spot','pick'].includes(ITEMS[l.items[0]].kind)))select.append(option(l.id,l.title));
    // Keep selection when the model refreshes.
    select.value=gameSelections[g.id]||'';select.addEventListener('change',()=>{gameSelections[g.id]=select.value;});
    const start=button('Play',()=>startRound('game',{mode:'game',group:g.group,lessonId:select.value},g.name),'ms-button ms-button--primary');start.disabled=!state||busy||failed||loading;
@@ -72,7 +72,7 @@ export function connectStudy({onCommit=()=>{}}={}){
   const hint=button('Show answer',()=>commit('hint'),'ms-button');hint.disabled=busy||failed;actions.append(hint);target.append(actions);
  }
  function render(){
-  const ready=!!state&&!failed&&!loading&&!busy,group=$('study-deck-topic').value||'all',review=state?reviewQueue(state,Date.now(),group):[],due=state?dueItems(state).filter(id=>ITEMS[id].kind!=='spot').filter(id=>group==='all'||lessonById(ITEMS[id].lesson).group===group).length:0;
+  const ready=!!state&&!failed&&!loading&&!busy,group=$('study-deck-topic').value||'all',review=state?reviewQueue(state,Date.now(),group):[],due=state?dueItems(state).filter(id=>!['spot','pick'].includes(ITEMS[id].kind)).filter(id=>group==='all'||lessonById(ITEMS[id].lesson).group===group).length:0;
   $('study-deck-due').textContent=state?String(due):'—';$('study-deck-repair').textContent=state?String(review.length-due):'—';
   $('study-deck-review').disabled=!ready||!review.length;
   $('study-deck-new').disabled=!ready||!planRound(state,{mode:'new',group}).length;

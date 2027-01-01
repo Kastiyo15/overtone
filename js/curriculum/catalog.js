@@ -1,4 +1,5 @@
 // REF-4: stable, explicit facts. IDs are durable storage keys; never reassign them.
+import {OPEN_CHORDS,FINGERS,fretted} from '../guitar/chords.js';
 import {createFretboard,positionAt,buildChord,buildScale,buildKey,pitchClassName} from '../theory/index.js';
 const board=createFretboard({fretCount:12});
 export const NATURAL=['C','D','E','F','G','A','B'];
@@ -121,6 +122,26 @@ spotLesson('triad-cfg','Triads','C, F and G in one place','Three chords without 
  missing(F2,2,'F major near fret 5','F, A and C. This is F with its fifth at the bottom.'),
  missing(F2,1,'F major near fret 5','The root, F, sits in the middle on the B string.'),
  missing(G1,0,'G major near fret 3','G, B and D. This is G with its third at the bottom.')]);
+// Guitar basics: taught full screen, then played for real in Guitar time. Appended only.
+const choice=(prompt,answer,options,say,explain,cue='')=>({kind:'pick',prompt,answer,options:Object.freeze(options),say,explain,cue});
+const tap=([prompt,say,explain,given,target])=>{const t=mark(target);return {kind:'spot',prompt,say,explain,answer:t.string+':'+t.fret,options:[t.string+':'+t.fret],given:Object.freeze(given.map(mark)),target:t};};
+const PEG=['Tighten it','Loosen it','Press harder'];
+add('tune-up','Guitar basics','Tuning up','How to get every string to the right note.',[
+ choice('A string sounds too low. What do you do?','Tighten it',PEG,'Tighten a string that sounds too low','A tighter string gives a higher note.'),
+ choice('A string sounds too high. What do you do?','Loosen it',PEG,'Loosen a string that sounds too high','Go a little below the note, then tighten up to it, so the string stays put.'),
+ tap(['Tap the fret on the low E string that matches the open A string.','Fret 5 on the low E string matches the open A string','Fret 5 is the same note as the next string played open. If they differ, one is out of tune.',[[5,0,'A','root']],[6,5,'A','note']]),
+ tap(['Tap the fret on the G string that matches the open B string.','Fret 4 on the G string matches the open B string','From G to B it is fret 4. Every other pair of strings uses fret 5.',[[2,0,'B','root']],[3,4,'B','note']])]);
+add('chord-box','Guitar basics','Reading a chord box','The little grid that shows any chord.',[
+ choice('What does ○ above a string mean?','Play it open',['Play it open','Don’t play it','Press fret 1'],'○ means play the string open','Play the string without pressing it.'),
+ choice('What does × above a string mean?','Don’t play it',['Play it open','Don’t play it','Play it twice'],'× means don’t play that string','Start your strum on the next string along.'),
+ choice('What is the number on a dot?','Which finger',['Which finger','Which fret','Which string'],'The number on a dot is the finger to use','The dot’s position shows the string and the fret.'),
+ choice('Which finger is number 1?','Index',['Thumb','Index','Middle','Ring'],'Finger 1 is your index finger','1 index, 2 middle, 3 ring, 4 little.')]);
+for(const c of Object.values(OPEN_CHORDS)){
+ const notes=fretted(c).map(n=>[n.string,n.fret,String(n.finger),'note']),all=!c.frets.includes(null),first=STRING_NAMES[6-c.frets.findIndex(f=>f!==null)]+' string';
+ add(c.lesson,'Guitar basics',c.name+' · '+c.id,'An open chord you can strum.',[
+  ...notes.map((n,i)=>tap(['Tap the spot for finger '+n[2]+' in '+c.name+'.',c.name+': finger '+n[2]+' on the '+STRING_NAMES[n[0]]+' string, fret '+n[1],'Finger '+n[2]+' is your '+FINGERS[n[2]]+' finger.',notes.filter((_,j)=>j!==i),n])),
+  choice('Where does your strum start for '+c.name+'?',first,['Low E string','A string','D string'],c.name+': strum from the '+first,all?'All six strings belong to this chord.':'The low E string isn’t in this chord, so miss it out.')]);
+}
 export const LESSONS=Object.freeze(lessons);
 export const ITEMS=Object.freeze(items);
 export const GROUPS=Object.freeze([...new Set(LESSONS.map(l=>l.group))]);

@@ -13,7 +13,7 @@ export function bestLine(id,bests){
  if(id==='name')return plain.length?'Best '+Math.max(...plain.map(r=>r[1]))+' of 10':'Best '+Math.max(...rows.map(r=>r[1]))+' in 60 s';
  return id==='build'?'Best '+Math.max(...rows.map(r=>r[1]))+' of 5':rows.length+' of 6 routes';
 }
-export function connectPlay({openCards,openGame}){
+export function connectPlay({openCards,openGame,openGuitar=()=>{}}){
  function row(title,detail,side,onClick){const b=el('button',undefined,'play-row'),copy=el('span');b.type='button';copy.append(el('strong',title),el('small',detail));b.append(copy,el('span',side,'play-side'));b.addEventListener('click',onClick);return b;}
  $('play-all').addEventListener('click',()=>openCards('all'));
  return {render(course){
@@ -22,7 +22,8 @@ export function connectPlay({openCards,openGame}){
   $('play-prompt').textContent=deck.length?showNote(ITEMS[deck[0]].prompt):'';
   $('play-due').textContent=all.due?all.due+(all.due===1?' card due':' cards due'):all.started?'Nothing due, so flip for practice':'New cards, taught first';
   $('play-decks').replaceChildren(...GROUPS.map(g=>{const d=deckInfo(course,g);return row(deckName(g),d.known+' of '+d.total+' learned',d.due?d.due+' due':'',()=>openCards(g));}));
-  const bests=allBests();
+  const bests=allBests(),changes=bests['changes:Em-Am'];
+  $('play-guitar').replaceChildren(row('Guitar time','Tune up, play your chords, keep the beat',changes===undefined?'':'Best '+changes+' changes',()=>openGuitar()));
   $('play-games').replaceChildren(...Object.entries(GAMES).map(([id,g])=>row(g.name,g.short,bestLine(id,bests),()=>openGame(id))));
  }};
 }

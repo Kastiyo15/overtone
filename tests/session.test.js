@@ -32,10 +32,10 @@ test('neck taps: wrong string is a pointer, wrong fret is a miss, shown notes ar
  assert.equal(gradeTap(c,1,3).result,'elsewhere');assert.equal(gradeTap(c,6,2).result,'wrong');assert.equal(gradeTap(c,6,3).result,'right');
  s=act(blankCourse(),'triad-g-major:0','introduce');const g=cardFor(s,'triad-g-major:0',at),root=g.neck.marks[0];assert.equal(g.kind,'neck');assert.equal(gradeTap(g,root.string,root.fret).result,'ignored');
 });
-test('session plan: first chord follows open strings, due facts warm up, other lessons are repaired',()=>{
+test('session plan: tuning follows open strings, due facts warm up, other lessons are repaired',()=>{
  assert.equal(PATH.length,LESSONS.length);assert.equal(new Set(PATH).size,LESSONS.length);
  let s=blankCourse(),p=planSession(s,at);assert.deepEqual(p.warm,[]);assert.equal(p.lesson.id,'open-low');assert(p.mix);
- s=learn(s,[...lessonById('open-low').items,...lessonById('open-high').items]);assert.equal(recommend(s).id,'triad-c-major');
+ s=learn(s,[...lessonById('open-low').items,...lessonById('open-high').items]);assert.equal(recommend(s).id,'tune-up');
  p=planSession(s,at+DAY);assert.equal(p.warm.length,6);assert.equal(p.due,6);
  s=learn(s,[...lessonById('string-6-landmarks').items,...lessonById('string-5-landmarks').items]);assert.equal(planSession(s,at+DAY).warm.length,WARM_LIMIT);
 });

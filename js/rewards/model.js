@@ -2,7 +2,7 @@
 // Quizzes and quiz cards are still counted from their own history (js/engagement/model.js).
 import {courseDay} from '../curriculum/model.js';
 export const REWARDS_KEY='rewards:v1';
-export const XP=Object.freeze({guided:2,recall:10,recallShown:4,comeback:5,review:15,reviewStep:5,hunt:10,huntClean:5,shape:3,best:5,name:2,card:2,day:20});
+export const XP=Object.freeze({guided:2,recall:10,recallShown:4,comeback:5,review:15,reviewStep:5,hunt:10,huntClean:5,shape:3,best:5,name:2,card:2,guitar:3,day:20});
 export const GAME_DAY_CAP=60,HUNT_MAX_MISSES=5,PAST_DAY_ACTIONS=10;
 const isInt=v=>Number.isSafeInteger(v)&&v>=0;
 const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);

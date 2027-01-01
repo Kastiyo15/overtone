@@ -1,0 +1,20 @@
+/* Chord boxes and Guitar time. */
+.box-host{margin-top:clamp(6px,1.6dvh,18px)}.box-host[hidden],.guitar-strings[hidden],.guitar-now[hidden],.guitar-beats[hidden],.guitar-count[hidden]{display:none}
+.chord-box{display:block;width:min(100%,clamp(190px,34dvh,290px));margin-inline:auto}
+.box-line{stroke:var(--ms-muted)}.box-nut{stroke:var(--ms-text);stroke-width:6;stroke-linecap:round}.box-dot{fill:var(--ms-text)}
+.box-finger{fill:var(--ms-bg);font-size:16px;font-weight:700;text-anchor:middle}.box-top{fill:var(--ms-text);font-size:19px;text-anchor:middle}
+.neck-cell[data-role=mute] .neck-chip{color:var(--ms-text);background:var(--ms-bg);font-size:20px}
+.neck-grid[data-frets="4"]{grid-template-columns:22px repeat(4,minmax(0,1fr))}
+.session-choices[data-long=true]{grid-template-columns:1fr}.session-choices[data-long=true] .session-choice{min-height:56px}
+#guitar-player .lesson-text{min-height:0}#guitar-player .lesson-say{min-height:46px}
+.guitar-strings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin-top:28px}.guitar-strings .session-choice{min-height:84px;font-size:20px}
+.guitar-now{margin-top:clamp(10px,2dvh,22px);text-align:center;font-size:clamp(34px,10vw,46px);font-weight:720;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.guitar-now .session-choice{min-height:48px;padding:4px 24px;letter-spacing:0}
+.guitar-beats{display:flex;justify-content:center;gap:18px;margin:18px 0 20px}.guitar-beats i{width:30px;height:30px;border-radius:50%;background:var(--node);transition:transform 90ms,background 90ms}.guitar-beats i[data-on=true]{background:var(--ms-accent);transform:scale(1.25)}
+.guitar-count{display:grid;grid-template-columns:1fr 1fr 1.5fr 1fr 1fr;gap:8px;align-items:center;margin-top:36px}.guitar-count strong{text-align:center;font-size:54px;letter-spacing:-.05em;font-variant-numeric:tabular-nums}.guitar-count .session-choice{min-height:60px}
+.guitar-actions{display:grid;gap:12px}
+@media(max-height:700px){.guitar-beats{margin:10px 0 12px}.guitar-strings .session-choice{min-height:62px}.session-choices[data-long=true] .session-choice{min-height:48px}}
+.lesson-text:empty{min-height:0}
+.lesson-work:has(>#lesson-choices:not([hidden])) .chord-box,#guitar-player .chord-box{width:min(100%,clamp(150px,27dvh,250px))}
+.box-host[data-pair=true]{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px;text-align:center;font-size:22px}
+#guitar-speed{margin-top:20px}
+@media(max-height:700px){#guitar-player .chord-box{width:min(100%,128px)}#guitar-speed{margin-top:8px}#guitar-speed .session-choice{min-height:44px}#guitar-player .guitar-now{margin-top:6px}#guitar-player .box-host{margin-top:4px}}

@@ -1,0 +1,48 @@
+// Unit 1: tuning, reading a chord box, and the first two open chords.
+import {ITEMS,lessonById,showNote,STRING_NAMES} from '../curriculum/catalog.js';
+import {OPEN_CHORDS,FINGERS,fretted,sounding} from '../guitar/chords.js';
+const TUNE=[0,1,2,3,4,5],HAND=[0,1,2,3];
+const pick=(id,more={})=>{const f=ITEMS[id];return {kind:'choose',title:f.prompt,text:f.cue||'',choices:f.options,answer:f.answer,fact:id,hint:'Think it through once more.',done:['Yes',f.explain],...more};};
+function tuneUp([low,high,five,four]){
+ const match=(id,more)=>{const f=ITEMS[id];return {kind:'place',frets:TUNE,title:showNote(f.prompt).replace(/\.$/,''),marks:f.given,targets:[{...f.target,fact:id}],where:'stay on the '+STRING_NAMES[f.target.string]+' string.',done:['Yes, '+f.target.label,f.explain],...more};};
+ const see=(id,title)=>{const f=ITEMS[id];return {kind:'show',frets:TUNE,title,text:f.explain,marks:[...f.given,f.target],teaches:[id]};};
+ return [
+  {kind:'show',title:'Tune before you play',text:'Even a perfect chord sounds wrong on an untuned guitar. Each string has a peg. Tightening it raises the note, loosening it lowers the note.',teaches:[low,high]},
+  pick(low,{practice:true}),pick(high,{practice:true}),
+  see(five,'Fret 5 matches the next string'),see(four,'One exception: fret 4'),
+  match(five,{practice:true,text:'You have just seen it.'}),match(four,{practice:true,text:'This is the odd one out.'}),
+  pick(high,{recall:true}),match(five,{recall:true,text:'From memory now.'}),pick(low,{recall:true}),match(four,{recall:true,text:'From memory now.'})
+ ];
+}
+function chordBox([open,mute,number,index]){
+ return [
+  {kind:'show',box:'Am',title:'This is a chord box',text:'It is the top of the neck, stood upright. The thick line is the end nearest the pegs.'},
+  {kind:'show',box:'Am',title:'○ and ×',text:'○ means play the string open. × means leave that string out.',teaches:[open,mute]},
+  pick(open,{practice:true,box:'Am'}),pick(mute,{practice:true,box:'Am'}),
+  {kind:'show',box:'Am',title:'Numbers are fingers',text:'1 is your index finger, 2 middle, 3 ring, 4 little. The thumb stays behind the neck.',teaches:[number,index]},
+  pick(number,{practice:true,box:'Am'}),pick(index,{practice:true}),
+  pick(mute,{recall:true}),pick(index,{recall:true}),pick(open,{recall:true}),pick(number,{recall:true})
+ ];
+}
+const STORY={Em:['Your first chord: E minor','Two fingers, both at fret 2. Everything else rings open.'],Am:['Next chord: A minor','Three fingers. The low E string stays out of this one.']};
+function openChord(id,facts){
+ const chord=OPEN_CHORDS[id],notes=fretted(chord),strings=facts.at(-1),places=facts.slice(0,-1);
+ const muted=chord.frets.flatMap((f,i)=>f===null?[{string:6-i,fret:0,label:'×',role:'mute'}]:[]);
+ const dot=(n,i)=>({string:n.string,fret:n.fret,label:String(n.finger),role:'note',fact:places[i]}),all=notes.map(dot);
+ const spot=n=>'Finger '+n.finger+' ('+FINGERS[n.finger]+') goes on the '+STRING_NAMES[n.string]+' string, fret '+n.fret+'.';
+ return [
+  {kind:'show',box:id,title:STORY[id][0],text:STORY[id][1],teaches:facts},
+  {kind:'show',frets:HAND,title:'The same chord on the neck',text:'This is the chord box lying on its side. Dots show finger numbers.',marks:[...muted,...all]},
+  ...all.map((t,i)=>({kind:'place',frets:HAND,title:'Place finger '+t.label,text:spot(notes[i]),marks:[...muted,...all.slice(0,i)],targets:[t],where:'put this finger on the '+STRING_NAMES[t.string]+' string.',practice:true,strum:i===all.length-1&&sounding(chord),done:['Yes, finger '+t.label,i===all.length-1?'That’s all of '+chord.name+'.':'Next finger.']})),
+  pick(strings,{practice:true,box:id}),
+  {kind:'place',frets:HAND,title:'Build '+chord.name,text:'From memory now. Tap '+(all.length===2?'both':'all '+['','','','three','four'][all.length])+' spots.',marks:[],targets:all,where:'this chord uses it on another string.',recall:true,strum:sounding(chord),done:['That’s '+chord.name,notes.map(n=>'finger '+n.finger+' '+STRING_NAMES[n.string]).join(', ').replace(/^f/,'F')+'.']},
+  pick(strings,{recall:true}),
+  {kind:'show',box:id,title:'Now it needs your hands',text:id+' is ready in Guitar time. Open it from Today or Play when your guitar is nearby.'}
+ ];
+}
+export function firstLesson(id){
+ const lesson=lessonById(id);if(!lesson)return null;
+ if(id==='tune-up')return tuneUp(lesson.items);
+ if(id==='chord-box')return chordBox(lesson.items);
+ const chord=Object.values(OPEN_CHORDS).find(c=>c.lesson===id);return chord?openChord(chord.id,lesson.items):null;
+}

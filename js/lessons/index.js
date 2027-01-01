@@ -4,10 +4,11 @@ import {UNITS} from '../curriculum/units.js';
 import {triadLesson} from './triad-lesson.js';
 import {noteLesson} from './note-lessons.js';
 import {keyLesson} from './key-lessons.js';
+import {firstLesson} from './first-lessons.js';
 const IDS=new Set(UNITS.flatMap(u=>u.lessons));
 export const hasPlayer=id=>IDS.has(id);
 export function buildLesson(id){
  if(!hasPlayer(id))return null;
- const lesson=lessonById(id),steps=id.startsWith('triad-')?triadLesson(id):keyLesson(id)||noteLesson(id);
+ const lesson=lessonById(id),steps=id.startsWith('triad-')?triadLesson(id):firstLesson(id)||keyLesson(id)||noteLesson(id);
  return {id,title:lesson.title,facts:lesson.items,steps,legend:id.startsWith('triad-')||id.includes('-key-')};
 }

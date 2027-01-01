@@ -9,7 +9,7 @@ const sentence=s=>s[0].toUpperCase()+s.slice(1);
 const ORDER=['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B'];
 // Turns each stored question into the statement it teaches.
 export function statement(item){
- if(item.kind==='spot')return showNote(item.say);
+ if(item.say)return showNote(item.say);
  const a=showNote(item.answer);
  if(item.kind==='fret')return item.openOnly?'String '+item.string+' is '+a:'Fret '+item.fret+' is '+a;
  const forms=[[/^What is the (.+)\?$/,m=>'The '+m[1]+' is '+a],[/^Which note is degree (.+)\?$/,m=>'Degree '+m[1]+' is '+a],[/^Which chord is (.+)\?$/,m=>m[1]+' is '+a],[/^How many frets are in a (.+)\?$/,m=>'A '+m[1]+' is '+a+' frets'],[/^How many (semitones|frets) make an? (.+)\?$/,m=>(m[2]==='octave'?'An ':'A ')+m[2]+' is '+a+' '+m[1]]];

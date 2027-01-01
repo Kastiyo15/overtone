@@ -3,7 +3,7 @@ import {STRING_NAMES} from '../curriculum/catalog.js';
 const STRINGS=[1,2,3,4,5,6],ROLES=['root','third','fifth'];
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 export const cellName=(string,fret)=>STRING_NAMES[string]+' string, '+(Number(fret)===0?'open':'fret '+fret);
-const spoken={root:', root',third:', third',fifth:', fifth',ghost:', previous third',ask:', marked'};
+const spoken={root:', root',third:', third',fifth:', fifth',ghost:', previous third',ask:', marked',mute:', don’t play'};
 export function createNeck(host,{onTap=()=>{}}={}){
  const cells=new Map();let order=[],focus='',layout='';
  function build(frets,left){

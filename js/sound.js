@@ -75,6 +75,11 @@ export function createSound(scope=globalThis){
   note:midi=>play(()=>pluck(midi)),
   // A finished answer: the note, its fifth and its octave. Without a note, a run of right answers climbs.
   right:({midi=null,combo=1}={})=>play(()=>{const n=midi??CLIMB[Math.min(Math.max(combo,1),CLIMB.length)-1];run([n,n+7,n+12],.07,.42);}),
+  // All the strings of an open chord, quieter so six together stay clean.
+  strum:midis=>play(()=>run(midis,.035,.24)),
+  // A tuning note, struck three times so there is time to turn the peg.
+  tone:midi=>play(()=>[0,1.3,2.6].forEach(t=>pluck(midi,t,.6))),
+  tick:(accent,delay=0)=>play(()=>{const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=accent?1560:1040;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(accent?.5:.3,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(g);g.connect(master);o.start(t);o.stop(t+.06);o.onended=()=>{o.disconnect();g.disconnect();};}),
   chord:midis=>play(()=>run([...new Set(midis)].sort((a,b)=>a-b),.045,.38)),
   wrong:()=>play(()=>{
    const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(165,t);o.frequency.exponentialRampToValueAtTime(98,t+.16);

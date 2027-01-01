@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Overtone</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/icon-192.png"><link rel="apple-touch-icon" href="./assets/icon-192.png">
-<link rel="stylesheet" href="./vendor/dashboard-core-1.0.0/css/core.css"><link rel="stylesheet" href="./css/app.css"><link rel="stylesheet" href="./css/identity.css"><link rel="stylesheet" href="./css/explorer.css"><link rel="stylesheet" href="./css/practice.css"><link rel="stylesheet" href="./css/learning.css"><link rel="stylesheet" href="./css/engagement.css"><link rel="stylesheet" href="./css/toolbox.css"><link rel="stylesheet" href="./css/workspace.css"><link rel="stylesheet" href="./css/release.css"><link rel="stylesheet" href="./css/studio.css"><link rel="stylesheet" href="./css/lesson.css"><link rel="stylesheet" href="./css/session.css"><link rel="stylesheet" href="./css/games.css"><link rel="stylesheet" href="./css/play.css">
+<link rel="stylesheet" href="./vendor/dashboard-core-1.0.0/css/core.css"><link rel="stylesheet" href="./css/app.css"><link rel="stylesheet" href="./css/identity.css"><link rel="stylesheet" href="./css/explorer.css"><link rel="stylesheet" href="./css/practice.css"><link rel="stylesheet" href="./css/learning.css"><link rel="stylesheet" href="./css/engagement.css"><link rel="stylesheet" href="./css/toolbox.css"><link rel="stylesheet" href="./css/workspace.css"><link rel="stylesheet" href="./css/release.css"><link rel="stylesheet" href="./css/studio.css"><link rel="stylesheet" href="./css/lesson.css"><link rel="stylesheet" href="./css/session.css"><link rel="stylesheet" href="./css/games.css"><link rel="stylesheet" href="./css/play.css"><link rel="stylesheet" href="./css/guitar.css">
 </head>
 <body class="ms-theme">
 <a class="skip" href="#main">Skip to content</a>
@@ -41,6 +41,8 @@
    </section>
    <section data-page="play" class="play" hidden>
     <div class="page-heading"><h1>Play</h1></div>
+    <h2>With your guitar</h2>
+    <div id="play-guitar" class="play-list"></div>
     <h2>Flashcards</h2>
     <button type="button" class="play-deck" id="play-all" disabled><small id="play-due"></small><strong id="play-prompt"></strong><span class="play-go">Flip cards</span></button>
     <div id="play-decks" class="play-list"></div>
@@ -329,7 +331,7 @@
 </dialog>
 <dialog class="lesson" id="lesson-player" aria-label="C major on three strings">
  <header class="lesson-top"><button type="button" class="lesson-close" id="lesson-close" aria-label="Close lesson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><progress id="lesson-bar" value="0" max="8" aria-label="Lesson progress"></progress><span class="run-xp" data-run-xp>0 XP</span><button type="button" class="lesson-sound" data-sound aria-label="Sound"></button></header>
- <div id="lesson-work" class="lesson-work"><h2 id="lesson-title" tabindex="-1"></h2><p id="lesson-text" class="lesson-text"></p><div id="lesson-neck" class="neck"></div><div id="lesson-legend" class="neck-legend"></div><div id="lesson-choices" class="session-choices" hidden></div></div>
+ <div id="lesson-work" class="lesson-work"><h2 id="lesson-title" tabindex="-1"></h2><p id="lesson-text" class="lesson-text"></p><div id="lesson-box" class="box-host" hidden></div><div id="lesson-neck" class="neck"></div><div id="lesson-legend" class="neck-legend"></div><div id="lesson-choices" class="session-choices" hidden></div></div>
  <footer class="lesson-foot" id="lesson-foot"><div class="lesson-say" role="status"><strong id="lesson-result"></strong><span id="lesson-detail"></span></div><button type="button" class="ms-button ms-button--primary" id="lesson-next">Next</button><button type="button" class="ms-button" id="lesson-help" hidden>Show me</button></footer>
 </dialog>
 <dialog class="lesson" id="game-player" aria-label="Game">
@@ -344,6 +346,11 @@
   <article id="cards-back" class="cards-face cards-back"><small id="cards-back-topic"></small><h2 id="cards-back-title" tabindex="-1"></h2><p id="cards-back-text"></p><div id="cards-back-neck" class="neck"></div><div id="cards-back-visual" class="session-visual"></div></article>
  </div></div>
  <footer class="lesson-foot"><p id="cards-status" class="cards-status" role="status"></p><button type="button" class="ms-button ms-button--primary" id="cards-turn">Flip</button><div id="cards-grade" class="cards-grade" hidden><button type="button" class="ms-button" id="cards-missed">Missed it</button><button type="button" class="ms-button ms-button--primary" id="cards-got">Knew it</button></div><button type="button" class="ms-button ms-button--primary" id="cards-learn" hidden>Got it</button></footer>
+</dialog>
+<dialog class="lesson" id="guitar-player" aria-label="Guitar time">
+ <header class="lesson-top"><button type="button" class="lesson-close" id="guitar-close" aria-label="Close Guitar time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><progress id="guitar-bar" value="0" max="1" aria-label="Guitar time progress"></progress><span class="run-xp" data-run-xp>0 XP</span><button type="button" class="lesson-sound" data-sound aria-label="Sound"></button></header>
+ <div id="guitar-work" class="lesson-work"><h2 id="guitar-title" tabindex="-1"></h2><p id="guitar-text" class="lesson-text"></p><div id="guitar-strings" class="guitar-strings" role="group" aria-label="Play a tuning note"></div><div id="guitar-now" class="guitar-now"></div><div id="guitar-box" class="box-host"></div><div id="guitar-beats" class="guitar-beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="guitar-speed"></div><div id="guitar-count" class="guitar-count" role="group" aria-label="Number of changes"></div></div>
+ <footer class="lesson-foot" id="guitar-foot"><div class="lesson-say" role="status"><strong id="guitar-result"></strong><span id="guitar-detail"></span></div><div class="guitar-actions"><button type="button" class="ms-button ms-button--primary" id="guitar-go"></button><button type="button" class="ms-button" id="guitar-other"></button></div></footer>
 </dialog>
 <dialog class="lesson finish" id="finish-screen" aria-labelledby="finish-title">
  <header class="lesson-top"><button type="button" class="lesson-close" id="finish-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>

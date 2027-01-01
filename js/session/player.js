@@ -58,7 +58,7 @@ export function connectSession({run:xp,openFretboard=async()=>false,onCommit=()=
    neck.render({frets:card.neck.frets,marks,interactive:card.kind==='neck'&&!verdict&&!busy,left,small:card.kind==='choice',label:'Guitar neck, frets '+card.neck.frets[0]+' to '+card.neck.frets.at(-1)});
    if(card.legend)legend($('session-legend'),marks.map(m=>m.role));
   }
-  const choices=$('session-choices');choices.hidden=card.kind!=='choice';
+  const choices=$('session-choices');choices.hidden=card.kind!=='choice';choices.dataset.long=String(card.choices.some(c=>c.length>5));
   choices.replaceChildren(...(card.kind==='choice'?card.choices:[]).map(value=>{const b=document.createElement('button');b.type='button';b.className='session-choice';b.textContent=showNote(value);b.setAttribute('aria-disabled',String(!!verdict||busy));if(verdict)b.dataset.state=value===card.q.answer?'right':value===verdict.answer?'wrong':'';b.addEventListener('click',()=>answerChoice(value));return b;}));
   const foot=$('session-foot');foot.dataset.state=verdict?(verdict.right?'right':'wrong'):'';
   $('session-result').textContent=verdict?(verdict.right?'Yes. ':verdict.note?verdict.note+' ':'')+card.answer:hint;$('session-detail').textContent=verdict?card.reason:'';

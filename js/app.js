@@ -7,6 +7,10 @@ import {allBests,saveBests} from './games/best.js';
 import {saveGameReward,syncBests,saveStep} from './rewards/store.js';
 import {connectRun} from './rewards/run.js';
 import {connectCards} from './cards/player.js';
+import {connectGuitar} from './guitar/player.js';
+import {OPEN_CHORDS} from './guitar/chords.js';
+import {lessonById} from './curriculum/catalog.js';
+import {lessonProgress} from './curriculum/model.js';
 import {connectPlay} from './play/page.js';
 import {sound,pressKind} from './sound.js';
 import {ITEMS} from './curriculum/catalog.js';
@@ -68,8 +72,11 @@ async function keepBests(){if(!db)return;try{const r=await syncBests(db,allBests
 const learnedSpots=()=>Object.entries(course.state()?.items||{}).filter(([id,p])=>ITEMS[id]?.kind==='fret'&&p.stage>=3).map(([id])=>({string:ITEMS[id].string,fret:ITEMS[id].fret}));
 const games=connectGames({run,learned:learnedSpots,onBests:()=>keepBests(),onReward:gameReward});
 const cards=connectCards({run,onCommit:changed,onReward:gameReward});
-const play=connectPlay({openCards:group=>cards.open(group),openGame:id=>games.open(id)});
-const course=connectCurriculum({startSession:()=>session.start(),openLesson:id=>session.openLesson(id),openCards:group=>cards.open(group),openGame:(id,now)=>games.open(id,now),onState:state=>play.render(state)});
+// Chords learned on the Path wait in Guitar time until there is a guitar to hand.
+const learnedChords=()=>{const s=course.state();return s?Object.values(OPEN_CHORDS).filter(c=>lessonProgress(s,lessonById(c.lesson)).complete).map(c=>c.id):[];};
+const guitar=connectGuitar({run,learned:learnedChords,onReward:gameReward,onBests:()=>keepBests(),openGame:()=>games.open('name',true)});
+const play=connectPlay({openGuitar:()=>guitar.open(),openCards:group=>cards.open(group),openGame:id=>games.open(id)});
+const course=connectCurriculum({startSession:()=>session.start(),openLesson:id=>session.openLesson(id),openCards:group=>cards.open(group),openGame:(id,now)=>games.open(id,now),openPlay:()=>guitar.open({ask:true}),onState:state=>play.render(state)});
 study=connectStudy({onCommit:()=>{course.refresh();engagement?.activityChanged();widgets.refresh();}});
 function paintTrain(){
  const focused=practiceState.screen==='session'||practiceState.screen==='results',view=focused?'exercises':trainTab;
@@ -98,7 +105,7 @@ const guide=connectGuide({openWorkspace,applyPractice});
 engagement=connectEngagement({applyPractice,onTotals:snapshot=>run.setTotals(snapshot)});
 learning=connectLearning({applyPractice,onCommit:()=>{engagement.activityChanged();widgets.refresh();},onData:(cards,meta)=>{toolbox?.setCards(cards);guide.setLearning(meta);widgets.refresh();}});
 toolbox=connectToolbox({practice,openExercise:()=>openTraining('exercises'),reviewCollection:(id,name,keys)=>{const ok=learning.useCollection(id,name,keys);if(ok){openTraining('flashcards');$('study-legacy-cards').open=true;}return ok;},onCollections:items=>learning.syncCollections(items)});
-connectRouter({onRoute:(route,previous)=>{if(previous){player.close();session.close();games.close();cards.close();run.close();}if(previous==='settings'){clearPreview();release.leave();}else if(previous)$('settings-back').href='#'+previous;currentRoute=route;if(route==='play')course.refresh();course.route(route);if(route==='explore'){if(workspace==='fretboard')explorer.refresh();else if(workspace==='shapes')shapes.refresh();}explorer.stopAudio();practice.route(route);learning.route(route);engagement.route(route);toolbox.route(route);paintTrain();$('section-name').textContent=({home:'Today',learn:'Path',explore:'Fretboard',play:'Play',train:'Extra tools',progress:'Progress',settings:'Settings'})[route];if(previous){window.scrollTo(0,0);const heading=document.querySelector('[data-page="'+route+'"] h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}});
+connectRouter({onRoute:(route,previous)=>{if(previous){player.close();session.close();games.close();cards.close();guitar.close();run.close();}if(previous==='settings'){clearPreview();release.leave();}else if(previous)$('settings-back').href='#'+previous;currentRoute=route;if(route==='play')course.refresh();course.route(route);if(route==='explore'){if(workspace==='fretboard')explorer.refresh();else if(workspace==='shapes')shapes.refresh();}explorer.stopAudio();practice.route(route);learning.route(route);engagement.route(route);toolbox.route(route);paintTrain();$('section-name').textContent=({home:'Today',learn:'Path',explore:'Fretboard',play:'Play',train:'Extra tools',progress:'Progress',settings:'Settings'})[route];if(previous){window.scrollTo(0,0);const heading=document.querySelector('[data-page="'+route+'"] h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}});
 function paint(){
  const s=state?.settings||defaults();document.documentElement.dataset.theme=s.theme;
  const light=s.theme==='light'||s.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches;
@@ -106,7 +113,7 @@ function paint(){
  for(const input of inputs){input.disabled=!state||busy;if(input.dataset.setting==='silent')input.checked=!s.silent;else if(input.type==='checkbox')input.checked=s[input.dataset.setting];else input.value=String(s[input.dataset.setting]);}
  for(const id of ['export','import','recovery'])$(id).disabled=!state||busy;
  $('guitar-config').textContent=state?s.fretCount+' frets · '+(s.orientation==='right'?'Right-handed':'Left-handed')+' · Standard tuning ('+STANDARD_TUNING.join(' ')+')':'Settings unavailable · Standard tuning preview';
- player.setGuitar(s);session.setGuitar(s);games.setGuitar(s);cards.setGuitar(s);study.setGuitar(s);paintSound(!!state&&!s.silent);ear.setSilent(!state||s.silent);explorer.setSilent(!state||s.silent);explorer.setGuitar(s);shapes.setGuitar(s);practice.setGuitar(s);engagement.setGuitar(s);engagement.setGoal(s.dailyMinutes);
+ player.setGuitar(s);session.setGuitar(s);games.setGuitar(s);cards.setGuitar(s);guitar.setGuitar(s);study.setGuitar(s);paintSound(!!state&&!s.silent);ear.setSilent(!state||s.silent);explorer.setSilent(!state||s.silent);explorer.setGuitar(s);shapes.setGuitar(s);practice.setGuitar(s);engagement.setGuitar(s);engagement.setGoal(s.dailyMinutes);
 }
 async function load(){
  if(!db)return;if(busy){reloadPending=true;return;}

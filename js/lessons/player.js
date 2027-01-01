@@ -4,6 +4,8 @@ import {buildLesson,hasPlayer} from './index.js';
 import {createNeck,legend} from './neck.js';
 import {createRecorder} from './recorder.js';
 import {itemProgress} from '../curriculum/model.js';
+import {drawChordBox} from '../guitar/chord-box.js';
+import {OPEN_CHORDS} from '../guitar/chords.js';
 import {lockPage,unlockPage} from './screen.js';
 import {sound,midiAt} from '../sound.js';
 export {hasPlayer};
@@ -27,8 +29,9 @@ export function connectPlayer({run,onCommit=()=>{},onClose=()=>{}}={}){
   if(step.ghost&&!complete)marks.push({...step.ghost,role:'ghost'});
   $('lesson-neck').hidden=!step.frets||step.kind==='choose'&&!step.marks;
   if(!$('lesson-neck').hidden)neck.render({frets:step.frets,marks,interactive:step.kind==='place'&&!complete,left,small:step.kind==='choose',label:'Guitar neck, frets '+step.frets[0]+' to '+step.frets.at(-1)});
+  $('lesson-box').hidden=!step.box;if(step.box)drawChordBox($('lesson-box'),OPEN_CHORDS[step.box],{left});
   $('lesson-legend').hidden=!lesson.legend||$('lesson-neck').hidden;if(lesson.legend)legend($('lesson-legend'),marks.map(m=>m.role));
-  const choices=$('lesson-choices');choices.hidden=step.kind!=='choose';choices.dataset.many=String(step.choices?.length>6);
+  const choices=$('lesson-choices');choices.hidden=step.kind!=='choose';choices.dataset.many=String(step.choices?.length>6);choices.dataset.long=String(!!step.choices?.some(c=>c.length>5));
   choices.replaceChildren(...(step.kind==='choose'?step.choices:[]).map(value=>{const b=el('button',value);b.type='button';b.className='session-choice';b.setAttribute('aria-disabled',String(complete));if(complete&&value===step.answer)b.dataset.state='right';else if(value===picked)b.dataset.state='wrong';b.addEventListener('click',()=>answer(value));return b;}));
   const won=step.kind!=='show'&&complete;$('lesson-foot').dataset.state=won?'right':message?'wrong':'';
   $('lesson-result').textContent=won?step.done[0]:message;
@@ -56,6 +59,7 @@ export function connectPlayer({run,onCommit=()=>{},onClose=()=>{}}={}){
   else if(r.result==='right'){
    const notes=visibleMarks(state).filter(m=>m.role!=='ask'),last=step.targets?.[state.placed.at(-1)];
    if(!stepComplete(state))sound.note(midiAt(last.string,last.fret));
+   else if(step.strum)sound.strum(step.strum.map(([s,f])=>midiAt(s,f)));
    else if(lesson.legend&&notes.length===3&&step.kind==='place')sound.chord(notes.map(m=>midiAt(m.string,m.fret)));
    else sound.right({midi:last?midiAt(last.string,last.fret):null,combo:state.index+1});
   }

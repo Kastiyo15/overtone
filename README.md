@@ -1,6 +1,8 @@
-# Overtone — One clear path (v1.9.1)
+# Overtone — First sounds (v1.10.0)
 
-v1.9.1 adds button press sounds.
+v1.10.0 starts beginner guitar: a new Unit 1 (tuning, chord boxes, E minor, A minor) and Guitar time. See docs/FIRST-SOUNDS.md. Applies over v1.2.0 or later.
+
+v1.9.1 added button press sounds.
 
 Today is three steps (lesson, flashcards, Name That Note), every activity shares one XP counter and finish screen, answers make sound, and Settings is a page. See docs/PLAY.md. Applies over v1.2.0 or later.
 

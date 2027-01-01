@@ -10,14 +10,14 @@ import {deckInfo} from '../cards/deck.js';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const facts=n=>n+(n===1?' fact':' facts');
-export function connectCurriculum({startSession=()=>{},openLesson=()=>{},openCards=()=>{},openGame=()=>{},onState=()=>{}}={}){
+export function connectCurriculum({startSession=()=>{},openLesson=()=>{},openCards=()=>{},openGame=()=>{},openPlay=()=>openGame('name',true),onState=()=>{}}={}){
  let db=null,state=null,rewards=null,failed=false,loading=false,pending=false,timer=null,channel=null;
  // Today is always the same three steps, in the same order.
  function steps(){
   const plan=planSession(state),done=stepsDone(rewards,Date.now()),due=deckInfo(state).due,list=[];
   if(plan.warm.length||plan.lesson||done.includes('learn'))list.push({id:'learn',name:plan.lesson?lessonName(plan.lesson).title:'Warm up',title:plan.lesson?'Learn something new':'Warm up',detail:plan.lesson?fullName(plan.lesson):facts(plan.warm.length)+' to revisit',minutes:plan.minutes,run:startSession});
   list.push({id:'cards',name:'Flashcards',title:'Flip your flashcards',detail:due?due+(due===1?' card due':' cards due'):'Remember what you’ve learned',minutes:2,run:()=>openCards('all')});
-  list.push({id:'game',name:'Name That Note',title:'Name That Note',detail:'One quick round on the neck',minutes:1,run:()=>openGame('name',true)});
+  list.push({id:'game',name:'Play',title:'Play',detail:'Guitar time, or a silent game',minutes:5,run:openPlay});
   return list.map(s=>({...s,done:done.includes(s.id)}));
  }
  function renderToday(){
