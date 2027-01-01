@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Overtone</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/icon-192.png"><link rel="apple-touch-icon" href="./assets/icon-192.png">
-<link rel="stylesheet" href="./vendor/dashboard-core-1.0.0/css/core.css"><link rel="stylesheet" href="./css/app.css"><link rel="stylesheet" href="./css/identity.css"><link rel="stylesheet" href="./css/explorer.css"><link rel="stylesheet" href="./css/practice.css"><link rel="stylesheet" href="./css/learning.css"><link rel="stylesheet" href="./css/engagement.css"><link rel="stylesheet" href="./css/toolbox.css"><link rel="stylesheet" href="./css/workspace.css"><link rel="stylesheet" href="./css/release.css"><link rel="stylesheet" href="./css/studio.css"><link rel="stylesheet" href="./css/lesson.css"><link rel="stylesheet" href="./css/session.css">
+<link rel="stylesheet" href="./vendor/dashboard-core-1.0.0/css/core.css"><link rel="stylesheet" href="./css/app.css"><link rel="stylesheet" href="./css/identity.css"><link rel="stylesheet" href="./css/explorer.css"><link rel="stylesheet" href="./css/practice.css"><link rel="stylesheet" href="./css/learning.css"><link rel="stylesheet" href="./css/engagement.css"><link rel="stylesheet" href="./css/toolbox.css"><link rel="stylesheet" href="./css/workspace.css"><link rel="stylesheet" href="./css/release.css"><link rel="stylesheet" href="./css/studio.css"><link rel="stylesheet" href="./css/lesson.css"><link rel="stylesheet" href="./css/session.css"><link rel="stylesheet" href="./css/games.css">
 </head>
 <body class="ms-theme">
 <a class="skip" href="#main">Skip to content</a>
@@ -32,6 +32,7 @@
      <div id="gm-home-content" class="today-goal-line" hidden><span id="gm-goal-time"></span><progress id="gm-goal-bar" value="0" max="100" aria-label="Daily study goal"></progress></div>
      <p class="muted small gm-status" id="gm-home-status" role="status"></p>
      <button type="button" class="ms-button ms-button--primary" id="today-start" disabled>Start</button>
+     <div class="today-games"><h2>Games</h2><div><button type="button" data-game="hunt">Fret Hunt</button><button type="button" data-game="build">Shape Builder</button><button type="button" data-game="closest">Closest Chord</button></div></div>
     </div>
    </section>
    <section data-page="learn" class="path" hidden>
@@ -305,6 +306,11 @@
  <div id="lesson-work" class="lesson-work"><h2 id="lesson-title" tabindex="-1"></h2><p id="lesson-text" class="lesson-text"></p><div id="lesson-neck" class="neck"></div><div id="lesson-legend" class="neck-legend"></div><div id="lesson-choices" class="session-choices" hidden></div></div>
  <footer class="lesson-foot" id="lesson-foot"><div class="lesson-say" role="status"><strong id="lesson-result"></strong><span id="lesson-detail"></span></div><button type="button" class="ms-button ms-button--primary" id="lesson-next">Next</button><button type="button" class="ms-button" id="lesson-help" hidden>Show me</button></footer>
  <div id="lesson-done" class="lesson-done" hidden><h2 id="lesson-done-title" tabindex="-1">Lesson done</h2><p>You can now recall:</p><ul id="lesson-chords"></ul><p id="lesson-saved" role="status"></p><div class="lesson-end"><button type="button" class="ms-button ms-button--primary" id="lesson-exit">Done</button><button type="button" class="ms-button" id="lesson-again">Replay the lesson</button></div></div>
+</dialog>
+<dialog class="lesson" id="game-player" aria-label="Game">
+ <header class="lesson-top"><button type="button" class="lesson-close" id="game-close" aria-label="Close game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><span id="game-status" class="game-status"></span></header>
+ <div id="game-work" class="lesson-work"><h2 id="game-title" tabindex="-1"></h2><p id="game-text" class="lesson-text"></p><div id="game-setup"></div><div id="game-board"><div id="game-neck" class="neck"></div><div id="game-neck-2" class="neck"></div><div id="game-legend" class="neck-legend"></div></div></div>
+ <footer class="lesson-foot" id="game-foot"><div class="lesson-say" role="status"><strong id="game-result"></strong><span id="game-detail"></span></div><div class="game-actions"><button type="button" class="ms-button" id="game-again" hidden>Settings</button><button type="button" class="ms-button ms-button--primary" id="game-next">Start</button></div><button type="button" class="ms-button" id="game-help" hidden>Show me</button></footer>
 </dialog>
 <dialog class="ms-dialog ms-sheet" id="settings" aria-labelledby="settings-title">
  <header class="ms-dialog-header"><h2 class="ms-dialog-title" id="settings-title">Settings</h2><button type="button" class="ms-button" data-ms-close>Close</button></header>
