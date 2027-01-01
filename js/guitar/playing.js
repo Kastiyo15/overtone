@@ -25,18 +25,18 @@ export function practicalSteps(skills,focus){
    summary:shapes.map(c=>c.id).join(' · '),board:{frets:POWER_FRETS},bars:[...shapes,...shapes].map(c=>({label:c.id,marks:c.marks}))}];
  }
  if(focus==='solo'&&skills.solo1){
-  const exercises=[],practice=(id,title,shape,frets)=>({id,kind:'beat',title,text:'Pick the outlined note once per beat. Go up the shape, repeat the top note, and return. Listen for the A pedal underneath.',summary:title,backing:true,board:{frets,context:shape},bars:chunk4([...shape,...[...shape].reverse()].map(m=>({label:m.label,marks:[m]})))});
+  const exercises=[],practice=(id,title,shape,frets)=>({id,kind:'beat',title,text:'Pick the outlined note on each beat, up the shape and back down.',summary:title,backing:true,board:{frets,context:shape},bars:chunk4([...shape,...[...shape].reverse()].map(m=>({label:m.label,marks:[m]})))});
   exercises.push(practice('solo-box1','A minor pentatonic · box 1',SOLO_BOXES[0],SOLO_FRETS[0]));
   if(skills.solo2)exercises.push(practice('solo-box2','A minor pentatonic · box 2',SOLO_BOXES[1],SOLO_FRETS[1]));
   const shape=skills.soloLink?SOLO_LINK:SOLO_BOXES[0],frets=skills.soloLink?SOLO_FRETS[2]:SOLO_FRETS[0];
-  exercises.push({id:'solo-free',kind:'beat',title:'Make your own phrase',text:(skills.soloLink?'Move between the two boxes. ':'Stay in box 1. ')+'Pick two or three marked notes, leave space, then answer. Land on a green A when you want to resolve. The beat continues even if you pause.',summary:'A minor · your own phrase',backing:true,board:{frets,context:shape,free:true},bars:Array.from({length:4},()=>({label:'Your phrase',marks:shape}))});
+  exercises.push({id:'solo-free',kind:'beat',title:'Make your own phrase',text:(skills.soloLink?'Use both boxes. ':'Stay in box 1. ')+'Play two or three notes, leave a gap, then answer. End on a green A.',summary:'A minor · your own phrase',backing:true,board:{frets,context:shape,free:true},bars:Array.from({length:4},()=>({label:'Your phrase',marks:shape}))});
   return exercises;
  }
  if(!['c','g'].includes(focus))return [];
  const key=focus.toUpperCase(),steps=[];
  if(skills[focus+'Scale']){
   const shape=scaleShape(key),notes=[...shape,...[...shape].reverse()].map(m=>({label:m.label,marks:[m]}));
-  steps.push({id:'scale-'+focus,kind:'beat',title:key+' major · up and down',text:'Pick the outlined note once on every beat. Go up the scale, repeat the top note, then come back down. Use only the marked positions.',summary:key+' major scale',board:{frets:SCALE_FRETS,context:shape},bars:chunk4(notes)});
+  steps.push({id:'scale-'+focus,kind:'beat',title:key+' major · up and down',text:'Pick the outlined note on each beat, up the scale and back down.',summary:key+' major scale',board:{frets:SCALE_FRETS,context:shape},bars:chunk4(notes)});
  }
  if(skills[focus+'Key']){
   const chords=keyChords(key),loop=[0,4,5,3].map(i=>chords[i]);

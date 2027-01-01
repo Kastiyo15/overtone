@@ -3,9 +3,13 @@
 import {lessonById} from './catalog.js';
 import {SOLO_IDS} from '../guitar/solo.js';
 import {ADVANCED_IDS} from './next-content.js';
-const complete=(course,id)=>lessonById(id).items.every(f=>(course?.items[f]?.stage||0)>=3);
+// A missed review drops a fact to stage 1 so it comes back for practice, but it was still learned once.
+// A miss restarts the count at stage 1, so more right answers than misses (and one pending step) can only
+// mean the fact reached stage 3 at some point. Derived from saved counts: no new saved data.
+export const onceLearned=p=>!!p&&(p.stage>=3||p.correct>p.misses+(p.stage===2?1:0));
+export const lessonLearned=(course,id)=>lessonById(id).items.every(f=>onceLearned(course?.items[f]));
 const started=(course,id)=>lessonById(id).items.some(f=>!!course?.items[f]);
-export const soloLearned=course=>SOLO_IDS.every(id=>complete(course,id));
+export const soloLearned=course=>SOLO_IDS.every(id=>lessonLearned(course,id));
 export const advancedUnlocked=course=>soloLearned(course)||ADVANCED_IDS.some(id=>started(course,id));
 export const lessonAvailable=(course,id)=>!ADVANCED_IDS.includes(id)||advancedUnlocked(course);
-export const earUnlocked=course=>advancedUnlocked(course)&&ADVANCED_IDS.every(id=>complete(course,id));
+export const earUnlocked=course=>advancedUnlocked(course)&&ADVANCED_IDS.every(id=>lessonLearned(course,id));

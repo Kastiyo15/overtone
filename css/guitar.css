@@ -52,3 +52,11 @@
 .guitar-neck{margin:clamp(8px,2dvh,18px) 0}
 .guitar-neck .neck-cell[data-active=false] .neck-chip{opacity:.38}
 .guitar-neck .neck-cell[data-active=true] .neck-chip{outline:2px solid var(--ms-text);outline-offset:2px}
+
+.box-barre{stroke:var(--ms-text);stroke-width:26;stroke-linecap:round}
+/* Speed, beat and fret numbers must all be in view: both hands are on the guitar. */
+.guitar-neck[data-interactive=false]{--row:clamp(24px,4.1dvh,38px)}
+.guitar-neck .neck-chip{font-size:15px}
+#guitar-work:has(>.guitar-neck:not([hidden])) .guitar-now{margin-top:8px;font-size:clamp(28px,8vw,38px)}
+@media(max-height:700px){#guitar-work:has(>.guitar-neck:not([hidden]))>.lesson-text{font-size:15px;line-height:1.35}#guitar-foot .ms-button{min-height:48px}#guitar-player .guitar-neck{margin:4px 0}}
+@media(max-height:700px){#guitar-work:has(>#guitar-focus:not([hidden])) .guitar-strings .session-choice{min-height:46px}#guitar-work:has(>#guitar-focus:not([hidden])) .guitar-focus{margin-top:8px}}

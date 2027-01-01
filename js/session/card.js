@@ -1,5 +1,5 @@
 // One fact as one full-screen card. Pure: no DOM or storage.
-import {ITEMS,NATURAL,STRING_NAMES,lessonById,noteAt,showNote} from '../curriculum/catalog.js';
+import {ITEMS,NATURAL,stringName,lessonById,noteAt,showNote} from '../curriculum/catalog.js';
 import {isRight} from '../curriculum/model.js';
 import {studyQuestion} from '../curriculum/study-model.js';
 import {NEXT_CONTENT} from '../curriculum/next-content.js';
@@ -22,7 +22,7 @@ export function statement(item){
 // A way to work the note out, not just the note.
 export function reason(item){
  if(item.kind!=='fret')return showNote(item.explain);
- const {string,fret}=item,name=STRING_NAMES[string]+' string';
+ const {string,fret}=item,name=stringName(string)+' string';
  if(item.openOnly)return string>=4?'Thickest first, the low strings are E, A, D. Think “Eddie Ate Dynamite”.':'The thinner strings are G, B, E. Think “Good Bye Eddie”.';
  if(fret===12)return 'Fret 12 is the open '+name+' again, one octave higher.';
  if(string>1&&noteAt(string,fret)===noteAt(string-1,0)&&fret<=5)return 'This is the same note as the next string played open.';
@@ -62,7 +62,7 @@ export const gradeChoice=(card,value)=>({result:isRight(card.q,value)?'right':'w
 export function gradeTap(card,string,fret){
  const t=card.target;
  if(card.spot&&ITEMS[card.id].tab&&string!==t.string)return {result:'wrong',message:'Check the line in the tab.'};
- if(string!==t.string)return card.neck.marks.some(m=>m.string===string&&m.fret===fret)?{result:'ignored',message:''}:{result:'elsewhere',message:'Use the '+STRING_NAMES[t.string]+' string for this one.'};
+ if(string!==t.string)return card.neck.marks.some(m=>m.string===string&&m.fret===fret)?{result:'ignored',message:''}:{result:'elsewhere',message:'Use the '+stringName(t.string)+' string for this one.'};
  const right=card.legend||card.spot?fret===t.fret:isRight(card.q,String(fret));
  return {result:right?'right':'wrong',message:right?'':'That’s '+showNote(noteAt(string,fret))+'.',answer:card.legend||card.spot?card.q.answer:String(fret)};
 }

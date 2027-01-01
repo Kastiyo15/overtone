@@ -1,4 +1,6 @@
-# Overtone — final audit and refinement (v1.16.0)
+# Overtone — learner audit (v1.17.0)
+
+v1.17.0 fixes what a real-browser audit of every lesson found: one missed review no longer sends the learner back to an old lesson or hides Guitar time parts, flashcards answer the question they ask, barre and seventh chords show their fingering, and Guitar time fits on the screen. No fact IDs, lesson order or saved formats changed. See docs/LEARNER-AUDIT.md. Apply over v1.16.0.
 
 v1.16.0 is Batch 7, a refinement and reliability release. It keeps the guided Path separate from optional practice, improves phone layout and keyboard/diagram accessibility, fixes delayed completion and practice audio lifecycle, and strengthens offline update and MySpace widget handling. No curriculum IDs, lesson order or storage formats changed. See docs/FINAL-AUDIT.md. Apply over v1.15.0.
 
@@ -25,7 +27,7 @@ v1.4.0 cuts five tabs to three (Today, Path, Fretboard), adds a daily session wi
 Personal guitar fluency trainer for Max's MySpace ecosystem. REF-5/6/7 expands the Studio Modern curriculum to 57 micro-lessons and 179 individual facts, introduces interactive fret and theory diagrams, five teaching games, and adaptive curriculum flashcards with a shared saved schedule. Existing theory, exploration, practice, games, reviews, library, backup, ear training and optional manual cloud features remain. Default standard 24-fret guitar, and ten-minute goal are unchanged; sound is on from v1.9.0.
 
 ## Install on GitHub Pages
-1. For this changes-only release, extract the ZIP into your existing Overtone v1.15.0 repository and replace the included files. For a fresh install use a complete repository release.
+1. For this changes-only release, extract the ZIP into your existing Overtone v1.16.0 repository and replace the included files. For a fresh install use a complete repository release.
 2. Commit/push. Enable Pages for the root of the intended branch (e.g. main). This code has no data, tokens or dependencies to configure.
 3. Open the published Pages URL, wait for “Offline shell ready”, open Settings, adjust a preference and refresh. Check it persists. Install on iPhone from Safari Share → Add to Home Screen. Follow TESTING.md before treating the build as verified.
 4. In MySpace Settings → General → Registered apps, register ID overtone and the actual HTTPS base URL of your deployed repo, then select it for an app tile. Use a trusted same-origin GitHub Pages site for embedded mode.

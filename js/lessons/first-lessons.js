@@ -1,10 +1,10 @@
 // Guitar basics: tuning, chord boxes, open chords and initial rhythm lessons.
-import {ITEMS,lessonById,showNote,STRING_NAMES} from '../curriculum/catalog.js';
+import {ITEMS,lessonById,showNote,STRING_NAMES,stringName} from '../curriculum/catalog.js';
 import {OPEN_CHORDS,FINGERS,fretted,sounding} from '../guitar/chords.js';
 const TUNE=[0,1,2,3,4,5],HAND=[0,1,2,3];
 export const pick=(id,more={})=>{const f=ITEMS[id];return {kind:'choose',title:f.prompt,text:f.cue||'',choices:f.options,answer:f.answer,fact:id,hint:'Think it through once more.',done:['Yes',f.explain],...more};};
 function tuneUp([low,high,five,four]){
- const match=(id,more)=>{const f=ITEMS[id];return {kind:'place',frets:TUNE,title:showNote(f.prompt).replace(/\.$/,''),marks:f.given,targets:[{...f.target,fact:id}],where:'stay on the '+STRING_NAMES[f.target.string]+' string.',done:['Yes, '+f.target.label,f.explain],...more};};
+ const match=(id,more)=>{const f=ITEMS[id];return {kind:'place',frets:TUNE,title:showNote(f.prompt).replace(/\.$/,''),marks:f.given,targets:[{...f.target,fact:id}],where:'stay on the '+stringName(f.target.string)+' string.',done:['Yes, '+f.target.label,f.explain],...more};};
  const see=(id,title)=>{const f=ITEMS[id];return {kind:'show',frets:TUNE,title,text:f.explain,marks:[...f.given,f.target],teaches:[id]};};
  return [
   {kind:'show',title:'Tune before you play',text:'Even a perfect chord sounds wrong on an untuned guitar. Each string has a peg. Tightening it raises the note, loosening it lowers the note.',teaches:[low,high]},
@@ -29,11 +29,11 @@ function openChord(id,facts){
  const chord=OPEN_CHORDS[id],notes=fretted(chord),strings=facts.at(-1),places=facts.slice(0,-1);
  const muted=chord.frets.flatMap((f,i)=>f===null?[{string:6-i,fret:0,label:'×',role:'mute'}]:[]);
  const dot=(n,i)=>({string:n.string,fret:n.fret,label:String(n.finger),role:'note',fact:places[i]}),all=notes.map(dot);
- const spot=n=>'Finger '+n.finger+' ('+FINGERS[n.finger]+') goes on the '+STRING_NAMES[n.string]+' string, fret '+n.fret+'.';
+ const spot=n=>'Finger '+n.finger+' ('+FINGERS[n.finger]+') goes on the '+stringName(n.string)+' string, fret '+n.fret+'.';
  return [
   {kind:'show',box:id,title:STORY[id][0],text:STORY[id][1],teaches:facts},
   {kind:'show',frets:HAND,title:'The same chord on the neck',text:'This is the chord box lying on its side. Dots show finger numbers.',marks:[...muted,...all]},
-  ...all.map((t,i)=>({kind:'place',frets:HAND,title:'Place finger '+t.label,text:spot(notes[i]),marks:[...muted,...all.slice(0,i)],targets:[t],where:'put this finger on the '+STRING_NAMES[t.string]+' string.',practice:true,strum:i===all.length-1&&sounding(chord),done:['Yes, finger '+t.label,i===all.length-1?'That’s all of '+chord.name+'.':'Next finger.']})),
+  ...all.map((t,i)=>({kind:'place',frets:HAND,title:'Place finger '+t.label,text:spot(notes[i]),marks:[...muted,...all.slice(0,i)],targets:[t],where:'put this finger on the '+stringName(t.string)+' string.',practice:true,strum:i===all.length-1&&sounding(chord),done:['Yes, finger '+t.label,i===all.length-1?'That’s all of '+chord.name+'.':'Next finger.']})),
   pick(strings,{practice:true,box:id}),
   {kind:'place',frets:HAND,title:'Build '+chord.name,text:'From memory now. Tap '+(all.length===2?'both':'all '+['','','','three','four'][all.length])+' spots.',marks:[],targets:all,where:'this chord uses it on another string.',recall:true,strum:sounding(chord),done:['That’s '+chord.name,notes.map(n=>'finger '+n.finger+' '+STRING_NAMES[n.string]).join(', ').replace(/^f/,'F')+'.']},
   pick(strings,{recall:true}),

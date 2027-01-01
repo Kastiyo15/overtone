@@ -12,7 +12,7 @@ export function structureDiagram(host,item,{reveal=false,selected=null}={}){
   slot.append(el('small',showNote(v.labels[i])),el('strong',value));if(i===v.target)slot.setAttribute('aria-label',showNote(v.labels[i])+': '+value+' (target)');row.append(slot);
  }
  figure.append(row);
- if(reveal&&v.steps){const steps=el('div',undefined,'study-steps');for(let i=1;i<v.steps.length;i++)steps.append(el('span',(v.steps[i]-v.steps[i-1])+' semitones'));figure.append(steps);}
+ if(reveal&&v.steps){const gaps=v.steps.slice(1).map((n,i)=>n-v.steps[i]);figure.append(el('p','Frets between notes: '+gaps.join(', '),'study-steps'));}
  figure.append(el('figcaption',v.kind==='triad'?'Chord tones · root, third and fifth':v.kind==='scale'?'Scale degrees · each slot represents a note':'Roman numerals · chords within the key','muted small'));host.append(figure);return true;
 }
 export function fretChoices(host,item,q,{left=false,reveal=false,selected=null,disabled=false,onSelect}){

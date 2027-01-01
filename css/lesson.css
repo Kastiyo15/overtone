@@ -44,7 +44,6 @@ html.lesson-open{overflow:hidden}
 #listen-play{min-height:52px}
 #listen-choices{margin-top:18px}
 #listen-choices .session-choice{min-height:52px}
-#path-ear{width:100%;margin-top:16px}
 #play-listening:not([hidden]){margin-top:12px}
 #lesson-hear:not([hidden]){margin-top:12px;width:100%}
 
@@ -73,3 +72,16 @@ html.lesson-open{overflow:hidden}
 .lesson-foot:not(#guitar-foot) .lesson-say:has(>strong:only-child:empty){min-height:0;margin:0}
 .lesson-foot .ms-button + .ms-button{margin-top:8px}
 .lesson-choices,.session-choices{min-width:0}
+
+/* A seventh has no colour of its own, so its key uses the plain note dot. */
+.neck-key[data-on=true][data-role=note]::before{background:var(--ms-text)}
+/* On taller phones answers sit just above the buttons, where a thumb can reach them. The result has its own
+   reserved space, so nothing jumps when it appears. */
+@media(min-height:701px){
+ #lesson-work:has(>#lesson-choices:not([hidden])),#session-work:has(>#session-choices:not([hidden])){display:flex;flex-direction:column}
+ #lesson-work>#lesson-choices:not([hidden]),#session-work>#session-choices:not([hidden]){margin-top:auto;padding-top:18px}
+ #lesson-work:has(>#lesson-choices:not([hidden]))+#lesson-foot .lesson-say,#session-work:has(>#session-choices:not([hidden]))+#session-foot .lesson-say{min-height:74px!important;margin-bottom:10px!important}
+}
+/* Two or three short answers fill the row. */
+.session-choices:not([data-long=true]):has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+.session-choices:not([data-long=true]):has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}

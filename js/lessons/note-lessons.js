@@ -1,5 +1,5 @@
 // Units 1 and 2: note names, octave shapes and intervals as shapes.
-import {ITEMS,lessonById,showNote,noteAt,STRING_NAMES,NATURAL} from '../curriculum/catalog.js';
+import {ITEMS,lessonById,showNote,noteAt,STRING_NAMES,stringName,NATURAL} from '../curriculum/catalog.js';
 const range=(from,to)=>Array.from({length:to-from+1},(_,i)=>from+i);
 const LOW=range(0,7),HIGH=range(5,12);
 const mark=(string,fret,label,role='note')=>({string,fret,label,role});
@@ -18,7 +18,7 @@ function openStrings(id,ids){
  ];
 }
 function stringNotes(id,ids){
- const facts=ids.map(i=>ITEMS[i]),s=facts[0].string,name=STRING_NAMES[s]+' string',landmarks=id.endsWith('landmarks');
+ const facts=ids.map(i=>ITEMS[i]),s=facts[0].string,name=stringName(s)+' string',landmarks=id.endsWith('landmarks');
  const anchors=lessonById('string-'+s+'-landmarks').items.map(i=>ITEMS[i]),window=f=>f<=7?LOW:HIGH;
  const markOf=f=>mark(s,f.fret,note(s,f.fret));
  const shown=[LOW,HIGH].map(frets=>({frets,facts:facts.filter(f=>window(f.fret)===frets)})).filter(g=>g.facts.length);

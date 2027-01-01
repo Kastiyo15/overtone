@@ -71,7 +71,7 @@ test('Guitar time markup matches its controller',async()=>{
 test('First changes follows First sounds and precedes the notes unit, with recall in every lesson',()=>{
  assert.deepEqual(UNITS[1].lessons,['open-d','open-a','open-e','count-beats','up-strums','first-progression-a']);
  assert.equal(UNITS[3].id,'unit-1');
- assert.equal(ITEMS['open-d:3'].answer,'D string');assert.match(ITEMS['open-d:3'].explain,/Low E and A strings/);
+ assert.equal(ITEMS['open-d:3'].answer,'D string');assert.match(ITEMS['open-d:3'].explain,/low E and A strings/);
  assert.equal(ITEMS['open-a:3'].answer,'A string');assert.equal(ITEMS['open-e:3'].answer,'Low E string');
  for(const id of UNITS[1].lessons){
   const lesson=buildLesson(id);

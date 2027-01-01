@@ -1,7 +1,7 @@
 // Today, Path and the learning summary. Questions themselves run in js/session/ and js/lessons/.
 import {LESSONS,GROUPS,lessonById} from './catalog.js';
 import {UNITS} from './units.js';
-import {lessonAvailable,advancedUnlocked,earUnlocked} from './availability.js';
+import {lessonAvailable,lessonLearned,advancedUnlocked,earUnlocked} from './availability.js';
 import {courseSummary,lessonProgress,recommend,itemProgress,GUIDED_PATH} from './model.js';
 import {readCourse} from './store.js';
 import {planSession,lessonName,fullName} from '../session/plan.js';
@@ -34,10 +34,10 @@ export function connectCurriculum({startSession=()=>{},openLesson=()=>{},openCar
  }
  function renderPath(){
   if(pathRevision===state.revision)return;pathRevision=state.revision;
-  const next=recommend(state),visible=GUIDED_PATH.filter(l=>lessonAvailable(state,l.id)),completed=visible.filter(l=>lessonProgress(state,l).complete).length;
+  const next=recommend(state),visible=GUIDED_PATH.filter(l=>lessonAvailable(state,l.id)),completed=visible.filter(l=>lessonLearned(state,l.id)).length;
   $('path-summary').textContent=completed===visible.length?'Guided path learned. Keep reviewing what you know.':completed+' of '+visible.length+' guided lessons learned.';
-  const c=$('path-continue');c.hidden=!next;if(next)c.textContent='Continue: '+fullName(next);
-  $('path-ear').hidden=!earUnlocked(state);
+  const c=$('path-continue');c.hidden=!next;if(next)c.textContent=(completed||lessonProgress(state,next).started?'Continue: ':'Start: ')+fullName(next);
+  $('path-ear').hidden=!earUnlocked(state);$('path-more').hidden=advancedUnlocked(state);
   const inUnits=new Set(GUIDED_PATH.map(l=>l.id)),extra=LESSONS.filter(l=>!inUnits.has(l.id));
   const sections=UNITS.filter(u=>!u.advanced||advancedUnlocked(state)).map(u=>({id:u.id,name:u.name,goal:u.goal,rows:u.lessons.map(lessonById)}));
   const supplements=GROUPS.map(g=>({id:g,name:g==='Fretboard'?'More fretboard':'More '+g.toLowerCase(),rows:extra.filter(l=>l.group===g)})).filter(v=>v.rows.length);
@@ -48,12 +48,12 @@ export function connectCurriculum({startSession=()=>{},openLesson=()=>{},openCar
     const details=el('details',undefined,'path-group');details.dataset.group=id;
     const hasNext=rows.some(l=>l.id===next?.id);
     details.open=hasNext&&previousNext!==next?.id||seen.has(id)&&open.has(id)||!seen.has(id)&&hasNext;
-    const summary=el('summary'),done=rows.filter(l=>lessonProgress(state,l).complete).length,bar=el('progress');bar.max=rows.length;bar.value=done;bar.setAttribute('aria-label',name+' lessons learned');
+    const summary=el('summary'),done=rows.filter(l=>lessonLearned(state,l.id)).length,bar=el('progress');bar.max=rows.length;bar.value=done;bar.setAttribute('aria-label',name+' lessons learned');
     summary.append(el('strong',name),el('span',done+' of '+rows.length),bar);details.append(summary);if(goal)details.append(el('p','Goal: '+goal+'.','path-goal'));
     for(const [i,lesson] of rows.entries()){
-     const p=lessonProgress(state,lesson),isNext=lesson.id===next?.id,b=el('button',undefined,'path-lesson');b.type='button';b.dataset.lesson=lesson.id;b.dataset.state=p.complete?'done':isNext?'next':p.started?'started':'new';if(isNext)b.setAttribute('aria-current','step');
-     const mark=el('span',p.complete?'✓':String(i+1),'path-node'),copy=el('span',undefined,'path-what');mark.setAttribute('aria-hidden','true');b.dataset.bend=String(i%8);
-     copy.append(el('strong',fullName(lesson)),el('small',p.complete?'Learned':isNext?'Start here':p.started?p.recalled+' of '+p.total+' learned':''));b.append(mark,copy);b.addEventListener('click',()=>openLesson(lesson.id));details.append(b);
+     const p=lessonProgress(state,lesson),learned=lessonLearned(state,lesson.id),isNext=lesson.id===next?.id,b=el('button',undefined,'path-lesson');b.type='button';b.dataset.lesson=lesson.id;b.dataset.state=learned?'done':isNext?'next':p.started?'started':'new';if(isNext)b.setAttribute('aria-current','step');
+     const mark=el('span',learned?'✓':String(i+1),'path-node'),copy=el('span',undefined,'path-what');mark.setAttribute('aria-hidden','true');b.dataset.bend=String(i%8);
+     copy.append(el('strong',fullName(lesson)),el('small',p.complete?'Learned':learned?(p.total-p.recalled)+' to refresh':isNext?'Start here':p.started?p.recalled+' of '+p.total+' learned':''));b.append(mark,copy);b.addEventListener('click',()=>openLesson(lesson.id));details.append(b);
     }
     host.append(details);
    }

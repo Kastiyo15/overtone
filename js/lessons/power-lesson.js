@@ -1,5 +1,5 @@
 // Unit 4: named fretboard roots become movable two-note power chords.
-import {lessonById,STRING_NAMES} from '../curriculum/catalog.js';
+import {lessonById,stringName} from '../curriculum/catalog.js';
 import {POWER_SETS,POWER_FRETS} from '../guitar/power.js';
 import {pick} from './first-lessons.js';
 export function powerLesson(id){
@@ -10,7 +10,7 @@ export function powerLesson(id){
   const [root,fifth]=chord.marks,[rootFact,fifthFact]=facts.slice(i*2,i*2+2),targets=[{...root,fact:rootFact},{...fifth,fact:fifthFact}],strum=chord.marks.map(m=>[m.string,m.fret]),where='use the two neighbouring strings shown by this shape.';
   steps.push(
    {kind:'show',frets,title:'Meet '+chord.id,text:root.label+' is the root (index finger). '+fifth.label+' is the fifth (ring or little finger), one string thinner and two frets higher.',marks:chord.marks,teaches:[rootFact,fifthFact]},
-   {kind:'place',frets,title:'Find the root of '+chord.id,text:'Tap '+root.label+' on the '+STRING_NAMES[root.string]+' string, fret '+root.fret+'.',marks:[],targets:[targets[0]],where,practice:true,done:['Yes, '+root.label,'This note names the chord.']},
+   {kind:'place',frets,title:'Find the root of '+chord.id,text:'Tap '+root.label+' on the '+stringName(root.string)+' string, fret '+root.fret+'.',marks:[],targets:[targets[0]],where,practice:true,done:['Yes, '+root.label,'This note names the chord.']},
    {kind:'place',frets,title:'Add the fifth',text:'Move one string thinner and two frets higher.',marks:[root],targets:[targets[1]],where,practice:true,strum,done:['That’s '+chord.id,'Play just these two strings together.']}
   );
  }

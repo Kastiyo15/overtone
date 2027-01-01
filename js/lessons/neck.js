@@ -37,4 +37,5 @@ export function createNeck(host,{onTap=()=>{}}={}){
   flash(string,fret){const b=cells.get(string+':'+fret);if(!b)return;delete b.dataset.wrong;void b.offsetWidth;b.dataset.wrong='true';}
  };
 }
-export function legend(host,roles){host.replaceChildren(...ROLES.map(r=>{const s=el('span','neck-key',r[0].toUpperCase()+r.slice(1));s.dataset.role=r;s.dataset.on=String(roles.includes(r));return s;}));}
+// `names` can list fewer roles, or give a plain note a name, such as the seventh of a chord.
+export function legend(host,roles,names=ROLES.map(r=>[r,r[0].toUpperCase()+r.slice(1)])){host.replaceChildren(...names.map(([r,name])=>{const s=el('span','neck-key',name);s.dataset.role=r;s.dataset.on=String(roles.includes(r));return s;}));}

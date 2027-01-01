@@ -8,6 +8,8 @@ const board=createFretboard({fretCount:12});
 export const NATURAL=['C','D','E','F','G','A','B'];
 const chromatic=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 export const STRING_NAMES={6:'Low E',5:'A',4:'D',3:'G',2:'B',1:'High E'};
+// The same names inside a sentence.
+export const stringName=s=>STRING_NAMES[s].replace(/^(Low|High)/,w=>w.toLowerCase());
 const lessons=[],items={};
 // Offer one spelling per pitch: a wrong-looking twin (A# beside Bb) tests notation, not the chord or scale.
 const letterPitch={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -25,7 +27,7 @@ function add(id,group,title,description,facts,diagram=null){
 function fretFact(s,f,openOnly=false){
  const note=nameAt(s,f),natural=NATURAL.includes(note),label=STRING_NAMES[s]+' string';
  return {kind:'fret',string:s,fret:f,answer:note,options:natural?NATURAL:chromatic,openOnly,
-  prompt:openOnly?'What is the open note of string '+s+'?':'What note is at fret '+f+' on the '+label+'?',
+  prompt:openOnly?'What is the open note of string '+s+'?':'What note is at fret '+f+' on the '+stringName(s)+' string?',
   explain:label+' · '+(f===0?'open':('fret '+f))+' = '+note+'.'+(f===12?' The 12th fret repeats the open-string note one octave higher.':f===0?'':' Each fret raises the pitch by one semitone.')};
 }
 add('open-low','Fretboard','Open strings · low three','Start with the three lower-pitched strings: E, A and D.',[6,5,4].map(s=>fretFact(s,0,true)),{kind:'open',strings:[6,5,4]});
@@ -99,7 +101,7 @@ function spotLesson(id,group,title,description,facts){
   return {kind:'spot',prompt,say,explain,answer,options:[answer],given:Object.freeze(given.map(mark)),target:t};
  }));
 }
-const octave=(low,high,fret,note)=>['Tap the higher '+note+' on the '+STRING_NAMES[high]+' string.','The octave of '+note+' is two strings up, two frets higher','From the '+STRING_NAMES[low]+' string, move two strings towards the floor and two frets up.',[[low,fret,note,'root']],[high,fret+2,note,'note']];
+const octave=(low,high,fret,note)=>['Tap the higher '+note+' on the '+stringName(high)+' string.','The octave of '+note+' is two strings thinner, two frets higher','From the '+stringName(low)+' string, move two strings towards the floor and two frets up.',[[low,fret,note,'root']],[high,fret+2,note,'note']];
 spotLesson('octave-e','Fretboard','Octave shape · from the low E string','One shape links the low E string to the D string.',[octave(6,4,3,'G'),octave(6,4,5,'A'),octave(6,4,7,'B')]);
 spotLesson('octave-a','Fretboard','Octave shape · from the A string','The same shape links the A string to the G string.',[octave(5,3,3,'C'),octave(5,3,5,'D'),octave(5,3,7,'E')]);
 const interval=(name,role,rule,from,root,to,note)=>['Tap the '+name+' above '+root+'.','The '+name+' above '+root+' is '+note,rule,[[from[0],from[1],root,'root']],[to[0],to[1],note,role]];
@@ -117,7 +119,7 @@ spotLesson('shape-b-string','Intervals','Crossing to the B string','The B string
  interval('fourth','note','One fret up.'+shift,[3,5],'C',[2,6],'F'),interval('fifth','fifth','Three frets up.'+shift,[3,5],'C',[2,8],'G')]);
 const C1=[[3,9,'E','third'],[2,8,'G','fifth'],[1,8,'C','root']],C2=[[3,0,'G','fifth'],[2,1,'C','root'],[1,0,'E','third']];
 const F2=[[3,5,'C','fifth'],[2,6,'F','root'],[1,5,'A','third']],G1=[[3,4,'B','third'],[2,3,'D','fifth'],[1,3,'G','root']];
-const missing=(shape,i,name,explain)=>['Tap the '+shape[i][2]+' that completes '+name+'.',name+': '+shape[i][2]+' on the '+STRING_NAMES[shape[i][0]]+' string',explain,shape.filter((_,n)=>n!==i),shape[i]];
+const missing=(shape,i,name,explain)=>['Tap the '+shape[i][2]+' that completes '+name+'.',name+': '+shape[i][2]+' on the '+stringName(shape[i][0])+' string',explain,shape.filter((_,n)=>n!==i),shape[i]];
 const first='First inversion: the third, E, is the lowest note.',second='Second inversion: the fifth, G, is the lowest note.';
 spotLesson('triad-c-first','Triads','C major · first inversion','The same three notes, with the third at the bottom.',[missing(C1,0,'C major with E at the bottom',first),missing(C1,2,'C major with C on top',first)]);
 spotLesson('triad-c-second','Triads','C major · second inversion','The same three notes, with the fifth at the bottom.',[missing(C2,0,'C major with G at the bottom',second),missing(C2,1,'C major with G at the bottom',second)]);
@@ -140,10 +142,10 @@ add('chord-box','Guitar basics','Reading a chord box','The little grid that show
  choice('What is the number on a dot?','Which finger',['Which finger','Which fret','Which string'],'The number on a dot is the finger to use','The dot’s position shows the string and the fret.'),
  choice('Which finger is number 1?','Index',['Thumb','Index','Middle','Ring'],'Finger 1 is your index finger','1 index, 2 middle, 3 ring, 4 little.')]);
 function addOpenChord(c){
- const notes=fretted(c).map(n=>[n.string,n.fret,String(n.finger),'note']),muted=c.frets.flatMap((f,i)=>f===null?[STRING_NAMES[6-i]]:[]),first=STRING_NAMES[6-c.frets.findIndex(f=>f!==null)]+' string';
+ const notes=fretted(c).map(n=>[n.string,n.fret,String(n.finger),'note']),muted=c.frets.flatMap((f,i)=>f===null?[stringName(6-i)]:[]),first=STRING_NAMES[6-c.frets.findIndex(f=>f!==null)]+' string';
  add(c.lesson,'Guitar basics',c.name+' · '+c.id,'An open chord you can strum.',[
-  ...notes.map((n,i)=>tap(['Tap the spot for finger '+n[2]+' in '+c.name+'.',c.name+': finger '+n[2]+' on the '+STRING_NAMES[n[0]]+' string, fret '+n[1],'Finger '+n[2]+' is your '+FINGERS[n[2]]+' finger.',notes.filter((_,j)=>j!==i),n])),
-  choice('Where does your strum start for '+c.name+'?',first,['Low E string','A string','D string'],c.name+': strum from the '+first,!muted.length?'All six strings belong to this chord.':'Leave out the '+muted.join(' and ')+' '+(muted.length===1?'string.':'strings.'))]);
+  ...notes.map((n,i)=>tap(['Tap the spot for finger '+n[2]+' in '+c.name+'.',c.name+': finger '+n[2]+' on the '+stringName(n[0])+' string, fret '+n[1],'Finger '+n[2]+' is your '+FINGERS[n[2]]+' finger.',notes.filter((_,j)=>j!==i),n])),
+  choice('Where does your strum start for '+c.name+'?',first,['Low E string','A string','D string'],c.name+': strum from the '+first.replace(/^Low/,'low'),!muted.length?'All six strings belong to this chord.':'Leave out the '+muted.join(' and ')+' '+(muted.length===1?'string.':'strings.'))]);
 }
 // Preserve the exact order of the existing open-chord facts before appending another batch.
 for(const id of ['Em','Am','D','A','E'])addOpenChord(OPEN_CHORDS[id]);
@@ -157,14 +159,14 @@ add('up-strums','Guitar basics','Up strums','Keep your strumming hand moving bet
  choice('When do you strum up in a down-up pattern?','On the &',['On the number','On the &','Only on beat 4'],'Strum up on the & between beats','Count 1 & 2 & 3 & 4 &. The up stroke lands halfway between two numbered beats.')
 ]);
 add('first-progression-a','Guitar basics','Your first progression · A, D, E','Play four bars: A, D, E, A.',[
- choice('Which chord follows the opening A in your four-bar progression?','D',['A','D','E'],'D follows the first A','Play A for four beats, then D for four.'),
- choice('Which chord comes after D in your four-bar progression?','E',['A','D','E'],'E follows D','The four-bar order is A, D, E, A.'),
- choice('Which chord finishes the four-bar progression you learned?','A',['A','D','E'],'The progression finishes on A','A major is home. Returning to A resolves the phrase.')
+ choice('Which chord follows the first A in your A progression?','D',['A','D','E'],'D follows the first A','Play A for four beats, then D for four.'),
+ choice('Which chord comes after D in your A progression?','E',['A','D','E'],'E follows D','The four-bar order is A, D, E, A.'),
+ choice('Which chord finishes your A progression?','A',['A','D','E'],'The progression finishes on A','A major is home. Returning to A resolves the phrase.')
 ]);
 // Unit 3: append after every v1.11.0 fact; the Path order is independent of this durable catalog.
 for(const id of ['C','G','Dm'])addOpenChord(OPEN_CHORDS[id]);
 const tabPick=(cols,...args)=>({...choice(...args),tab:tabColumns(cols)});
-const tabSpot=(s,f)=>({...tap(['Which string and fret does this tab show?','Tab: '+STRING_NAMES[s]+' string, '+(f===0?'open':'fret '+f),'The line tells you the string; the number tells you the fret.',[],[s,f,nameAt(s,f),'note']]),tab:tabColumns([[[s,f]]])});
+const tabSpot=(s,f)=>({...tap(['Which string and fret does this tab show?','Tab: '+stringName(s)+' string, '+(f===0?'open':'fret '+f),'The line tells you the string; the number tells you the fret.',[],[s,f,nameAt(s,f),'note']]),tab:tabColumns([[[s,f]]])});
 add('reading-tab','Guitar basics','Reading tab','Read the six lines and find each written fret.',[
  tabPick([], 'Which string is the top line of guitar tab?','High E',['High E','Low E','A'],'The top tab line is high E','The thinnest string is on top; the thick low E string is at the bottom.'),
  tabPick([[[4,0]]], 'What does a 0 on a tab line mean?','Play it open',['Play it open','Skip the string','Fret 1'],'A 0 means play the string open','The number shows the fret, not your finger. Zero needs no fretting finger.'),
@@ -178,15 +180,15 @@ add('common-strum','Guitar basics','A common strum pattern','Six strums in one b
  choice('What should your strumming hand do on an air stroke?','Keep moving',['Keep moving','Stop moving','Change tempo'],'Keep moving on every half-beat','Miss the strings but keep the same down-up motion so your pulse stays steady.')
 ]);
 add('first-progression-g','Guitar basics','Four chords without stopping','Loop G, D, Em and C, one bar each.',[
- choice('Which chord follows G in your four-chord progression?','D',['G','D','Em','C'],'D follows G','The first two bars are G and D.'),
- choice('Which chord comes after D in your four-chord progression?','Em',['G','D','Em','C'],'Em follows D','The third bar is E minor.'),
- choice('Which chord comes after Em before returning to G?','C',['G','D','Em','C'],'C follows Em','The fourth bar is C. Start the next loop on G.'),
+ choice('Which chord follows G in your G progression?','D',['G','D','Em','C'],'D follows G','The first two bars are G and D.'),
+ choice('Which chord comes after D in your G progression?','Em',['G','D','Em','C'],'Em follows D','The third bar is E minor.'),
+ choice('Which chord comes last, after Em, in your G progression?','C',['G','D','Em','C'],'C follows Em','The fourth bar is C. Start the next loop on G.'),
  choice('If a chord change is late, what should you do?','Keep the beat',['Keep the beat','Restart the bar','Speed up'],'Keep counting even if a change is late','Stay with the pulse and rejoin the rhythm as soon as you can. Slow down on the next attempt.')
 ]);
 // Batch 4: append power-chord facts after every v1.12.0 fact.
 const powerFact=(chord,i)=>{
  const target=chord.marks[i],given=i?[chord.marks[0]]:[],tuple=m=>[m.string,m.fret,m.label,m.role];
- return tap(['Tap the '+target.role+' of '+chord.id+(i?' on the next thinner string.':' on the '+STRING_NAMES[target.string]+' string.'),chord.id+': '+target.role+' '+target.label+' on '+STRING_NAMES[target.string]+', fret '+target.fret,i?'The fifth is one string thinner and two frets higher than the root.':'The root gives the chord its name. Use your index finger.',given.map(tuple),tuple(target)]);
+ return tap(['Tap the '+target.role+' of '+chord.id+(i?' on the next thinner string.':' on the '+stringName(target.string)+' string.'),chord.id+': the '+target.role+', '+target.label+', is on the '+stringName(target.string)+' string, fret '+target.fret,i?'The fifth is one string thinner and two frets higher than the root.':'The root gives the chord its name. Use your index finger.',given.map(tuple),tuple(target)]);
 };
 for(const [id,shapes] of Object.entries(POWER_SETS)){
  const low=id==='power-low-e';
@@ -200,5 +202,5 @@ export const LESSONS=Object.freeze(lessons);
 export const ITEMS=Object.freeze(items);
 export const GROUPS=Object.freeze([...new Set(LESSONS.map(l=>l.group))]);
 export const lessonById=id=>LESSONS.find(l=>l.id===id)||null;
-export function showNote(s){return String(s).replaceAll('#','♯').replace(/([A-G])b/g,'$1♭');}
+export function showNote(s){return String(s).replaceAll('#','♯').replace(/([A-G])b/g,'$1♭').replace(/\bb(?=\d)/g,'♭');}
 export const noteAt=nameAt;

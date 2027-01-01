@@ -152,3 +152,9 @@ After updating GitHub Pages, close all Overtone tabs/home-screen instances when 
 - Export a full backup, then on a disposable browser profile restore it (including older v1.15 or earlier backups). Confirm progress, XP, history and bests, and repeat the operation with a lower best to check that stale cached bests are not restored accidentally.
 
 These are manual acceptance checks, not reported as passed by automated tests.
+
+## v1.17.0 learner audit (device checks pending)
+- Miss a flashcard from a finished lesson. Today should still offer the next new lesson, Guitar time should keep that chord, and the Path should show "1 to refresh". Open that lesson, answer from memory, and check it returns to "Learned".
+- Answer a multiple-choice question one-handed. The buttons should be within thumb reach and should not move when the result appears.
+- In Guitar time, First solo: speed buttons before the start, and beat dots during it, should be visible without scrolling.
+- Open the F barre lesson and check the chord box and its bar, right- and left-handed.

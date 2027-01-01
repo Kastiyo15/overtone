@@ -1,7 +1,7 @@
-import {ITEMS,LESSONS,lessonById,STRING_NAMES,NATURAL,showNote,noteAt} from './catalog.js';
+import {ITEMS,LESSONS,lessonById,stringName,NATURAL,showNote,noteAt} from './catalog.js';
 import {seeded,shuffle} from '../practice/questions.js';
 import {UNITS} from './units.js';
-import {lessonAvailable} from './availability.js';
+import {lessonAvailable,lessonLearned} from './availability.js';
 export const COURSE_KEY='curriculum:v1',DAY=86400000;
 const isInt=v=>Number.isSafeInteger(v)&&v>=0;
 const validDay=k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&Number.isFinite(Date.parse(k))&&new Date(k+'T00:00:00Z').toISOString().slice(0,10)===k;
@@ -20,7 +20,8 @@ export const GUIDED_PATH=Object.freeze(UNITS.flatMap(u=>u.lessons).map(lessonByI
 const ordered=[...new Set([...GUIDED_PATH.map(l=>l.id),...LESSONS.map(l=>l.id)])];
 export const PATH=Object.freeze(ordered.map(lessonById));
 export function recommend(s){
- const incomplete=GUIDED_PATH.filter(l=>lessonAvailable(s,l.id)&&!lessonProgress(s,l).complete);
+ // Facts that slip after a lesson was learned return in the warm-up and flashcards; they never replace the next lesson.
+ const incomplete=GUIDED_PATH.filter(l=>lessonAvailable(s,l.id)&&!lessonLearned(s,l.id));
  // Resume work already introduced; prioritise repairing a missed fact rather than
  // abandoning an independently chosen lesson for the first course in the list.
  const started=incomplete.map(l=>({l,rows:l.items.map(id=>itemProgress(s,id)).filter(p=>p.stage===1||p.stage===2)})).filter(v=>v.rows.length);
@@ -39,7 +40,7 @@ export function questionFor(itemId,progress,now=Date.now()){
  if(stage==='review'&&progress.dueAt>now)return null;
  // Independent recall alternates between both directions for fretted notes.
  const reverse=item.kind==='fret'&&!item.openOnly&&(stage==='recall'||stage==='review'&&progress.reviews%2===1);
- const answer=reverse?String(item.fret):item.answer,prompt=reverse?'Find '+showNote(item.answer)+' on the '+STRING_NAMES[item.string]+' string.':item.prompt;
+ const answer=reverse?String(item.fret):item.answer,prompt=reverse?'Find '+showNote(item.answer)+' on the '+stringName(item.string)+' string.':item.prompt;
  let choices=reverse?Array.from({length:13},(_,i)=>String(i)):[...new Set([item.answer,...item.options])];
  if(!reverse&&(stage==='discover'||stage==='guided')){const rng=seeded(hash(itemId+'-distractors-'+progress.attempts));choices=[answer,...shuffle(choices.filter(v=>v!==answer),rng).slice(0,3)];}
  const options=reverse?choices:shuffle(choices,seeded(hash(itemId+'-'+stage+'-'+progress.attempts)));

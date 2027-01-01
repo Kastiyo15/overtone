@@ -4,8 +4,8 @@
 html[data-theme=light] .ms-theme{--press:#344400;--press-quiet:#c3c9bd;--node:#d9dfd1}
 @media(prefers-color-scheme:light){html[data-theme=system] .ms-theme{--press:#344400;--press-quiet:#c3c9bd;--node:#d9dfd1}}
 /* Buttons you can feel: a solid lower edge that closes when pressed. */
-.lesson .ms-button,.today-foot .ms-button,.play-go,.session-choice{box-shadow:0 4px 0 var(--press-quiet);transition:transform 80ms,box-shadow 80ms,background 140ms}
-.lesson .ms-button--primary,.today-foot .ms-button,.play-go{box-shadow:0 4px 0 var(--press)}
+.lesson .ms-button,.today-foot .ms-button,#path-continue,#path-ear,.play-go,.session-choice{box-shadow:0 4px 0 var(--press-quiet);transition:transform 80ms,box-shadow 80ms,background 140ms}
+.lesson .ms-button--primary,.today-foot .ms-button,#path-continue,#path-ear,.play-go{box-shadow:0 4px 0 var(--press)}
 .lesson .ms-button:active:not(:disabled),.today-foot .ms-button:active:not(:disabled),.play-deck:active .play-go,.session-choice:active:not([aria-disabled=true]){transform:translateY(4px);box-shadow:0 0 0 transparent}
 .lesson .session-choice[data-state=right]{background:var(--ms-accent);color:var(--ms-on-accent);border-color:transparent;box-shadow:0 4px 0 var(--press);animation:answer-right 260ms ease-out}
 .session-choice[data-state=wrong]{animation:neck-no 240ms ease-out}
@@ -41,11 +41,11 @@ html[data-theme=light] .ms-theme{--press:#344400;--press-quiet:#c3c9bd;--node:#d
 .play{max-width:720px}.play h2{margin:30px 0 12px;font-size:22px;letter-spacing:-.03em}.play .page-heading{margin-bottom:0}
 .play-deck{position:relative;display:grid;gap:14px;width:calc(100% - 12px);padding:22px 20px 20px;border:0;border-radius:14px;background:var(--ms-surface);text-align:left;box-shadow:6px 6px 0 -1px var(--node),12px 12px 0 -2px var(--ot-rule);margin-bottom:22px}
 .play-deck small{font-size:15px;color:var(--ms-muted)}.play-deck strong{font-size:23px;line-height:1.25;letter-spacing:-.03em;text-wrap:balance}.play-go{display:grid;place-items:center;min-height:50px;margin-top:6px;border-radius:10px;background:var(--ms-accent);color:var(--ms-on-accent);font-size:18px;font-weight:700}
-.play-row{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:66px;padding:8px 0;border:0;background:none;text-align:left}.play-row+.play-row{border-top:1px solid var(--ot-rule)}.play-row>span:first-child{display:grid;gap:2px;min-width:0}.play-row strong{font-size:18px;font-weight:650}.play-row small{font-size:15px;color:var(--ms-muted)}.play-side{flex:none;font-size:15px;font-weight:650;color:var(--ot-accent-text)}.play-row:active{opacity:.7}
+.play-row{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:66px;padding:8px 0;border:0;background:none;text-align:left}.play-row+.play-row{border-top:1px solid var(--ot-rule)}.play-row>span:first-child{display:grid;gap:2px;min-width:0}.play-row strong{font-size:18px;font-weight:650}.play-row small{font-size:15px;color:var(--ms-muted)}.play-side{flex:none;font-size:15px;font-weight:650;color:var(--ot-accent-text)}.play-side--quiet{font-weight:400;color:var(--ms-muted)}.play-row:active{opacity:.7}
 /* Flashcards */
 .cards-work{display:flex;overflow-x:hidden;perspective:1400px}.cards-flip{display:grid;width:100%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform 420ms cubic-bezier(.3,.7,.3,1);cursor:pointer}.cards-flip[data-flipped=true]{transform:rotateY(180deg);cursor:default}.cards-still{transition:none}
 .cards-face{grid-area:1/1;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:22px 18px;border-radius:16px;background:var(--ms-surface);backface-visibility:hidden;-webkit-backface-visibility:hidden}.cards-back{transform:rotateY(180deg)}
-.cards-face>small{margin-bottom:auto;font-size:15px;font-weight:600;color:var(--ms-muted)}.cards-face>:last-child{margin-bottom:auto}.cards-face h2{text-align:center;padding-top:14px}.cards-back h2{color:var(--ot-accent-text)}.cards-face p{margin:4px 0 0;text-align:center;font-size:17px;line-height:1.45}
+.cards-face>small{margin-bottom:auto;font-size:15px;font-weight:600;color:var(--ms-muted)}.cards-face::after{content:"";margin-bottom:auto}.cards-face h2{text-align:center;padding-top:14px}.cards-back h2{color:var(--ot-accent-text)}.cards-face p{margin:4px 0 0;text-align:center;font-size:17px;line-height:1.45}
 .cards-face .neck-cell{background:var(--ot-surface-alt)}.cards-face .session-visual{background:none;padding-inline:0}.cards-deal{animation:card-in 260ms ease-out}@keyframes card-in{from{opacity:0;scale:.97}}
 .cards-grade{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cards-status{margin:0 0 6px;color:var(--ot-error)}.cards-status:empty{display:none}
 .neck-chip{line-height:1}
@@ -62,12 +62,15 @@ html[data-theme=light] .ms-theme{--press:#344400;--press-quiet:#c3c9bd;--node:#d
 @media(max-height:700px){.today-level{margin-bottom:18px}.today-plan{margin:12px 0}.today-step{min-height:72px}.today-plan li{padding:0}.finish-xp{margin:4px 0 16px}}
 @media(max-width:360px){.level-chip progress{width:34px}.level-chip{font-size:13px}}
 
-#path-continue:not([hidden]){width:100%;min-height:52px;margin:0 0 16px;text-align:left;line-height:1.35;white-space:normal}
+/* The same raised button as Start on Today. */
+#path-continue:not([hidden]),#path-ear:not([hidden]){width:100%;min-height:58px;margin:0 0 20px;border-radius:10px;font-size:18px;font-weight:700;line-height:1.3;white-space:normal}
+#path-ear:not([hidden]){margin:20px 0 0}
+.path-more{margin:18px 0 0;font-size:15px;line-height:1.5;color:var(--ms-muted)}
 #path-extra{margin-top:24px;border-top:1px solid var(--ot-rule);padding-top:12px}
 #path-extra>summary{cursor:pointer;min-height:44px;padding:10px 0;font-size:17px;font-weight:650}
 #course-extra .path-group summary strong{font-size:17px}
 .path-group summary{grid-template-columns:minmax(0,1fr) auto 18px;align-items:center}
-.path-group summary::after{content:'›';grid-column:3;grid-row:1;font-size:22px;color:var(--ms-muted);transform:rotate(90deg);transition:transform 160ms}
+.path-group summary::after{content:'';grid-column:3;grid-row:1;justify-self:center;width:8px;height:8px;border:solid var(--ms-muted);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform 160ms}
 .path-group[open] summary::after{transform:rotate(-90deg)}
 .path-group summary progress{grid-column:1/-1}
 .path-what,.today-what{overflow-wrap:anywhere}

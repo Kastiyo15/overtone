@@ -12,6 +12,8 @@ import {sound,midiAt} from '../sound.js';
 import {buildDeck,afterCard,groupOf} from './deck.js';
 const $=id=>document.getElementById(id);
 const STEP_LIMIT=40;
+// A flashcard is flipped, not tapped, so its question asks you to picture the spot.
+export const cardPrompt=text=>showNote(text).replace(/^Tap /,'Find ').replace(/^(In .+?), tap /,'$1, find ');
 export const deckName=group=>group==='all'?'Flashcards':group==='Fretboard'?'Fretboard notes':group;
 export function connectCards({run,onCommit=()=>{},onReward=async()=>0}={}){
  const dialog=$('cards-player'),necks={front:createNeck($('cards-front-neck')),back:createNeck($('cards-back-neck'))};
@@ -27,7 +29,7 @@ export function connectCards({run,onCommit=()=>{},onReward=async()=>0}={}){
  function render(focus=false){
   const turn=$('cards-flip');turn.dataset.flipped=String(flipped);
   $('cards-front').inert=flipped;$('cards-back').inert=!flipped;
-  $('cards-front-topic').textContent=groupOf(card.id);$('cards-front-title').textContent=showNote(card.q.prompt);
+  $('cards-front-topic').textContent=groupOf(card.id);$('cards-front-title').textContent=cardPrompt(card.q.prompt);
   $('cards-back-topic').textContent=card.teach?'New card':'Answer';$('cards-back-title').textContent=card.answer;$('cards-back-text').textContent=card.reason;
   face('front',card.neck?.marks||[]);face('back',card.neck?.full||[]);
   $('cards-turn').hidden=flipped;$('cards-grade').hidden=!flipped||card.teach;$('cards-learn').hidden=!card.teach;

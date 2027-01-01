@@ -1,8 +1,8 @@
 // The Play tab: flashcard decks first, then the neck games with your bests.
 import {earUnlocked} from '../curriculum/availability.js';
-import {GROUPS,ITEMS,showNote} from '../curriculum/catalog.js';
+import {GROUPS,ITEMS} from '../curriculum/catalog.js';
 import {deckInfo,buildDeck} from '../cards/deck.js';
-import {deckName} from '../cards/player.js';
+import {deckName,cardPrompt} from '../cards/player.js';
 import {GAMES} from '../games/player.js';
 import {allBests} from '../games/best.js';
 import {guitarSkills,guitarSteps,changesId,preferredGuitarFocus} from '../guitar/session.js';
@@ -16,12 +16,12 @@ export function bestLine(id,bests){
  return id==='build'?'Best '+Math.max(...rows.map(r=>r[1]))+' of 5':rows.length+' of 6 routes';
 }
 export function connectPlay({openCards,openGame,openGuitar=()=>{},openListening=()=>{}}){
- function row(title,detail,side,onClick){const b=el('button',undefined,'play-row'),copy=el('span');b.type='button';copy.append(el('strong',title),el('small',detail));b.append(copy,el('span',side,'play-side'));b.addEventListener('click',onClick);return b;}
+ function row(title,detail,side,onClick){const b=el('button',undefined,'play-row'),copy=el('span');b.type='button';copy.append(el('strong',title),el('small',detail));b.append(copy,el('span',side,'play-side'+(side==='Not played'?' play-side--quiet':'')));b.addEventListener('click',onClick);return b;}
  $('play-all').addEventListener('click',()=>openCards('all'));
  return {render(course){
   const ready=!!course;$('play-all').disabled=!ready;if(!ready)return;
   const all=deckInfo(course),deck=buildDeck(course);
-  $('play-prompt').textContent=deck.length?showNote(ITEMS[deck[0]].prompt):'';
+  $('play-prompt').textContent=deck.length?cardPrompt(ITEMS[deck[0]].prompt):'';
   $('play-due').textContent=all.due?all.due+(all.due===1?' card due':' cards due'):all.started?'Nothing due, so flip for practice':'New cards, taught first';
   $('play-decks').replaceChildren(...GROUPS.map(g=>{const d=deckInfo(course,g);return row(deckName(g),d.known+' of '+d.total+' learned',d.due?d.due+' due':'',()=>openCards(g));}));
   const bests=allBests(),skills=guitarSkills(course),focus=preferredGuitarFocus(skills),steps=guitarSteps(skills.chords,skills),pair=steps.find(s=>s.kind==='changes')?.pair,changes=pair?bests[changesId(pair)]:undefined;
