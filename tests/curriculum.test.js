@@ -14,7 +14,7 @@ function step(s,id,when=at,answer=null,elapsedMs=1000){
  assert(q);return applyCourse(s,{id,at:when,expectedRevision:s.revision,type:q.stage==='discover'?'introduce':'answer',answer:answer??q.answer,elapsedMs});
 }
 test('curriculum stable IDs, correct theoretical facts and meaningful non-answer open-string prompts',()=>{
- assert.equal(LESSONS.length,81);assert.equal(Object.keys(ITEMS).length,263);assert.equal(new Set(LESSONS.flatMap(l=>l.items)).size,263);assert.deepEqual(GROUPS,['Fretboard','Intervals','Triads','Scales','Keys','Guitar basics']);
+ assert.equal(LESSONS.length,83);assert.equal(Object.keys(ITEMS).length,273);assert.equal(new Set(LESSONS.flatMap(l=>l.items)).size,273);assert.deepEqual(GROUPS,['Fretboard','Intervals','Triads','Scales','Keys','Guitar basics']);
  const board=createFretboard({fretCount:12});
  for(const item of Object.values(ITEMS)){
   assert(lessonById(item.lesson).items.includes(item.id));assert(item.options.includes(item.answer));

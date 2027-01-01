@@ -14,3 +14,8 @@ Units: 1 Find your way (notes and octave shapes), 2 Distances (intervals as shap
 - Eight lessons: C major scale (two), C chords (two), then the same for G. One movable three-string scale shape (frets 2 to 6) and every chord on the top three strings (frets 3 to 7).
 - Uses the existing scale and key fact IDs, so there is no new saved data and earlier progress carries over.
 - Content and rules are in `js/lessons/key-lessons.js`.
+
+## Practical playing (v1.13.0)
+- With the three beginner units in place, Find your way is Unit 4 and Inside a key is Unit 7.
+- Find your way now ends with two movable power-chord lessons (G5, A5, C5, D5). Inside a key adds real-guitar guidance to the scale and chord lessons.
+- Guitar time offers the matching timed practice after learning its prerequisite lessons. No practical exercise blocks the Path. See docs/POWER-AND-KEYS.md.

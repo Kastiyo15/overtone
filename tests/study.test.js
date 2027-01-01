@@ -13,7 +13,7 @@ function step(s,id,when=at,type=null){
  return applyCourse(s,{id,at:when,expectedRevision:s.revision,type:type|| (q.stage==='discover'?'introduce':'answer'),answer:q.answer,elapsedMs:0});
 }
 test('all expanded lessons have correct visual targets, old stable facts and playable game groups',()=>{
- assert.equal(LESSONS.filter(l=>l.group==='Fretboard').length,22);
+ assert.equal(LESSONS.filter(l=>l.group==='Fretboard').length,24);
  for(const item of Object.values(ITEMS))if(item.visual){assert.equal(item.visual.notes[item.visual.target],item.answer);assert.equal(item.visual.labels.length,item.visual.notes.length);}
  assert.deepEqual(lessonById('f-key-other').items.map(id=>ITEMS[id].answer),['Gm','Am','Dm','Edim']);
  assert.deepEqual(lessonById('am-penta-2').items.map(id=>ITEMS[id].answer),['E','G']);

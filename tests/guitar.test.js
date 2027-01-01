@@ -35,7 +35,7 @@ test('the tuning facts name frets that really match the next string',()=>{
 });
 test('each new lesson teaches every fact, then recalls it, in one clean run',()=>{
  assert.deepEqual(UNITS[0].lessons,['open-low','open-high','tune-up','chord-box','open-em','open-am']);
- for(const id of [...UNITS[0].lessons,...UNITS[1].lessons,...UNITS[2].lessons]){
+ for(const id of [...UNITS[0].lessons,...UNITS[1].lessons,...UNITS[2].lessons,'power-low-e','power-a-string']){
   const lesson=buildLesson(id);let c=blankCourse(),s=startLesson(lesson),guard=0;
   const save=events=>{for(const e of events){const a=planAction(c,e,{at});if(a)c=applyCourse(c,{...a,elapsedMs:0});}};save(seenFacts(s));
   while(!isDone(s)&&guard++<60){
@@ -92,13 +92,13 @@ test('Guitar time practises only the skills learned; the finished progression is
  assert.deepEqual(up.bars.map(b=>b.chord),['A','A','A','A']);
  assert.deepEqual(all.find(s=>s.kind==='changes').pair,['A','D']);
  assert.deepEqual(steps(['Em','Am','D','A']).find(s=>s.kind==='changes').pair,['D','A']);
- assert.deepEqual(S.guitarSkills(blankCourse()),{chords:[],upStrums:false,progression:false,commonStrum:false,progressionG:false});
+ assert.deepEqual(S.guitarSkills(blankCourse()),{chords:[],upStrums:false,progression:false,commonStrum:false,progressionG:false,powerLow:false,powerA:false,cScale:false,cKey:false,gScale:false,gKey:false});
  let c=blankCourse();for(const id of ['open-d','open-a','open-e','up-strums','first-progression-a']){
   for(const fact of lessonById(id).items)for(const type of ['seen','guided','recalled']){
    const action=planAction(c,{id:fact,type},{at});assert(action);c=applyCourse(c,{...action,elapsedMs:0});
   }
  }
- assert.deepEqual(S.guitarSkills(c),{chords:['D','A','E'],upStrums:true,progression:true,commonStrum:false,progressionG:false});
+ assert.deepEqual(S.guitarSkills(c),{chords:['D','A','E'],upStrums:true,progression:true,commonStrum:false,progressionG:false,powerLow:false,powerA:false,cScale:false,cKey:false,gScale:false,gKey:false});
 });
 test('down-up cues preserve four count-in beats, then alternate every half-beat',()=>{
  assert.deepEqual(S.strokeCues(2),['1 ↓','& ↑','2 ↓','& ↑','3 ↓','& ↑','4 ↓','& ↑']);
@@ -125,7 +125,7 @@ test('Guitar time controller shows silent half-beat cues and changes chord diagr
  const elements=new Map(),listeners={},old={document:globalThis.document,performance:globalThis.performance,setInterval:globalThis.setInterval,clearInterval:globalThis.clearInterval};
  let now=0,frame=null,finish=null;
  function el(tag='div'){
-  return {tag,children:[],dataset:{},attrs:{},listeners:{},style:{setProperty(){}},hidden:false,open:false,textContent:'',
+  return {tag,children:[],dataset:{},attrs:{},listeners:{},style:{setProperty(){}},hidden:false,open:false,textContent:'',get firstChild(){return this.children[0];},
    append(...v){this.children.push(...v);},prepend(...v){this.children.unshift(...v);},replaceChildren(...v){this.children=v;this.textContent='';},
    setAttribute(k,v){this.attrs[k]=v;},addEventListener(k,fn){this.listeners[k]=fn;},click(){this.listeners.click?.();},
    focus(){},showModal(){this.open=true;},close(){this.open=false;this.listeners.close?.();},querySelector(){return null;}};
@@ -173,6 +173,28 @@ test('Guitar time controller shows silent half-beat cues and changes chord diagr
   }
   now=gStart+36000;frame();assert.equal($('guitar-go').textContent,'Finish');go();
   assert.deepEqual(rewards,['guitar:common-strum','guitar:progression-g']);assert.equal(finish.step,'game');assert(finish.rows.some(r=>r[1]==='G · D · Em · C'));
+  // A learner with all new practical skills: select the shorter power focus, then play the latest key.
+  skills={chords:['Em','D','C','G'],powerLow:true,powerA:true,cScale:true,cKey:true,gScale:true,gKey:true};rewards.length=0;guitar.open();
+  assert(!$('guitar-focus').hidden);const focuses=$('guitar-focus-options').children;
+  assert.deepEqual(focuses.map(b=>b.textContent),['Open chords','Power chords','C major','G major']);
+  assert.equal(focuses[3].attrs['aria-pressed'],'true');focuses[1].click();
+  assert.equal($('guitar-focus-options').children[1].attrs['aria-pressed'],'true');skip();
+  assert.equal($('guitar-title').textContent,'Move your power chords');assert(!$('guitar-neck').hidden);assert($('guitar-box').hidden);
+  const marked=()=>$('guitar-neck').children[0].children.filter(c=>c.dataset.role).map(c=>[Number(c.dataset.string),Number(c.dataset.fret),c.dataset.role]);
+  assert.deepEqual(marked().sort((a,b)=>b[0]-a[0]),[[6,3,'root'],[5,5,'fifth']]);
+  go();const pStart=now+80;now=pStart+8000;frame();assert.equal($('guitar-now').textContent,'A5');
+  assert.deepEqual(marked().sort((a,b)=>b[0]-a[0]),[[6,5,'root'],[5,7,'fifth']]);
+  now=pStart+36000;frame();go();assert.deepEqual(rewards,['guitar:power-chords']);assert.equal(finish.step,'game');
+  rewards.length=0;guitar.open();skip();assert.equal($('guitar-title').textContent,'G major · up and down');go();
+  const scaleStart=now+80,active=()=>$('guitar-neck').children[0].children.find(c=>c.dataset.active==='true');
+  now=scaleStart+4000;frame();assert.equal($('guitar-now').textContent,'G → A');assert.equal(active().dataset.string,'6');assert.equal(active().dataset.fret,'3');
+  now=scaleStart+5000;frame();assert.equal(active().dataset.fret,'5');
+  guitar.setGuitar({orientation:'left'});assert.equal($('guitar-neck').dataset.left,'true');assert.equal(active().dataset.fret,'5');
+  now=scaleStart+20000;frame();go();assert.equal($('guitar-title').textContent,'Triad loop in G');go();
+  const loopStart=now+80;for(const [i,name] of ['G','D','Em','C','G','D','Em','C'].entries()){
+   now=loopStart+4000+i*4000;frame();assert.equal($('guitar-now').textContent,name);assert.equal(marked().length,3);assert.deepEqual(marked().map(m=>m[0]).sort(),[1,2,3]);
+  }
+  now=loopStart+36000;frame();go();assert.deepEqual(rewards,['guitar:scale-g','guitar:key-g']);assert.equal(finish.step,'game');
  }finally{
   for(const [key,value] of Object.entries(old))globalThis[key]=value;
  }

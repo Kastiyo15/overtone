@@ -27,8 +27,8 @@ export function createNeck(host,{onTap=()=>{}}={}){
    host.dataset.interactive=String(interactive);host.dataset.small=String(small);host.setAttribute('role','group');host.setAttribute('aria-label',label);
    const byCell=new Map(marks.map(m=>[m.string+':'+m.fret,m]));
    for(const [at,b] of cells){
-    const m=byCell.get(at);b.firstChild.textContent=m?m.label:'';b.dataset.role=m?m.role:'';delete b.dataset.wrong;
-    b.setAttribute('aria-disabled',String(!interactive));b.setAttribute('aria-label',cellName(b.dataset.string,b.dataset.fret)+(m?(m.role==='ask'?'':', '+m.label)+(spoken[m.role]||''):''));
+    const m=byCell.get(at);b.firstChild.textContent=m?m.label:'';b.dataset.role=m?m.role:'';delete b.dataset.wrong;if(m&&typeof m.active==='boolean')b.dataset.active=String(m.active);else delete b.dataset.active;
+    b.setAttribute('aria-disabled',String(!interactive));b.setAttribute('aria-label',cellName(b.dataset.string,b.dataset.fret)+(m?(m.role==='ask'?'':', '+m.label)+(spoken[m.role]||'')+(m.active?', play now':''):''));
    }
    rove();
   },

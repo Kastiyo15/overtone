@@ -3,7 +3,7 @@
 import {buildScale,buildKey} from '../theory/index.js';
 import {ITEMS,lessonById,showNote} from '../curriculum/catalog.js';
 import {shape,ROLES,FRETS} from './triad-lesson.js';
-const SCALE_FRETS=Object.freeze([2,3,4,5,6]);
+export const SCALE_FRETS=Object.freeze([2,3,4,5,6]);
 // One octave on three neighbouring strings: [strings above the root string, frets from the root].
 const STEPS=[[0,0],[0,2],[1,-1],[1,0],[1,2],[2,-1],[2,1],[2,2]];
 const ROOT={C:[5,3],G:[6,3]};
@@ -30,7 +30,8 @@ function scale(id){
   ...facts.map((f,i)=>play('Tap the '+ORDINAL[f.degree]+': '+f.mark.label,i?'The next step up.':'Carry on up from the green root.',[...below,...here.slice(0,i)],[{...f.mark,fact:f.fact}],['Yes, '+f.mark.label,'That is note '+f.degree+' of '+name+'.'],{practice:true})),
   ...mixed(facts).map(ask),
   whole?play('Play all of '+name,'From the root up to the next '+key+'.',[root],all.slice(1),['That’s '+name,all.map(n=>n.label).join(' ')+'.'],{use:true})
-   :play('Play '+list+' from memory','Only the root is showing.',[root],here,['That’s '+list,'The start of '+name+'.'],{use:true})
+   :play('Play '+list+' from memory','Only the root is showing.',[root],here,['That’s '+list,'The start of '+name+'.'],{use:true}),
+  ...(whole?[{kind:'show',title:'Play the scale on your guitar',text:'Pick one note per beat, from '+key+' up to the next '+key+' and back down. Keep your fingers near the shape. Guitar time uses this same neck once both scale lessons are learned.',frets:SCALE_FRETS,marks:all,use:true}]:[])
  ];
 }
 export function chordShape(chord){
@@ -56,7 +57,10 @@ function chords(id){
   ...mixed(facts).map(({chord})=>play(chord,'Play the '+chord.roman+' chord','In '+name+'. Name it in your head, then tap its three notes.',{use:true}))
  ];
  // The unit ends by playing a progression in the key.
- if(!primary)steps.push(...[0,4,5,3].map((degree,i)=>play(all[degree],'I V vi IV in '+key+': now '+all[degree].roman,'Chord '+(i+1)+' of 4. This run is behind countless songs.',{use:true})));
+ if(!primary){
+  steps.push(...[0,4,5,3].map((degree,i)=>play(all[degree],'I V vi IV in '+key+': now '+all[degree].roman,'Chord '+(i+1)+' of 4. This is a useful four-chord loop.',{use:true})));
+  steps.push({kind:'show',title:'Use those triads on the guitar',text:'Play '+[0,4,5,3].map(degree=>all[degree].symbol).join(' → ')+' on just the top three strings. Give each chord four beats and change on the next beat 1. Guitar time offers this loop once both chord lessons are learned.',frets:FRETS,marks:all[0].marks,use:true});
+ }
  return steps;
 }
 export function keyLesson(id){

@@ -1,6 +1,7 @@
 // REF-4: stable, explicit facts. IDs are durable storage keys; never reassign them.
 import {OPEN_CHORDS,FINGERS,fretted} from '../guitar/chords.js';
 import {tabColumns} from '../guitar/tab.js';
+import {POWER_SETS} from '../guitar/power.js';
 import {createFretboard,positionAt,buildChord,buildScale,buildKey,pitchClassName} from '../theory/index.js';
 const board=createFretboard({fretCount:12});
 export const NATURAL=['C','D','E','F','G','A','B'];
@@ -181,6 +182,17 @@ add('first-progression-g','Guitar basics','Four chords without stopping','Loop G
  choice('Which chord comes after Em before returning to G?','C',['G','D','Em','C'],'C follows Em','The fourth bar is C. Start the next loop on G.'),
  choice('If a chord change is late, what should you do?','Keep the beat',['Keep the beat','Restart the bar','Speed up'],'Keep counting even if a change is late','Stay with the pulse and rejoin the rhythm as soon as you can. Slow down on the next attempt.')
 ]);
+// Batch 4: append power-chord facts after every v1.12.0 fact.
+const powerFact=(chord,i)=>{
+ const target=chord.marks[i],given=i?[chord.marks[0]]:[],tuple=m=>[m.string,m.fret,m.label,m.role];
+ return tap(['Tap the '+target.role+' of '+chord.id+(i?' on the next thinner string.':' on the '+STRING_NAMES[target.string]+' string.'),chord.id+': '+target.role+' '+target.label+' on '+STRING_NAMES[target.string]+', fret '+target.fret,i?'The fifth is one string thinner and two frets higher than the root.':'The root gives the chord its name. Use your index finger.',given.map(tuple),tuple(target)]);
+};
+for(const [id,shapes] of Object.entries(POWER_SETS)){
+ const low=id==='power-low-e';
+ const concept=low?choice('Which two tones make a basic power chord?','Root and fifth',['Root and fifth','Root and third','Third and fifth'],'A power chord is root and fifth','There is no third, so this two-note shape is neither major nor minor.')
+ :choice('Which two strings sound in the A-string power chord shape?','A and D',['Low E and A','A and D','D and G'],'An A-string power chord uses A and D','Strike only those two strings. The low E and the thinner strings stay quiet.');
+ add(id,'Fretboard',low?'Power chords · low E string':'Power chords · A string','Move the same two-note shape along the neck.',[concept,...shapes.flatMap(c=>[powerFact(c,0),powerFact(c,1)])]);
+}
 export const LESSONS=Object.freeze(lessons);
 export const ITEMS=Object.freeze(items);
 export const GROUPS=Object.freeze([...new Set(LESSONS.map(l=>l.group))]);
