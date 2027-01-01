@@ -1,4 +1,4 @@
-# GTR-7 acceptance checklist
+# GTR-8 acceptance checklist
 ## Automated verification
 - npm run check: deterministic assets, app manifest and offline fingerprint.
 - npm test: manifest, settings defaults/validation, backup privacy and stale restores, route allowlist, viewer validation, transaction doubles, service-worker scope and request allowlist.
@@ -51,3 +51,12 @@ Retain a copy/commit of the full ZIP. Revert source via GitHub when needed, rebu
 - Test daily goal preference 5/10/15/20 minutes. Time excludes hidden/pause periods and is capped per submitted question/rated review at two minutes. Unsubmitted time is not persisted; older GTR-6 reviews have unknown duration and contribute zero time. Change the goal and verify existing activity remains unchanged.
 - Confirm Progress lifetime stats, 14-day daily study chart and achievement progress update after committed activity. Test focus, reduced motion, mobile 320/390px, actual iPhone PWA and embed. Test two tabs and offline reload; no duplicate XP should occur.
 - The settings export still excludes practice/review data; engagement data is recalculated from source records. No MySpace live widget or cloud sync is enabled.
+
+
+## GTR-8 game and personal library acceptance (browser pending)
+- Play Note Rush, Fret Hunt and Interval Relay. Single tap submits; answers reveal immediately and Next advances. Triad Builder requires exactly three selected pitch classes and explicit submission. Games have ten rounds, no hint/timer, a correct-answer combo and derived score. Skip/incorrect resets combo; completed rounds alone update personal best. Pause, refresh and resume both question and feedback states. Test keyboard controls and left-handed fretboard.
+- Verify game answers contribute once to the existing practice, XP, mastery, challenge and flashcard engines. Best scores survive reload and are separate from XP.
+- Configure practice on Train, save a named exercise, load/edit/delete it and check guitar fret count changes clamp only loaded copies. No existing session is replaced.
+- Build routines from saved exercises, reorder/remove steps, save, then start a run. Complete a step and advance; end a step early and retry. Refresh and check the run index derives from completed sessions. Edit/delete a saved routine or preset while a run exists; the run snapshot remains intact. Try stale step start in two tabs; it must refuse to repeat a completed step. End/finish the run without deleting practice history.
+- On Learn, create/rename a collection, search/filter existing cards and toggle membership. Review due cards for that collection; clearing the filter restores the normal due queue. Inspect answers in the library without changing schedules. Removing/deleting a collection never deletes the underlying cards or their review history. Active queue remains a snapshot when membership changes.
+- Test library stale-revision and quota failures (synthetic disposable profile), 320/390px, dark/light/system, reduced motion, offline reload and MySpace embed. Preferences-only backup does not include personal library items.

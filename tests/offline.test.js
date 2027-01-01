@@ -54,3 +54,9 @@ test('GTR-7 engagement assets are cached under the app scope',async()=>{
   const url=f.scope+path;assert(f.added.includes(url),path+' not cached');assert.equal((await f.fetch(url)).cached,true);
  }
 });
+test('GTR-8 game and toolbox assets are cached offline',async()=>{
+ const f=fixture();await f.lifecycle('install');
+ for(const path of ['js/practice/game.js','js/toolbox/model.js','js/toolbox/store.js','js/toolbox/controller.js','css/toolbox.css']){
+  const url=f.scope+path;assert(f.added.includes(url),path+' not cached');assert.equal((await f.fetch(url)).cached,true);
+ }
+});

@@ -1,6 +1,6 @@
-# Overtone — GTR-7 (v0.7.0)
+# Overtone — GTR-8 (v0.8.0)
 
-Personal guitar fluency trainer for Max's MySpace ecosystem. This release adds XP, levels, achievements, daily challenges, daily study goals, streaks and expanded activity statistics. All rewards are derived from saved practice and review events; existing historical practice and reviews contribute automatically. Overtone uses the approved Analog Studio dark clay/cream palette, connected-notes identity, a 24-fret standard-tuning default, daily goal of 10 minutes, silent practice, and local-first architecture with cloud deferred.
+Personal guitar fluency trainer for Max's MySpace ecosystem. This release adds four silent mini-games, saved exercise configurations, ordered practice routines and custom flashcard collections. Mini-games and completed routine steps are ordinary practice sessions with optional metadata, so existing XP, mastery and review history remain authoritative. Overtone uses the approved Analog Studio dark clay/cream palette, connected-notes identity, a 24-fret standard-tuning default, daily goal of 10 minutes, silent practice, and local-first architecture with cloud deferred.
 
 ## Install on GitHub Pages
 1. Create a new, empty GitHub repository named overtone (do not use an existing app repository). Extract this full ZIP and copy the contents of its overtone/ folder into the repository root, including hidden .github/ files.
@@ -22,6 +22,8 @@ Open http://localhost:8000/. To simulate the deployed subpath, serve the parent 
 - index.html, css/app.css: responsive home and five navigable destinations, semantic tokens, settings dialog, light/dark/system, abstract CSS artwork (not final photographic art). System fonts for this foundation, no external dependencies.
 - js/router.js: allowlisted hash routing; js/ui.js: safe DOM creation and icons; js/app.js: controller.
 - js/explorer/: pure explorer view model, reusable accessible fretboard renderer and UI controller. See docs/GTR-4.md.
+- js/toolbox/: versioned presets, collections, routine definitions/runs, and UI. See docs/GTR-8.md.
+- js/practice/game.js: mini-game rules, fixed configurations and derived scores.
 - js/engagement/: read-only activity aggregation, deterministic reward rules, local-calendar challenges, goals and progress UI. See docs/GTR-7.md.
 - js/learning/: pure review scheduler and mastery rules, idempotent learning projection, flashcard UI and personalised recommendations. See docs/GTR-6.md.
 - js/practice/: deterministic question generator, pure session state machine, atomic session/attempt storage and Train/Progress controller. See docs/GTR-5.md.
@@ -33,6 +35,6 @@ Open http://localhost:8000/. To simulate the deployed subpath, serve the parent 
 - STANDARDS.md and AGENTS.md: inherited MySpace platform requirements. Never rename the live app ID casually.
 
 ## Data and limitations
-This release records preferences, practice sessions, attempts, flashcard schedules and immutable self-rating events locally. Newly rated reviews include optional measured time. XP, streaks and achievements are derived rather than persisted as separate balances. Export/import currently covers preferences only; it does not back up practice or review data. Clearing browser data may erase all local data. No accounts, automatic cloud backup, guided lessons or widgets yet.
+This release records preferences, practice sessions, attempts, flashcard schedules, immutable self-rating events and versioned personal library items locally. Mini-game scores and routine step progress derive from committed sessions. Export/import currently covers preferences only; it does not back up practice, review or library data. Clearing browser data may erase all local data. No accounts, automatic cloud backup, guided lessons or widgets yet.
 
-The automated checks passed, including GTR-5/6 compatibility, reward deduplication, calendar boundaries, timed-item caps, challenge/mastery distinction, source validation and offline shell allowlist. Real-device testing, visual inspection, embed and actual offline reload remain pending because the Chromium executable was unavailable. No database version or settings migration is needed. Apply the GTR-7 changes-only ZIP over your GTR-6 repository, retaining folder structure. Close older app tabs and reopen after publishing so the new worker can activate.
+The automated checks passed, including GTR-5/6/7 compatibility, game rules, routine step validation and source data protection, library CRUD and stale revision checks, and offline shell allowlist. Real-device testing, visual inspection, embed and actual offline reload remain pending because the Chromium executable was unavailable. No database version migration is needed: toolbox uses a separate versioned record in the existing settings store, and old session metadata is unchanged. Apply the GTR-8 changes-only ZIP over your GTR-7 repository, retaining folder structure. Close older app tabs before reopening after publishing.

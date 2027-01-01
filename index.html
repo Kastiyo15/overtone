@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Overtone</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/icon-192.png"><link rel="apple-touch-icon" href="./assets/icon-192.png">
-<link rel="stylesheet" href="./vendor/dashboard-core-1.0.0/css/core.css"><link rel="stylesheet" href="./css/app.css"><link rel="stylesheet" href="./css/identity.css"><link rel="stylesheet" href="./css/explorer.css"><link rel="stylesheet" href="./css/practice.css"><link rel="stylesheet" href="./css/learning.css"><link rel="stylesheet" href="./css/engagement.css">
+<link rel="stylesheet" href="./vendor/dashboard-core-1.0.0/css/core.css"><link rel="stylesheet" href="./css/app.css"><link rel="stylesheet" href="./css/identity.css"><link rel="stylesheet" href="./css/explorer.css"><link rel="stylesheet" href="./css/practice.css"><link rel="stylesheet" href="./css/learning.css"><link rel="stylesheet" href="./css/engagement.css"><link rel="stylesheet" href="./css/toolbox.css">
 </head>
 <body class="ms-theme">
 <a class="skip" href="#main">Skip to content</a>
@@ -64,6 +64,7 @@
     <section class="panel lr-review" aria-label="Spaced repetition flashcards">
      <div id="lr-setup">
       <div class="lr-review-heading"><div><h2>Flashcards</h2><p class="muted small">Remember first, then reveal and rate your recall.</p></div><div class="lr-review-count"><div><strong id="lr-count-due">—</strong><span>Due</span></div><div><strong id="lr-count-total">—</strong><span>Total</span></div></div></div>
+      <div id="lr-collection-filter" class="tb-filter" hidden><span>Collection: <strong id="lr-collection-name"></strong></span><button type="button" class="text-button" id="lr-collection-clear">Clear</button></div>
       <div class="lr-review-controls"><label class="ex-field">Topic<select id="lr-topic" class="ms-input"><option value="all">All topics</option></select></label><label class="ex-field">Batch size<select class="ms-input" id="lr-size"><option>5</option><option selected>10</option><option>20</option></select></label></div>
       <p id="lr-empty" class="muted small"></p>
       <div class="pr-action-row"><button type="button" class="ms-button ms-button--primary" id="lr-start" disabled>Review due cards</button><button type="button" class="ms-button" id="lr-starter" disabled>Add starter flashcards</button></div>
@@ -80,6 +81,19 @@
       </div></div>
      </div>
      <p class="muted small lr-status" id="lr-status" role="status"></p>
+    </section>
+    <div class="section-title"><h2>My collections</h2></div>
+    <section class="panel tb-library" aria-label="Custom flashcard collections">
+     <p id="tb-collection-loading" class="muted small tb-status"></p>
+     <div class="tb-form-grid"><label class="ex-field">Collection<select class="ms-input" id="tb-collection-select"><option value="">New collection</option></select></label><label class="ex-field">Name<input class="ms-input" id="tb-collection-name" maxlength="60" placeholder="e.g. Tricky notes"></label></div>
+     <div class="tb-actions"><button class="ms-button ms-button--primary" id="tb-collection-save" type="button" disabled>Create collection</button><button class="text-button tb-delete" id="tb-collection-delete" type="button" hidden>Delete collection</button></div>
+     <div id="tb-collection-body" hidden>
+      <div class="tb-collection-top"><strong id="tb-collection-count"></strong><button class="ms-button ms-button--primary" id="tb-collection-review" type="button">Review due cards</button></div>
+      <div class="tb-collection-tools"><label class="ex-field">Search cards<input class="ms-input" id="tb-collection-search" type="search" placeholder="Search prompts or topics"></label><label class="tb-check"><input type="checkbox" id="tb-members-only"> Members only</label></div>
+      <p class="muted small" id="tb-card-empty">No matching flashcards. Practise or add starter cards above.</p><div id="tb-card-list" class="tb-list"></div>
+      <div class="tb-pagination"><button class="ms-button" id="tb-card-prev" type="button">Previous</button><span class="muted small" id="tb-card-page"></span><button class="ms-button" id="tb-card-next" type="button">Next</button></div>
+     </div>
+     <p class="muted small tb-status" id="tb-collection-status" role="status"></p>
     </section>
     <div class="section-title"><h2>Learning topics</h2></div>
     <div id="curriculum" class="feature-grid"></div>
@@ -107,6 +121,7 @@
      </section>
      <section class="panel pr-session" id="pr-session" hidden>
       <div class="pr-session-top"><strong id="pr-counter"></strong><button type="button" class="text-button" id="pr-pause">Pause</button></div>
+      <div id="pr-game-hud" class="tb-game-hud" hidden><strong id="pr-game-name"></strong><span id="pr-game-score"></span><span id="pr-game-combo"></span></div>
       <progress id="pr-progress" value="0" max="10" aria-label="Practice progress"></progress>
       <p class="pr-topic" id="pr-topic-label"></p><h2 id="pr-prompt"></h2><p class="muted small" id="pr-instruction"></p>
       <div id="pr-board-holder" hidden><div id="pr-board"></div></div>
@@ -118,11 +133,32 @@
      </section>
      <section class="panel pr-results" id="pr-results" hidden>
       <h2 id="pr-results-title">Practice complete</h2><p class="muted small" id="pr-result-total"></p>
+      <div id="pr-game-result" class="tb-game-hud" hidden><strong id="pr-game-result-score"></strong><span id="pr-game-result-combo"></span></div>
       <div class="pr-result-grid"><div><span>Accuracy</span><strong id="pr-accuracy"></strong></div><div><span>Correct</span><strong id="pr-result-correct"></strong></div><div><span>Incorrect</span><strong id="pr-result-incorrect"></strong></div><div><span>Skipped</span><strong id="pr-result-skipped"></strong></div><div><span>Answer time</span><strong id="pr-result-time"></strong></div></div>
       <h3>Review missed questions</h3><p id="pr-mistakes-empty" class="muted small">No missed questions recorded.</p><ul id="pr-mistakes" class="pr-mistakes"></ul>
       <button class="ms-button ms-button--primary" type="button" id="pr-again">New practice</button>
      </section>
      <p class="muted small" id="pr-status" role="status"></p>
+    </div>
+    <div id="tb-train">
+     <p id="tb-train-loading" class="muted small tb-status"></p><p id="tb-library-blocked" class="notice" hidden>Resume or end the active practice session before launching a game, saved exercise or routine step.</p>
+     <div class="section-title"><h2>Mini-games</h2></div><p class="muted small">Ten questions, no timer or hints. Build a combo with consecutive correct answers.</p>
+     <div id="tb-games" class="tb-game-grid"></div>
+     <div class="section-title"><h2>Saved exercises</h2></div>
+     <section class="panel tb-library">
+      <label class="ex-field">Save your current practice settings<input class="ms-input" id="tb-preset-name" maxlength="60" placeholder="e.g. High strings, frets 0–7"></label>
+      <div class="tb-actions"><button class="ms-button ms-button--primary" id="tb-preset-save" type="button" disabled>Save current exercise</button><button class="text-button" id="tb-preset-cancel" type="button" hidden>Cancel edit</button></div>
+      <p id="tb-preset-empty" class="muted small">No saved exercises yet.</p><div id="tb-presets" class="tb-list"></div>
+     </section>
+     <div class="section-title"><h2>Practice routines</h2></div>
+     <section class="panel tb-library">
+      <div id="tb-run" class="tb-run" hidden><h3 id="tb-run-name"></h3><p class="muted small" id="tb-run-progress"></p><progress id="tb-run-bar" value="0" max="1" aria-label="Routine progress"></progress><p id="tb-run-step"></p><div class="tb-actions"><button class="ms-button ms-button--primary" id="tb-run-next" type="button">Start next step</button><button class="text-button" id="tb-run-stop" type="button">End routine run</button></div></div>
+      <p class="muted small">Build an ordered routine from saved exercises. Each completed session advances one step.</p>
+      <label class="ex-field">Routine name<input class="ms-input" id="tb-routine-name" maxlength="60" placeholder="e.g. Train commute"></label>
+      <div class="tb-step-add"><label class="ex-field">Add exercise<select class="ms-input" id="tb-step-preset"><option value="">Choose saved exercise</option></select></label><button class="ms-button" id="tb-step-add" type="button" disabled>Add step</button></div>
+      <div id="tb-draft-steps" class="tb-list"></div><div class="tb-actions"><button class="ms-button ms-button--primary" id="tb-routine-save" type="button" disabled>Save routine</button><button class="text-button" id="tb-routine-reset" type="button" hidden>Reset draft</button></div>
+      <p id="tb-routine-empty" class="muted small">No routines yet.</p><div id="tb-routines" class="tb-list"></div>
+     </section><p class="muted small tb-status" id="tb-train-status" role="status"></p>
     </div>
    </section>
    <section data-page="explore" hidden>
@@ -191,7 +227,7 @@
   <section><h3>Appearance</h3><label class="field">Theme<select id="theme" class="ms-input" data-setting="theme" disabled><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label></section>
   <section><h3>Guitar</h3><p class="muted small">Standard tuning · E A D G B E</p><label class="field">Fret count<select id="fretCount" class="ms-input" data-setting="fretCount" disabled><option>12</option><option>22</option><option>24</option></select></label><label class="field">Handedness<select id="orientation" class="ms-input" data-setting="orientation" disabled><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label></section>
   <section><h3>Practice</h3><label class="field">Daily goal<select id="dailyMinutes" class="ms-input" data-setting="dailyMinutes" disabled><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option></select></label><label class="field">Silent practice<input type="checkbox" id="silent" data-setting="silent" disabled></label><p class="muted small">Audio exercises are planned for a later release.</p></section>
-  <section><h3>Backup and recovery</h3><p class="muted small">Export or restore your saved preferences. Practice history and flashcard schedules are local and are not included in this backup. No cloud account is connected.</p><div class="ms-toolbar"><button type="button" class="ms-button" id="export" disabled>Export JSON</button><button type="button" class="ms-button" id="import" disabled>Preview backup</button><button type="button" class="ms-button" id="recovery" disabled>Preview recovery</button><input type="file" accept=".json,application/json" id="file" hidden></div><div id="preview" hidden><p id="preview-text"></p><div class="ms-toolbar"><button class="ms-button ms-button--primary" id="confirm" type="button">Restore settings</button><button class="ms-button" id="cancel" type="button">Cancel</button></div></div><p id="backup-status" class="muted small" role="status"></p></section>
+  <section><h3>Backup and recovery</h3><p class="muted small">Export or restore your saved preferences. Practice history, flashcard schedules and custom library items are local and are not included in this backup. No cloud account is connected.</p><div class="ms-toolbar"><button type="button" class="ms-button" id="export" disabled>Export JSON</button><button type="button" class="ms-button" id="import" disabled>Preview backup</button><button type="button" class="ms-button" id="recovery" disabled>Preview recovery</button><input type="file" accept=".json,application/json" id="file" hidden></div><div id="preview" hidden><p id="preview-text"></p><div class="ms-toolbar"><button class="ms-button ms-button--primary" id="confirm" type="button">Restore settings</button><button class="ms-button" id="cancel" type="button">Cancel</button></div></div><p id="backup-status" class="muted small" role="status"></p></section>
   <section><h3>MySpace</h3><p class="muted small">Standalone and trusted embedded modes are supported. Practice widgets are planned for a later release. No information is being shared.</p></section>
  </div>
 </dialog>

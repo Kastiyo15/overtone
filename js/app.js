@@ -1,6 +1,7 @@
 import { APP } from './config.js';
 import { STANDARD_TUNING } from './theory/index.js';
 import { connectExplorer } from './explorer/controller.js';
+import { connectToolbox } from './toolbox/controller.js';
 import { connectEngagement } from './engagement/controller.js';
 import { connectLearning } from './learning/controller.js';
 import { connectPractice } from './practice/controller.js';
@@ -13,7 +14,7 @@ import { bindDialog,createBackup,previewBackup } from '../vendor/dashboard-core-
 const $=id=>document.getElementById(id),status=s=>{$('status').textContent=s;};
 const inputs=[...document.querySelectorAll('[data-setting]')], dialog=bindDialog($('settings'));
 let db=null,state=null,busy=false,preview=null,sequence=0,reloadPending=false,channel=null;
-$('version').textContent='Overtone v'+APP.version+' · Daily practice';
+$('version').textContent='Overtone v'+APP.version+' · Practice studio';
 fillCards('curriculum',[
  ['Fretboard','Notes, octaves and string relationships.','explore'],['Intervals','Distances, degrees and interval recognition.','train'],['Scales','Major, minor and pentatonic patterns.','learn'],['Chords','Triads, inversions and extensions.','learn'],['Arpeggios','Recognise chord tones across the neck.','explore'],['Harmony','Keys, diatonic chords and progressions.','learn'],['Fretboard systems','Connected positions and CAGED.','explore'],['Musical application','Transfer knowledge to real playing.','train']
 ]);
@@ -22,12 +23,13 @@ fillIcons();
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();$('main').focus();});
 connectViewer();
 const explorer=connectExplorer($('explorer'));
-let learning,engagement;
-const practice=connectPractice($('practice'),document.querySelector('[data-page="progress"]'),{onCommit:()=>{learning?.practiceChanged();engagement?.activityChanged();}});
+let learning,engagement,toolbox;
+const practice=connectPractice($('practice'),document.querySelector('[data-page="progress"]'),{onCommit:()=>{learning?.practiceChanged();engagement?.activityChanged();toolbox?.practiceChanged();},onScreen:info=>toolbox?.setPracticeState(info)});
 const applyPractice=rec=>{practice.recommend(rec);if(location.hash!=='#train')location.hash='#train';};
 engagement=connectEngagement({applyPractice});
-learning=connectLearning({applyPractice,onCommit:()=>engagement.activityChanged()});
-connectRouter({onRoute:(route,previous)=>{if(route==='explore')explorer.refresh();practice.route(route);learning.route(route);engagement.route(route);$('section-name').textContent=route[0].toUpperCase()+route.slice(1);if(previous){window.scrollTo(0,0);const heading=document.querySelector('[data-page="'+route+'"] h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}});
+learning=connectLearning({applyPractice,onCommit:()=>engagement.activityChanged(),onData:cards=>toolbox?.setCards(cards)});
+toolbox=connectToolbox({practice,reviewCollection:(id,name,keys)=>learning.useCollection(id,name,keys),onCollections:items=>learning.syncCollections(items)});
+connectRouter({onRoute:(route,previous)=>{if(route==='explore')explorer.refresh();practice.route(route);learning.route(route);engagement.route(route);toolbox.route(route);$('section-name').textContent=route[0].toUpperCase()+route.slice(1);if(previous){window.scrollTo(0,0);const heading=document.querySelector('[data-page="'+route+'"] h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}});
 function paint(){
  const s=state?.settings||defaults();document.documentElement.dataset.theme=s.theme;
  const light=s.theme==='light'||s.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches;
@@ -65,8 +67,8 @@ $('confirm').addEventListener('click',async()=>{if(!preview||busy)return;const p
 $('cancel').addEventListener('click',clearPreview);$('settings').addEventListener('close',clearPreview);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});window.addEventListener('focus',load);
 paint();
-try{db=await openDatabase();practice.setDb(db);learning.setDb(db);engagement.setDb(db);if('BroadcastChannel' in window){channel=new BroadcastChannel('myspace-app-'+APP.id);channel.onmessage=load;}await load();}
-catch(e){status(e.message);practice.setDb(db);learning.setDb(db);engagement.setDb(db);paint();}
+try{db=await openDatabase();practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);if('BroadcastChannel' in window){channel=new BroadcastChannel('myspace-app-'+APP.id);channel.onmessage=load;}await load();}
+catch(e){status(e.message);practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);paint();}
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
  navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent='Offline shell ready · Data stays on this device';}).catch(()=>{$('offline').textContent='Offline installation unavailable. Use HTTPS or localhost.';});
 }else $('offline').textContent='Offline installation unavailable in this browser.';

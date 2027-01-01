@@ -1,4 +1,5 @@
 // GTR-5 deterministic, versioned question generation; no DOM or storage.
+import {validExerciseMeta} from './game.js';
 import {createFretboard,fretboardPositions,buildScale,buildChord,buildKey,invertChord,intervalFromDegree,pitchClassName,spellDegree} from '../theory/index.js';
 export const GENERATOR_VERSION=1;
 export const TOPICS=Object.freeze({mixed:'Mixed practice',notes:'Note identification',locate:'Find the note',intervals:'Intervals',scales:'Scales',keys:'Keys and harmony',triads:'Triads and inversions',arpeggios:'Arpeggios'});
@@ -7,7 +8,7 @@ export const ROOTS=['C','D','E','F','G','A','B','Db','Eb','F#','Ab','Bb'];
 const natural=[0,2,4,5,7,9,11],all=Array.from({length:12},(_,i)=>i);
 export const defaultConfig=(fretCount=24)=>({topic:'mixed',difficulty:'foundation',count:10,fretCount,minFret:0,maxFret:Math.min(5,fretCount),strings:[1,2,3,4,5,6]});
 export function validConfig(c){
- return !!c&&Object.hasOwn(TOPICS,c.topic)&&DIFFICULTIES.includes(c.difficulty)&&[5,10,15,20].includes(c.count)&&[12,22,24].includes(c.fretCount)&&Number.isInteger(c.minFret)&&Number.isInteger(c.maxFret)&&c.minFret>=0&&c.maxFret<=c.fretCount&&c.minFret<=c.maxFret&&Array.isArray(c.strings)&&c.strings.length>=1&&c.strings.length<=6&&new Set(c.strings).size===c.strings.length&&c.strings.every(s=>Number.isInteger(s)&&s>=1&&s<=6);
+ return !!c&&Object.hasOwn(TOPICS,c.topic)&&DIFFICULTIES.includes(c.difficulty)&&[5,10,15,20].includes(c.count)&&[12,22,24].includes(c.fretCount)&&Number.isInteger(c.minFret)&&Number.isInteger(c.maxFret)&&c.minFret>=0&&c.maxFret<=c.fretCount&&c.minFret<=c.maxFret&&Array.isArray(c.strings)&&c.strings.length>=1&&c.strings.length<=6&&new Set(c.strings).size===c.strings.length&&c.strings.every(s=>Number.isInteger(s)&&s>=1&&s<=6)&&validExerciseMeta(c);
 }
 export const display=s=>String(s).replaceAll('#','♯').replaceAll('b','♭');
 const showNote=n=>display(n.spelling);

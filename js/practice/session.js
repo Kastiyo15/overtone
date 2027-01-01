@@ -11,6 +11,7 @@ export function questionsFor(s){return generateQuestions(s.config,s.seed,s.gener
 export function validSession(s){
  try{
   if(!s||s.schemaVersion!==SESSION_SCHEMA||s.generatorVersion!==GENERATOR_VERSION||!idOK(s.id)||!validConfig(s.config)||!iso(s.startedAt)||!['question','feedback','complete','ended'].includes(s.phase)||!Number.isSafeInteger(s.revision)||s.revision<0||!Number.isInteger(s.index)||s.index<0||s.index>=s.config.count||typeof s.hint!=='boolean'||!Array.isArray(s.results))return false;
+  if(s.config.game&&(s.hint||s.results.some(a=>a?.hinted)))return false;
   const terminal=['complete','ended'].includes(s.phase);
   if(terminal?!iso(s.endedAt):s.endedAt!==null)return false;
   const length=s.results.length;
@@ -24,6 +25,7 @@ export function applySession(s,action){
  if(action.expectedRevision!==s.revision)throw Error('Session changed in another tab. Resume the latest saved state.');
  const q=questionsFor(s)[s.index],next={...s,revision:s.revision+1};
  if(action.type==='hint'){
+  if(s.config.game)throw Error('Hints are unavailable in mini-games.');
   if(s.phase!=='question')throw Error('Question already answered.');
   next.hint=true;
  }else if(action.type==='answer'||action.type==='skip'){
