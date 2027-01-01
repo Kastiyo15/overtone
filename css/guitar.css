@@ -47,6 +47,7 @@
 .guitar-focus>p{font-size:14px;color:var(--ms-muted);margin:0 0 8px}
 .guitar-focus .game-options{margin:0}
 .guitar-focus .session-choice{min-height:44px}
+.guitar-focus select{width:100%;min-height:48px;padding:0 14px;font:inherit;font-size:17px;font-weight:650;color:var(--ms-text);background:var(--ms-surface);border:1px solid var(--ms-border);border-radius:var(--ms-radius)}
 #guitar-work:has(>#guitar-focus:not([hidden])) .guitar-strings{margin-top:12px;gap:8px}
 #guitar-work:has(>#guitar-focus:not([hidden])) .guitar-strings .session-choice{min-height:clamp(52px,8dvh,70px)}
 .guitar-neck{margin:clamp(8px,2dvh,18px) 0}
@@ -60,3 +61,4 @@
 #guitar-work:has(>.guitar-neck:not([hidden])) .guitar-now{margin-top:8px;font-size:clamp(28px,8vw,38px)}
 @media(max-height:700px){#guitar-work:has(>.guitar-neck:not([hidden]))>.lesson-text{font-size:15px;line-height:1.35}#guitar-foot .ms-button{min-height:48px}#guitar-player .guitar-neck{margin:4px 0}}
 @media(max-height:700px){#guitar-work:has(>#guitar-focus:not([hidden])) .guitar-strings .session-choice{min-height:46px}#guitar-work:has(>#guitar-focus:not([hidden])) .guitar-focus{margin-top:8px}}
+@media(max-height:700px){.guitar-neck[data-interactive=false]{--row:22px}}

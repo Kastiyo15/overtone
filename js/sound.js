@@ -67,7 +67,7 @@ export function createSound(scope=globalThis){
  function stopVoices(voices){for(const o of voices)try{o.stop();}catch{}voices.clear();}
  const stopBacking=()=>stopVoices(backing),stopPreview=()=>stopVoices(preview);
  // Original training beat: soft kick on 1/3, brighter pulse on 2/4, A2 pedal
- // on 1/3. No downloaded track or motif; use the existing audio clock/mute.
+ // on 1/3 (a run can name its own pedal note). No downloaded track or motif; use the existing audio clock/mute.
  function backingVoice(t,from,to,duration,level,type='sine'){
   const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;
   o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+duration*.75);
@@ -91,8 +91,8 @@ export function createSound(scope=globalThis){
   // A tuning note, struck three times so there is time to turn the peg.
   tone:midi=>play(()=>{stopPreview();[0,1.3,2.6].forEach(t=>pluck(midi,t,.6,preview));}),
   tick:(accent,delay=0)=>play(()=>{const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=accent?1560:1040;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(accent?.5:.3,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(g);g.connect(master);backing.add(o);o.onended=()=>{backing.delete(o);o.disconnect();g.disconnect();};o.start(t);o.stop(t+.06);}),
-  backingBeat:(beat,delay=0)=>play(()=>{
-   const t=ctx.currentTime+delay;if(beat%2===0){backingVoice(t,110,48,.15,.42);backingVoice(t,110,110,.55,.18,'triangle');}else backingVoice(t,920,420,.08,.16,'triangle');
+  backingBeat:(beat,delay=0,pedal=45)=>play(()=>{
+   const t=ctx.currentTime+delay;if(beat%2===0){backingVoice(t,110,48,.15,.42);backingVoice(t,hertz(pedal),hertz(pedal),.55,.18,'triangle');}else backingVoice(t,920,420,.08,.16,'triangle');
   }),
   stopBacking,stopPreview,
   preview:(midis,separate)=>play(()=>{stopPreview();midis.forEach((n,i)=>pluck(n,i*(separate ? .38 : .035),separate ? .48 : .24,preview));}),

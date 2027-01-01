@@ -26,10 +26,10 @@ export function nextLesson(id){
  if(content.use){
   const d=content.use;
   if(/^solo-box/.test(id))steps.push({kind:'place',...d,marks:[],targets:d.marks,use:true,where:'use the three taught strings.',done:['That’s the shape','Try it on your guitar when you can.']});
-  else steps.push(content.box?fingers('Try it on your guitar',{sounds:d.marks,listen:d.listen,use:true}):{...see(d),use:true});
+  else steps.push(content.box?fingers('Try it on your guitar',{sounds:d.marks,listen:d.listen,use:true,text:content.box.text+' It’s waiting in Guitar time.'}):{...see(d),text:id.startsWith('arp-')?d.text+' Guitar time has it on a beat.':d.text,use:true});
  }else{
   const d=content.facts.at(-1).diagram;
-  if(d.marks.length){const text=id.startsWith('modes-')?'Play up and back down, then rest on the green note. Hear how it feels like home.':id.startsWith('caged-')?'Find the green roots, then pick the other notes one at a time. It is the same G chord in a new place.':'Try the marked notes on your guitar when you can.';steps.push({...see({...d,title:'Use the shape on your guitar',text}),use:true});}
+  if(d.marks.length){const text=id.startsWith('modes-')?'Play up and back down, then rest on the green note. Guitar time has it on a beat, with home underneath.':id.startsWith('caged-')?'Find the green roots, then pick the other notes one at a time. It is the same G chord in a new place.':'Try the marked notes on your guitar when you can.';steps.push({...see({...d,title:'Use the shape on your guitar',text}),use:true});}
   else if(id.startsWith('caged-')){const d=content.facts.find(x=>x.diagram.marks.length)?.diagram;if(d)steps.push({...see({...d,title:'Find G in another shape',text:'Pick the marked notes one at a time. They are still G, B and D, with the green roots in a new place.'}),use:true});}
  }
  return steps;

@@ -163,3 +163,9 @@ These are manual acceptance checks, not reported as passed by automated tests.
 - After a few lessons, start the next one. Confirm three "Look back" questions appear before the first "from memory" question, each naming its lesson.
 - Tap Show me on a "from memory" question. Confirm other questions come first and it then returns with "Once more from memory."
 - Close a lesson during a look-back question and reopen it. Confirm earlier answers are kept.
+
+## v1.20.0 advanced practice (device checks pending)
+- In Guitar time, pick Barre chords, Arpeggios and Modes from the Practice focus list. Check the iPhone picker opens and closes cleanly.
+- Play F to B minor at Slow. The chord box should change on beat 1 of every second bar.
+- Play one pair of modes with sound on through the speaker. The low note should be audible and should change at the halfway point.
+- On a small iPhone, check the speed buttons and fret numbers are visible while holding the guitar.

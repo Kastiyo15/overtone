@@ -3,7 +3,7 @@ import {SOLO_IDS} from './solo.js';
 import {OPEN_CHORDS} from './chords.js';
 import {lessonLearned} from '../curriculum/availability.js';
 export {strokeCues} from './rhythm.js';
-import {practicalSteps,preferredGuitarFocus} from './playing.js';
+import {practicalSteps,preferredGuitarFocus,MODE_SETS} from './playing.js';
 export {guitarFocuses,preferredGuitarFocus,guitarBoardAt} from './playing.js';
 export const BEATS=4,COUNT_IN=4,CHANGE_SECONDS=60,CHANGE_TARGET=30,SPEEDS=Object.freeze([[50,'Slow'],[60,'Steady'],[80,'Quick']]);
 export const OPEN_STRINGS=Object.freeze([[6,'Low E'],[5,'A'],[4,'D'],[3,'G'],[2,'B'],[1,'High E']]);
@@ -12,7 +12,8 @@ export const G_PROGRESSION=Object.freeze(['G','D','Em','C']);
 // Share availability between Play and Guitar time. An incomplete chord is never requested.
 export function guitarSkills(course){
  const learned=id=>!!course&&lessonLearned(course,id);
- return {chords:Object.values(OPEN_CHORDS).filter(c=>learned(c.lesson)).map(c=>c.id),upStrums:learned('up-strums'),progression:learned('first-progression-a'),commonStrum:learned('common-strum'),progressionG:learned('first-progression-g'),powerLow:learned('power-low-e'),powerA:learned('power-a-string'),cScale:learned('c-scale-1')&&learned('c-scale-2'),cKey:learned('c-key-primary')&&learned('c-key-other'),gScale:learned('g-scale-1')&&learned('g-scale-2'),gKey:learned('g-key-primary')&&learned('g-key-other'),solo1:SOLO_IDS.slice(0,2).every(learned),solo2:SOLO_IDS.slice(0,4).every(learned),soloLink:SOLO_IDS.every(learned)};
+ return {chords:Object.values(OPEN_CHORDS).filter(c=>learned(c.lesson)).map(c=>c.id),upStrums:learned('up-strums'),progression:learned('first-progression-a'),commonStrum:learned('common-strum'),progressionG:learned('first-progression-g'),powerLow:learned('power-low-e'),powerA:learned('power-a-string'),cScale:learned('c-scale-1')&&learned('c-scale-2'),cKey:learned('c-key-primary')&&learned('c-key-other'),gScale:learned('g-scale-1')&&learned('g-scale-2'),gKey:learned('g-key-primary')&&learned('g-key-other'),solo1:SOLO_IDS.slice(0,2).every(learned),solo2:SOLO_IDS.slice(0,4).every(learned),soloLink:SOLO_IDS.every(learned),barreE:learned('barre-e'),barreA:learned('barre-a'),arpC:learned('arp-c'),arpA:learned('arp-a'),
+  sevenths:[['seventh-major','Cmaj7'],['seventh-minor','Am7'],['seventh-dominant','G7']].filter(([id])=>learned(id)).map(([,chord])=>chord),modes:MODE_SETS.filter(learned)};
 }
 // Only chords already learned on the Path appear. Before that, open strings keep the beat.
 export function guitarSteps(learned,skills={}){

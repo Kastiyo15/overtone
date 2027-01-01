@@ -1,3 +1,7 @@
+# Overtone — advanced guitar practice (v1.20.0)
+
+v1.20.0 gives Units 9 to 11 something to play. Guitar time adds Barre chords, Arpeggios and Modes, each appearing once its lessons are learned. No fact IDs, lesson order or saved formats changed. See docs/ADVANCED-PRACTICE.md. Apply over v1.16.0 or later.
+
 # Overtone — learner audit (v1.17.0)
 
 v1.17.0 fixes what a real-browser audit of every lesson found: one missed review no longer sends the learner back to an old lesson or hides Guitar time parts, flashcards answer the question they ask, barre and seventh chords show their fingering, and Guitar time fits on the screen. No fact IDs, lesson order or saved formats changed. See docs/LEARNER-AUDIT.md. Apply over v1.16.0.

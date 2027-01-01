@@ -26,7 +26,7 @@ test('one missed review never sends the learner back, hides a chord or closes a 
  assert(guitarSkills(c).chords.includes('Em'));assert(planSession(act(learn(blankCourse(),'open-em'),'open-em:0','hint',at+2*DAY),at+2*DAY).warm.includes('open-em:0'));
  c=units(UNITS.length);assert(earUnlocked(c));
  for(const id of [SOLO_IDS[0]+':0','modes-home:0'])c=act(c,id,'hint',at+2*DAY);
- assert(advancedUnlocked(c));assert(earUnlocked(c));assert.equal(recommend(c),null);assert.equal(preferredGuitarFocus(guitarSkills(c)),'solo');
+ assert(advancedUnlocked(c));assert(earUnlocked(c));assert.equal(recommend(c),null);assert.equal(preferredGuitarFocus(guitarSkills(c),'solo'),'solo');assert(guitarSkills(c).modes.includes('modes-home'));
 });
 test('a fact that was never recalled does not count as learned, however it was missed',()=>{
  const id='open-em:0',run=types=>types.reduce((c,t)=>act(c,id,t),blankCourse()).items[id];
