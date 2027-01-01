@@ -5,6 +5,7 @@ import {createNeck,legend} from './neck.js';
 import {createRecorder} from './recorder.js';
 import {itemProgress} from '../curriculum/model.js';
 import {drawChordBox} from '../guitar/chord-box.js';
+import {drawTab} from '../guitar/tab.js';
 import {OPEN_CHORDS} from '../guitar/chords.js';
 import {lockPage,unlockPage} from './screen.js';
 import {sound,midiAt} from '../sound.js';
@@ -31,6 +32,7 @@ export function connectPlayer({run,onCommit=()=>{},onClose=()=>{}}={}){
   if(!$('lesson-neck').hidden)neck.render({frets:step.frets,marks,interactive:step.kind==='place'&&!complete,left,small:step.kind==='choose',label:'Guitar neck, frets '+step.frets[0]+' to '+step.frets.at(-1)});
   $('lesson-box').hidden=!step.box;if(step.box)drawChordBox($('lesson-box'),OPEN_CHORDS[step.box],{left});
   const rhythm=$('lesson-rhythm');rhythm.hidden=!step.rhythm;rhythm.dataset.long=String((step.rhythm?.length||0)>5);rhythm.replaceChildren(...(step.rhythm||[]).map(cue=>el('span',cue)));
+  const tab=$('lesson-tab');tab.hidden=!step.tab;if(step.tab)drawTab(tab,step.tab);
   $('lesson-legend').hidden=!lesson.legend||$('lesson-neck').hidden;if(lesson.legend)legend($('lesson-legend'),marks.map(m=>m.role));
   const choices=$('lesson-choices');choices.hidden=step.kind!=='choose';choices.dataset.many=String(step.choices?.length>6);choices.dataset.long=String(!!step.choices?.some(c=>c.length>5));
   choices.replaceChildren(...(step.kind==='choose'?step.choices:[]).map(value=>{const b=el('button',value);b.type='button';b.className='session-choice';b.setAttribute('aria-disabled',String(complete));if(complete&&value===step.answer)b.dataset.state='right';else if(value===picked)b.dataset.state='wrong';b.addEventListener('click',()=>answer(value));return b;}));

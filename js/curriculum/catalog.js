@@ -1,5 +1,6 @@
 // REF-4: stable, explicit facts. IDs are durable storage keys; never reassign them.
 import {OPEN_CHORDS,FINGERS,fretted} from '../guitar/chords.js';
+import {tabColumns} from '../guitar/tab.js';
 import {createFretboard,positionAt,buildChord,buildScale,buildKey,pitchClassName} from '../theory/index.js';
 const board=createFretboard({fretCount:12});
 export const NATURAL=['C','D','E','F','G','A','B'];
@@ -136,12 +137,14 @@ add('chord-box','Guitar basics','Reading a chord box','The little grid that show
  choice('What does × above a string mean?','Don’t play it',['Play it open','Don’t play it','Play it twice'],'× means don’t play that string','Start your strum on the next string along.'),
  choice('What is the number on a dot?','Which finger',['Which finger','Which fret','Which string'],'The number on a dot is the finger to use','The dot’s position shows the string and the fret.'),
  choice('Which finger is number 1?','Index',['Thumb','Index','Middle','Ring'],'Finger 1 is your index finger','1 index, 2 middle, 3 ring, 4 little.')]);
-for(const c of Object.values(OPEN_CHORDS)){
+function addOpenChord(c){
  const notes=fretted(c).map(n=>[n.string,n.fret,String(n.finger),'note']),muted=c.frets.flatMap((f,i)=>f===null?[STRING_NAMES[6-i]]:[]),first=STRING_NAMES[6-c.frets.findIndex(f=>f!==null)]+' string';
  add(c.lesson,'Guitar basics',c.name+' · '+c.id,'An open chord you can strum.',[
   ...notes.map((n,i)=>tap(['Tap the spot for finger '+n[2]+' in '+c.name+'.',c.name+': finger '+n[2]+' on the '+STRING_NAMES[n[0]]+' string, fret '+n[1],'Finger '+n[2]+' is your '+FINGERS[n[2]]+' finger.',notes.filter((_,j)=>j!==i),n])),
   choice('Where does your strum start for '+c.name+'?',first,['Low E string','A string','D string'],c.name+': strum from the '+first,!muted.length?'All six strings belong to this chord.':'Leave out the '+muted.join(' and ')+' '+(muted.length===1?'string.':'strings.'))]);
 }
+// Preserve the exact order of the existing open-chord facts before appending another batch.
+for(const id of ['Em','Am','D','A','E'])addOpenChord(OPEN_CHORDS[id]);
 // First changes: rhythm and a first four-bar progression, after the open chord facts.
 add('count-beats','Guitar basics','Counting beats','Keep four even beats in each bar.',[
  choice('How many beats are in a bar of 4/4?','4',['2','3','4','8'],'A bar of 4/4 has four beats','Count 1, 2, 3, 4, then start at 1 again.'),
@@ -155,6 +158,28 @@ add('first-progression-a','Guitar basics','Your first progression · A, D, E','P
  choice('Which chord follows the opening A in your four-bar progression?','D',['A','D','E'],'D follows the first A','Play A for four beats, then D for four.'),
  choice('Which chord comes after D in your four-bar progression?','E',['A','D','E'],'E follows D','The four-bar order is A, D, E, A.'),
  choice('Which chord finishes the four-bar progression you learned?','A',['A','D','E'],'The progression finishes on A','A major is home. Returning to A resolves the phrase.')
+]);
+// Unit 3: append after every v1.11.0 fact; the Path order is independent of this durable catalog.
+for(const id of ['C','G','Dm'])addOpenChord(OPEN_CHORDS[id]);
+const tabPick=(cols,...args)=>({...choice(...args),tab:tabColumns(cols)});
+const tabSpot=(s,f)=>({...tap(['Which string and fret does this tab show?','Tab: '+STRING_NAMES[s]+' string, '+(f===0?'open':'fret '+f),'The line tells you the string; the number tells you the fret.',[],[s,f,nameAt(s,f),'note']]),tab:tabColumns([[[s,f]]])});
+add('reading-tab','Guitar basics','Reading tab','Read the six lines and find each written fret.',[
+ tabPick([], 'Which string is the top line of guitar tab?','High E',['High E','Low E','A'],'The top tab line is high E','The thinnest string is on top; the thick low E string is at the bottom.'),
+ tabPick([[[4,0]]], 'What does a 0 on a tab line mean?','Play it open',['Play it open','Skip the string','Fret 1'],'A 0 means play the string open','The number shows the fret, not your finger. Zero needs no fretting finger.'),
+ tabPick([[[4,0]],[[2,1]],[[3,2]]], 'Which way do you read guitar tab?','Left to right',['Left to right','Right to left','Bottom to top'],'Read tab from left to right','Each new column comes after the last. Tab alone may not specify note duration.'),
+ tabPick([[[3,0],[2,1]]], 'What do numbers stacked in one tab column mean?','Play together',['Play together','Play one by one','Skip them'],'Stacked notes sound together','Notes written at the same horizontal position are played together.'),
+ tabSpot(2,3),tabSpot(6,3)
+]);
+add('common-strum','Guitar basics','A common strum pattern','Six strums in one bar: keep moving on the two silent strokes.',[
+ choice('In the six-strum pattern, which stroke comes on the & after beat 1?','Miss the strings',['Miss the strings','Strum up','Strum down'],'Move up without striking after beat 1','The pattern is down, air, down, up, air, up, down, up.'),
+ choice('In the six-strum pattern, what happens on beat 3?','Miss the strings',['Miss the strings','Strum up','Strum down'],'Move down without striking on beat 3','Let the chord ring. Your hand still moves down on beat 3, then strum up on the &.'),
+ choice('What should your strumming hand do on an air stroke?','Keep moving',['Keep moving','Stop moving','Change tempo'],'Keep moving on every half-beat','Miss the strings but keep the same down-up motion so your pulse stays steady.')
+]);
+add('first-progression-g','Guitar basics','Four chords without stopping','Loop G, D, Em and C, one bar each.',[
+ choice('Which chord follows G in your four-chord progression?','D',['G','D','Em','C'],'D follows G','The first two bars are G and D.'),
+ choice('Which chord comes after D in your four-chord progression?','Em',['G','D','Em','C'],'Em follows D','The third bar is E minor.'),
+ choice('Which chord comes after Em before returning to G?','C',['G','D','Em','C'],'C follows Em','The fourth bar is C. Start the next loop on G.'),
+ choice('If a chord change is late, what should you do?','Keep the beat',['Keep the beat','Restart the bar','Speed up'],'Keep counting even if a change is late','Stay with the pulse and rejoin the rhythm as soon as you can. Slow down on the next attempt.')
 ]);
 export const LESSONS=Object.freeze(lessons);
 export const ITEMS=Object.freeze(items);

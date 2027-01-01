@@ -1,7 +1,9 @@
 import {showNote,noteAt,STRING_NAMES} from './catalog.js';
+import {drawTab} from '../guitar/tab.js';
 export const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 // The same diagrams teach, conceal and expose the target in all three activities.
 export function structureDiagram(host,item,{reveal=false,selected=null}={}){
+ if(item?.tab){drawTab(host,item.tab);return true;}
  const v=item?.visual;if(!v)return false;
  host.replaceChildren();const figure=el('figure',undefined,'course-figure'),row=el('div',undefined,'study-slots study-slots--'+v.kind);
  for(let i=0;i<v.labels.length;i++){

@@ -26,13 +26,16 @@ test('open chords contain exactly the notes of their chord, with the root lowest
  assert.deepEqual(OPEN_CHORDS.A.frets,[null,0,2,2,2,0]);
  assert.deepEqual(OPEN_CHORDS.E.frets,[0,2,2,1,0,0]);
  assert.deepEqual(OPEN_CHORDS.D.fingers,[0,0,0,1,3,2]);
+ assert.deepEqual(OPEN_CHORDS.C.frets,[null,3,2,0,1,0]);assert.deepEqual(OPEN_CHORDS.C.fingers,[0,3,2,0,1,0]);
+ assert.deepEqual(OPEN_CHORDS.G.frets,[3,2,0,0,0,3]);assert.deepEqual(OPEN_CHORDS.G.fingers,[2,1,0,0,0,3]);
+ assert.deepEqual(OPEN_CHORDS.Dm.frets,[null,null,0,2,3,1]);assert.deepEqual(OPEN_CHORDS.Dm.fingers,[0,0,0,2,3,1]);
 });
 test('the tuning facts name frets that really match the next string',()=>{
  for(const id of lessonById('tune-up').items.slice(2)){const {target,given:[open]}=ITEMS[id];assert.equal(midiAt(target.string,target.fret),midiAt(open.string,open.fret));}
 });
 test('each new lesson teaches every fact, then recalls it, in one clean run',()=>{
  assert.deepEqual(UNITS[0].lessons,['open-low','open-high','tune-up','chord-box','open-em','open-am']);
- for(const id of [...UNITS[0].lessons,...UNITS[1].lessons]){
+ for(const id of [...UNITS[0].lessons,...UNITS[1].lessons,...UNITS[2].lessons]){
   const lesson=buildLesson(id);let c=blankCourse(),s=startLesson(lesson),guard=0;
   const save=events=>{for(const e of events){const a=planAction(c,e,{at});if(a)c=applyCourse(c,{...a,elapsedMs:0});}};save(seenFacts(s));
   while(!isDone(s)&&guard++<60){
@@ -67,7 +70,7 @@ test('Guitar time markup matches its controller',async()=>{
 });
 test('First changes follows First sounds and precedes the notes unit, with recall in every lesson',()=>{
  assert.deepEqual(UNITS[1].lessons,['open-d','open-a','open-e','count-beats','up-strums','first-progression-a']);
- assert.equal(UNITS[2].id,'unit-1');
+ assert.equal(UNITS[3].id,'unit-1');
  assert.equal(ITEMS['open-d:3'].answer,'D string');assert.match(ITEMS['open-d:3'].explain,/Low E and A strings/);
  assert.equal(ITEMS['open-a:3'].answer,'A string');assert.equal(ITEMS['open-e:3'].answer,'Low E string');
  for(const id of UNITS[1].lessons){
@@ -89,13 +92,13 @@ test('Guitar time practises only the skills learned; the finished progression is
  assert.deepEqual(up.bars.map(b=>b.chord),['A','A','A','A']);
  assert.deepEqual(all.find(s=>s.kind==='changes').pair,['A','D']);
  assert.deepEqual(steps(['Em','Am','D','A']).find(s=>s.kind==='changes').pair,['D','A']);
- assert.deepEqual(S.guitarSkills(blankCourse()),{chords:[],upStrums:false,progression:false});
+ assert.deepEqual(S.guitarSkills(blankCourse()),{chords:[],upStrums:false,progression:false,commonStrum:false,progressionG:false});
  let c=blankCourse();for(const id of ['open-d','open-a','open-e','up-strums','first-progression-a']){
   for(const fact of lessonById(id).items)for(const type of ['seen','guided','recalled']){
    const action=planAction(c,{id:fact,type},{at});assert(action);c=applyCourse(c,{...action,elapsedMs:0});
   }
  }
- assert.deepEqual(S.guitarSkills(c),{chords:['D','A','E'],upStrums:true,progression:true});
+ assert.deepEqual(S.guitarSkills(c),{chords:['D','A','E'],upStrums:true,progression:true,commonStrum:false,progressionG:false});
 });
 test('down-up cues preserve four count-in beats, then alternate every half-beat',()=>{
  assert.deepEqual(S.strokeCues(2),['1 ↓','& ↑','2 ↓','& ↑','3 ↓','& ↑','4 ↓','& ↑']);
@@ -128,11 +131,11 @@ test('Guitar time controller shows silent half-beat cues and changes chord diagr
    focus(){},showModal(){this.open=true;},close(){this.open=false;this.listeners.close?.();},querySelector(){return null;}};
  }
  const $=id=>{if(!elements.has(id))elements.set(id,el());return elements.get(id);};
- const rewards=[];
+ const rewards=[];let skills={chords:['D','A','E'],upStrums:true,progression:true};
  try{
   globalThis.document={getElementById:$,createElement:el,createElementNS:(_ns,tag)=>el(tag),documentElement:{classList:{add(){},remove(){}}},querySelector:()=>null,addEventListener:(k,fn)=>{listeners[k]=fn;}};
   globalThis.performance={now:()=>now};globalThis.setInterval=fn=>{frame=fn;return 1;};globalThis.clearInterval=()=>{frame=null;};
-  const guitar=connectGuitar({run:{begin(){},gain(){},track(p){return p;},finish(s){finish=s;}},skills:()=>({chords:['D','A','E'],upStrums:true,progression:true}),onReward:r=>{rewards.push(r.item);return 0;}});
+  const guitar=connectGuitar({run:{begin(){},gain(){},track(p){return p;},finish(s){finish=s;}},skills:()=>skills,onReward:r=>{rewards.push(r.item);return 0;}});
   const go=()=>$('guitar-go').click(),skip=()=>$('guitar-other').click();
   guitar.open();assert.equal($('guitar-title').textContent,'Tune up');
   skip();for(let i=0;i<3;i++){skip();skip();}
@@ -150,7 +153,89 @@ test('Guitar time controller shows silent half-beat cues and changes chord diagr
   }
   now=began+36000;frame();assert.equal($('guitar-go').textContent,'Finish');go();
   assert.deepEqual(rewards,['guitar:up-strums','guitar:progression-a']);assert.equal(finish.step,'game');assert.equal(finish.title,'Guitar time done');
+  // A synthetic second learner: common rhythm, G progression, both pattern choices.
+  skills={chords:['Em','D','C','G'],commonStrum:true,progressionG:true};rewards.length=0;guitar.open();
+  skip();for(let i=0;i<4;i++){skip();skip();}
+  assert.equal($('guitar-title').textContent,'Your six-strum pattern');
+  go();const commonStart=now+80;
+  assert.equal($('guitar-beats').children.length,8);
+  now=commonStart+4500;frame();assert.equal($('guitar-now').textContent,'G · & –');assert.equal($('guitar-beats').children[1].dataset.air,'true');
+  now=commonStart+6000;frame();assert.equal($('guitar-now').textContent,'G · 3 –');
+  now=commonStart+20000;frame();go();assert.equal($('guitar-title').textContent,'One-minute changes');skip();
+  assert.equal($('guitar-title').textContent,'Four chords without stopping');
+  const pattern=$('guitar-speed').children.find(group=>group.attrs['aria-label']==='Strum pattern');
+  assert(pattern);assert.equal(pattern.children[0].attrs['aria-pressed'],'true');
+  pattern.children[1].click();assert.equal($('guitar-speed').children[1].children[1].attrs['aria-pressed'],'true');
+  go();const gStart=now+80;
+  for(const [bar,chord] of S.G_PROGRESSION.concat(S.G_PROGRESSION).entries()){
+   now=gStart+4000+bar*4000;frame();assert.equal($('guitar-now').textContent,chord+' · 1 ↓');
+   assert.match($('guitar-box').children[0].children[0].attrs['aria-label'],new RegExp(OPEN_CHORDS[chord].name));
+  }
+  now=gStart+36000;frame();assert.equal($('guitar-go').textContent,'Finish');go();
+  assert.deepEqual(rewards,['guitar:common-strum','guitar:progression-g']);assert.equal(finish.step,'game');assert(finish.rows.some(r=>r[1]==='G · D · Em · C'));
  }finally{
   for(const [key,value] of Object.entries(old))globalThis[key]=value;
+ }
+});
+test('Unit 3 contains all eight chords and all earlier facts precede the appended facts',()=>{
+ assert.deepEqual(Object.keys(OPEN_CHORDS),['Em','Am','D','A','E','C','G','Dm']);
+ assert.deepEqual(UNITS[2].lessons,['open-c','open-g','open-dm','reading-tab','common-strum','first-progression-g']);
+ assert.equal(Object.keys(ITEMS)[237],'first-progression-a:2');
+ assert.equal(Object.keys(ITEMS)[238],'open-c:0');
+ for(const id of UNITS[2].lessons){
+  const lesson=buildLesson(id);
+  for(const fact of lesson.facts){
+   const intro=lesson.steps.findIndex(s=>s.teaches?.includes(fact)),guide=lesson.steps.findIndex(s=>s.practice&&(s.fact===fact||s.targets?.some(t=>t.fact===fact))),recall=lesson.steps.findIndex(s=>s.recall&&(s.fact===fact||s.targets?.some(t=>t.fact===fact)));
+   assert(intro>=0&&guide>intro&&recall>guide,id+' '+fact);
+  }
+ }
+});
+test('tablature columns, exact tab targets, accessible descriptions and review cards agree',async()=>{
+ const {describeTab,drawTab}=await import('../js/guitar/tab.js');
+ const {cardFor,gradeTap}=await import('../js/session/card.js');
+ for(const id of lessonById('reading-tab').items.slice(-2)){
+  const item=ITEMS[id];assert.deepEqual(item.tab,[[[item.target.string,item.target.fret]]]);
+  const steps=buildLesson('reading-tab').steps,recall=steps.find(s=>s.recall&&s.targets?.some(t=>t.fact===id));
+  assert.equal(recall.targets[0].string,item.target.string);assert.deepEqual(recall.tab,item.tab);
+  const wrongString=item.target.string===1?2:1;
+  const wrong=tap(startLesson({id,steps:[recall]}),wrongString,item.target.fret);
+  assert.equal(wrong.result,'wrong');assert.deepEqual(wrong.events,[{id,type:'missed'}]);
+  const right=tap(startLesson({id,steps:[recall]}),item.target.string,item.target.fret);assert.equal(right.result,'right');
+  const card=cardFor(blankCourse(),id,at);assert.equal(gradeTap(card,wrongString,item.target.fret).result,'wrong');assert.equal(gradeTap(card,item.target.string,item.target.fret).result,'right');
+ }
+ assert.match(describeTab([[[4,0]],[[2,3],[1,2]]]),/Column 1: D string, open \(0\). Column 2: B string, fret 3 and High E string, fret 2/);
+ const oldDoc=globalThis.document,el=tag=>({tag,children:[],attrs:{},append(...nodes){this.children.push(...nodes);},replaceChildren(...nodes){this.children=nodes;},setAttribute(k,v){this.attrs[k]=v;}});
+ try{
+  globalThis.document={createElement:el};const host=el('div');drawTab(host,[[[4,0]],[[2,3],[1,2]]]);
+  const rows=host.children[0].children[0].children;
+  assert.deepEqual(rows.map(r=>r.children[0].textContent),['e','B','G','D','A','E']);
+  assert.equal(rows[3].children[1].children[0].textContent,'0');
+  assert.equal(rows[1].children[2].children[0].textContent,'3');
+  assert.equal(rows[0].children[2].children[0].textContent,'2');
+  assert(rows[5].children.slice(1).every(c=>c.children.length===0));
+ }finally{globalThis.document=oldDoc;}
+});
+test('common rhythm has six strokes and two air strokes, while metronome time stays even',()=>{
+ assert.deepEqual(S.strokeCues(2,'common'),['1 ↓','& –','2 ↓','& ↑','3 –','& ↑','4 ↓','& ↑']);
+ assert.equal(S.strokeCues(2,'common').filter(v=>v.endsWith('↓')).length,3);
+ assert.equal(S.strokeCues(2,'common').filter(v=>v.endsWith('↑')).length,3);
+ for(let slot=0;slot<8;slot++)assert.equal(S.strokeAt(4000+slot*500,60,4,2).slot,slot);
+ assert.equal(S.strokeAt(20000,60,4,2).over,true);
+});
+test('Guitar time retains the A progression and unlocks G only with the learned chords',()=>{
+ const chords=['Em','Am','D','A','E','C','G','Dm'];
+ const options={upStrums:true,progression:true,commonStrum:true,progressionG:true};
+ const run=S.guitarSteps(chords,options);
+ assert.equal(run.at(-1).id,'progression-g');
+ assert.deepEqual(run.at(-1).bars.map(b=>b.chord),['G','D','Em','C','G','D','Em','C']);
+ assert(run.at(-1).patternChoice);assert.deepEqual(run.find(s=>s.kind==='changes').pair,['G','C']);
+ assert(run.some(s=>s.id==='progression-a'));assert(run.some(s=>s.id==='up-strums'));
+ assert.equal(run.find(s=>s.id==='common-strum').pattern,'common');
+ for(const missing of S.G_PROGRESSION)assert(!S.guitarSteps(chords.filter(c=>c!==missing),options).some(s=>s.id==='progression-g'));
+ assert(!S.guitarSteps(chords,{...options,progressionG:false}).some(s=>s.id==='progression-g'));
+ assert(!S.guitarSteps(chords,{...options,commonStrum:false}).at(-1).patternChoice);
+ let r=seedRewards(null,at);for(let rounds=0;rounds<2;rounds++){
+  let earned=0;for(const s of run){const x=rewardGame(r,{item:'guitar:'+s.id,amount:XP.guitar,at});r=x.rewards;earned+=x.gain;}
+  assert.equal(earned,rounds?0:run.length*XP.guitar);
  }
 });

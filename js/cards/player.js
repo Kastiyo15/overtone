@@ -20,7 +20,9 @@ export function connectCards({run,onCommit=()=>{},onReward=async()=>0}={}){
  function face(side,marks){
   const host=$('cards-'+side+'-neck'),visual=$('cards-'+side+'-visual'),shown=!!card.neck&&marks.length>0;host.hidden=!shown;
   if(shown)necks[side].render({frets:card.neck.frets,marks,left,small:true,label:'Guitar neck, frets '+card.neck.frets[0]+' to '+card.neck.frets.at(-1)});
-  visual.hidden=!!card.neck||!structureDiagram(visual,ITEMS[card.id],{reveal:side==='back'});
+  const item=ITEMS[card.id];
+  // Tab is the recall prompt. On the reverse, the solved neck and explanation are enough.
+  visual.hidden=item.tab?side==='back'||!structureDiagram(visual,item):!!card.neck||!structureDiagram(visual,item,{reveal:side==='back'});
  }
  function render(focus=false){
   const turn=$('cards-flip');turn.dataset.flipped=String(flipped);

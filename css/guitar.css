@@ -26,3 +26,18 @@
 .guitar-beats[data-subdivisions="2"]{gap:7px}
 .guitar-beats[data-subdivisions="2"] i{width:auto;height:42px;flex:1;max-width:42px;display:grid;place-items:center;border-radius:6px;font-style:normal;font-size:clamp(14px,4vw,20px);color:var(--ms-text)}
 .guitar-beats[data-subdivisions="2"] i[data-on=true]{color:var(--ms-on-accent);background:var(--ms-accent);transform:none}
+
+/* Small, genuine six-line tab, shared across lessons and reviews. */
+.lesson-tab:not([hidden]){margin:clamp(10px,2dvh,22px) 0 4px}
+.guitar-tab{border-collapse:collapse;table-layout:fixed;width:100%;max-width:300px;margin-inline:auto;font-size:16px;font-variant-numeric:tabular-nums;color:var(--ms-text)}
+.guitar-tab th{width:24px;text-align:left;font-weight:600;color:var(--ms-muted);padding:0 4px}
+.guitar-tab td{height:clamp(19px,3dvh,26px);position:relative;text-align:center;padding:0}
+.guitar-tab td::before{content:"";position:absolute;inset-inline:0;top:50%;border-top:1px solid var(--ms-muted)}
+.guitar-tab td span{position:relative;display:inline-block;min-width:20px;padding:0 4px;background:var(--ms-bg);font-weight:700}
+.session-visual:has(.guitar-tab){padding:8px 10px;margin-top:12px;background:transparent}
+.cards-face .guitar-tab td span{background:var(--ms-surface)}
+.lesson-work:has(>.lesson-tab:not([hidden])) .neck{margin-top:10px}
+
+.guitar-beats[data-pattern="common"] i[data-air=true]:not([data-on=true]){background:transparent;border:1px dashed var(--ms-border);color:var(--ms-muted)}
+.guitar-now[data-subdivisions="2"]{font-size:clamp(26px,7vw,36px)}
+#guitar-speed .game-options+.game-options{margin-top:10px}

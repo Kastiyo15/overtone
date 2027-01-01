@@ -52,7 +52,7 @@ export function connectSession({run:xp,openFretboard=async()=>false,onCommit=()=
   if(!card)return;$('session-work').hidden=$('session-foot').hidden=false;progress();
   const p=part();$('session-part').textContent=NAMES[p.kind]||lessonName(p.lesson).title;$('session-title').textContent=card.title;$('session-text').textContent=card.text;$('session-text').hidden=!card.text;
   const visual=$('session-visual'),item=ITEMS[card.id];$('session-neck').hidden=!card.neck;$('session-legend').hidden=!card.legend;
-  visual.hidden=!!card.neck||!structureDiagram(visual,item,{reveal:card.teach||!!verdict,selected:null});
+  visual.hidden=!!card.neck&&!item.tab||!structureDiagram(visual,item,{reveal:card.teach||!!verdict,selected:null});
   if(card.neck){
    const marks=verdict?card.neck.full:card.neck.marks;
    neck.render({frets:card.neck.frets,marks,interactive:card.kind==='neck'&&!verdict&&!busy,left,small:card.kind==='choice',label:'Guitar neck, frets '+card.neck.frets[0]+' to '+card.neck.frets.at(-1)});

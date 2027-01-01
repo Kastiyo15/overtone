@@ -1,8 +1,8 @@
-// Unit 1: tuning, reading a chord box, and the first two open chords.
+// Guitar basics: tuning, chord boxes, open chords and initial rhythm lessons.
 import {ITEMS,lessonById,showNote,STRING_NAMES} from '../curriculum/catalog.js';
 import {OPEN_CHORDS,FINGERS,fretted,sounding} from '../guitar/chords.js';
 const TUNE=[0,1,2,3,4,5],HAND=[0,1,2,3];
-const pick=(id,more={})=>{const f=ITEMS[id];return {kind:'choose',title:f.prompt,text:f.cue||'',choices:f.options,answer:f.answer,fact:id,hint:'Think it through once more.',done:['Yes',f.explain],...more};};
+export const pick=(id,more={})=>{const f=ITEMS[id];return {kind:'choose',title:f.prompt,text:f.cue||'',choices:f.options,answer:f.answer,fact:id,hint:'Think it through once more.',done:['Yes',f.explain],...more};};
 function tuneUp([low,high,five,four]){
  const match=(id,more)=>{const f=ITEMS[id];return {kind:'place',frets:TUNE,title:showNote(f.prompt).replace(/\.$/,''),marks:f.given,targets:[{...f.target,fact:id}],where:'stay on the '+STRING_NAMES[f.target.string]+' string.',done:['Yes, '+f.target.label,f.explain],...more};};
  const see=(id,title)=>{const f=ITEMS[id];return {kind:'show',frets:TUNE,title,text:f.explain,marks:[...f.given,f.target],teaches:[id]};};
@@ -24,7 +24,7 @@ function chordBox([open,mute,number,index]){
   pick(mute,{recall:true}),pick(index,{recall:true}),pick(open,{recall:true}),pick(number,{recall:true})
  ];
 }
-const STORY={Em:['Your first chord: E minor','Two fingers, both at fret 2. Everything else rings open.'],Am:['Next chord: A minor','Three fingers. The low E string stays out of this one.'],D:['D major','A small triangle on the three thinnest strings. Strum from the open D string.'],A:['A major','Three fingers side by side at fret 2. Start your strum on the open A string.'],E:['E major','Keep the two fingers of E minor and add your index finger on the G string, fret 1. Strum all six strings.']};
+const STORY={Em:['Your first chord: E minor','Two fingers, both at fret 2. Everything else rings open.'],Am:['Next chord: A minor','Three fingers. The low E string stays out of this one.'],D:['D major','A small triangle on the three thinnest strings. Strum from the open D string.'],A:['A major','Three fingers side by side at fret 2. Start your strum on the open A string.'],E:['E major','Keep the two fingers of E minor and add your index finger on the G string, fret 1. Strum all six strings.'],C:['C major','Spread three fingers over frets 1, 2 and 3. Start your strum on the A string.'],G:['G major','Two fingers on the thickest strings, and one on the high E at fret 3. Strum all six strings.'],Dm:['D minor','Like D major, with a different finger arrangement and the high E string at fret 1. Strum from the open D string.']};
 function openChord(id,facts){
  const chord=OPEN_CHORDS[id],notes=fretted(chord),strings=facts.at(-1),places=facts.slice(0,-1);
  const muted=chord.frets.flatMap((f,i)=>f===null?[{string:6-i,fret:0,label:'×',role:'mute'}]:[]);

@@ -5,7 +5,10 @@ export const OPEN_CHORDS=Object.freeze({
  Am:Object.freeze({id:'Am',lesson:'open-am',name:'A minor',frets:Object.freeze([null,0,2,2,1,0]),fingers:Object.freeze([0,0,2,3,1,0])}),
  D:Object.freeze({id:'D',lesson:'open-d',name:'D major',frets:Object.freeze([null,null,0,2,3,2]),fingers:Object.freeze([0,0,0,1,3,2])}),
  A:Object.freeze({id:'A',lesson:'open-a',name:'A major',frets:Object.freeze([null,0,2,2,2,0]),fingers:Object.freeze([0,0,1,2,3,0])}),
- E:Object.freeze({id:'E',lesson:'open-e',name:'E major',frets:Object.freeze([0,2,2,1,0,0]),fingers:Object.freeze([0,2,3,1,0,0])})
+ E:Object.freeze({id:'E',lesson:'open-e',name:'E major',frets:Object.freeze([0,2,2,1,0,0]),fingers:Object.freeze([0,2,3,1,0,0])}),
+ C:Object.freeze({id:'C',lesson:'open-c',name:'C major',frets:Object.freeze([null,3,2,0,1,0]),fingers:Object.freeze([0,3,2,0,1,0])}),
+ G:Object.freeze({id:'G',lesson:'open-g',name:'G major',frets:Object.freeze([3,2,0,0,0,3]),fingers:Object.freeze([2,1,0,0,0,3])}),
+ Dm:Object.freeze({id:'Dm',lesson:'open-dm',name:'D minor',frets:Object.freeze([null,null,0,2,3,1]),fingers:Object.freeze([0,0,0,2,3,1])})
 });
 export const FINGERS=Object.freeze({1:'index',2:'middle',3:'ring',4:'little'});
 // Fretted notes only: [{string,fret,finger}], thickest string first.

@@ -14,7 +14,7 @@ function step(s,id,when=at,answer=null,elapsedMs=1000){
  assert(q);return applyCourse(s,{id,at:when,expectedRevision:s.revision,type:q.stage==='discover'?'introduce':'answer',answer:answer??q.answer,elapsedMs});
 }
 test('curriculum stable IDs, correct theoretical facts and meaningful non-answer open-string prompts',()=>{
- assert.equal(LESSONS.length,75);assert.equal(Object.keys(ITEMS).length,238);assert.equal(new Set(LESSONS.flatMap(l=>l.items)).size,238);assert.deepEqual(GROUPS,['Fretboard','Intervals','Triads','Scales','Keys','Guitar basics']);
+ assert.equal(LESSONS.length,81);assert.equal(Object.keys(ITEMS).length,263);assert.equal(new Set(LESSONS.flatMap(l=>l.items)).size,263);assert.deepEqual(GROUPS,['Fretboard','Intervals','Triads','Scales','Keys','Guitar basics']);
  const board=createFretboard({fretCount:12});
  for(const item of Object.values(ITEMS)){
   assert(lessonById(item.lesson).items.includes(item.id));assert(item.options.includes(item.answer));
@@ -82,7 +82,7 @@ test('Today and Path render the plan from saved progress and open the chosen les
  try{
   const ui=connectCurriculum({startSession:()=>started++,openLesson:id=>opened.push(id)});ui.setDb(fakeDb());await tick();
   assert.equal($('today-title').textContent,'Today');assert.match($('today-copy').textContent,/^About \d+ minutes\.$/);assert.deepEqual($('today-plan').children.map(li=>li.children[0].dataset.state),['next','later','later']);assert(!$('today-start').disabled);$('today-start').click();assert.equal(started,1);
-  const groups=$('course-path').children;assert.equal(groups.length,10);assert.deepEqual(groups.map(g=>g.open),[true,false,false,false,false,false,false,false,false,false]);
+  const groups=$('course-path').children;assert.equal(groups.length,11);assert.deepEqual(groups.map(g=>g.open),[true,false,false,false,false,false,false,false,false,false,false]);
   const first=groups[0].children.find(c=>c.tag==='button');assert.equal(first.dataset.state,'next');first.click();assert.deepEqual(opened,['open-low']);
   const bad=connectCurriculum();bad.setDb(null);assert($('today-start').disabled);
  }finally{globalThis.document=oldDoc;globalThis.window=oldWin;}

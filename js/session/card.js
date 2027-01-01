@@ -58,6 +58,7 @@ export function cardFor(course,id,now=Date.now()){
 export const gradeChoice=(card,value)=>({result:isRight(card.q,value)?'right':'wrong',message:'',answer:value});
 export function gradeTap(card,string,fret){
  const t=card.target;
+ if(card.spot&&ITEMS[card.id].tab&&string!==t.string)return {result:'wrong',message:'Check the line in the tab.'};
  if(string!==t.string)return card.neck.marks.some(m=>m.string===string&&m.fret===fret)?{result:'ignored',message:''}:{result:'elsewhere',message:'Use the '+STRING_NAMES[t.string]+' string for this one.'};
  const right=card.legend||card.spot?fret===t.fret:isRight(card.q,String(fret));
  return {result:right?'right':'wrong',message:right?'':'That’s '+showNote(noteAt(string,fret))+'.',answer:card.legend||card.spot?card.q.answer:String(fret)};

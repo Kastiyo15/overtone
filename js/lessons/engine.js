@@ -30,6 +30,8 @@ export function tap(s,string,fret){
  const open=pending(s),hit=open.find(i=>here(step.targets[i],string,fret));
  if(hit!==undefined)return {...put(s,hit,step.targets[hit].fact,false),result:'right',role:step.targets[hit].role,message:''};
  if(visibleMarks(s).some(m=>here(m,string,fret)))return ignored(s);
+ // Tab specifies an exact string as well as a fret. Do not award unaided recall after a wrong string.
+ if(step.tab&&open.length===1)return miss(s,open[0],step.targets[open[0]].fact,'Check the tab line and fret number.');
  const pitch=positionAt(board,string,fret).pitchClass,name=showNote(pitchClassName(pitch));
  const same=open.map(i=>step.targets[i]).find(t=>positionAt(board,t.string,t.fret).pitchClass===pitch);
  // Right note, wrong place: useful knowledge, so never a miss.
