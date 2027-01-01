@@ -2,7 +2,10 @@
 // null means don't play that string; 0 is an open string.
 export const OPEN_CHORDS=Object.freeze({
  Em:Object.freeze({id:'Em',lesson:'open-em',name:'E minor',frets:Object.freeze([0,2,2,0,0,0]),fingers:Object.freeze([0,2,3,0,0,0])}),
- Am:Object.freeze({id:'Am',lesson:'open-am',name:'A minor',frets:Object.freeze([null,0,2,2,1,0]),fingers:Object.freeze([0,0,2,3,1,0])})
+ Am:Object.freeze({id:'Am',lesson:'open-am',name:'A minor',frets:Object.freeze([null,0,2,2,1,0]),fingers:Object.freeze([0,0,2,3,1,0])}),
+ D:Object.freeze({id:'D',lesson:'open-d',name:'D major',frets:Object.freeze([null,null,0,2,3,2]),fingers:Object.freeze([0,0,0,1,3,2])}),
+ A:Object.freeze({id:'A',lesson:'open-a',name:'A major',frets:Object.freeze([null,0,2,2,2,0]),fingers:Object.freeze([0,0,1,2,3,0])}),
+ E:Object.freeze({id:'E',lesson:'open-e',name:'E major',frets:Object.freeze([0,2,2,1,0,0]),fingers:Object.freeze([0,2,3,1,0,0])})
 });
 export const FINGERS=Object.freeze({1:'index',2:'middle',3:'ring',4:'little'});
 // Fretted notes only: [{string,fret,finger}], thickest string first.
@@ -12,5 +15,5 @@ export const sounding=chord=>chord.frets.flatMap((fret,i)=>fret===null?[]:[[6-i,
 const STRING={6:'low E',5:'A',4:'D',3:'G',2:'B',1:'high E'};
 export function spoken(chord){
  const muted=chord.frets.flatMap((f,i)=>f===null?[STRING[6-i]]:[]);
- return chord.name+' chord box. '+fretted(chord).map(n=>'Finger '+n.finger+' on the '+STRING[n.string]+' string, fret '+n.fret).join('. ')+'.'+(muted.length?' Don’t play the '+muted.join(' or ')+' string.':' Play all six strings.');
+ return chord.name+' chord box. '+fretted(chord).map(n=>'Finger '+n.finger+' on the '+STRING[n.string]+' string, fret '+n.fret).join('. ')+'.'+(muted.length?' Don’t play the '+muted.join(' and ')+' '+(muted.length===1?'string':'strings')+'.':' Play all six strings.');
 }

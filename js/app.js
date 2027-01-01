@@ -8,9 +8,7 @@ import {saveGameReward,syncBests,saveStep} from './rewards/store.js';
 import {connectRun} from './rewards/run.js';
 import {connectCards} from './cards/player.js';
 import {connectGuitar} from './guitar/player.js';
-import {OPEN_CHORDS} from './guitar/chords.js';
-import {lessonById} from './curriculum/catalog.js';
-import {lessonProgress} from './curriculum/model.js';
+import {guitarSkills} from './guitar/session.js';
 import {connectPlay} from './play/page.js';
 import {sound,pressKind} from './sound.js';
 import {ITEMS} from './curriculum/catalog.js';
@@ -73,8 +71,7 @@ const learnedSpots=()=>Object.entries(course.state()?.items||{}).filter(([id,p])
 const games=connectGames({run,learned:learnedSpots,onBests:()=>keepBests(),onReward:gameReward});
 const cards=connectCards({run,onCommit:changed,onReward:gameReward});
 // Chords learned on the Path wait in Guitar time until there is a guitar to hand.
-const learnedChords=()=>{const s=course.state();return s?Object.values(OPEN_CHORDS).filter(c=>lessonProgress(s,lessonById(c.lesson)).complete).map(c=>c.id):[];};
-const guitar=connectGuitar({run,learned:learnedChords,onReward:gameReward,onBests:()=>keepBests(),openGame:()=>games.open('name',true)});
+const guitar=connectGuitar({run,skills:()=>guitarSkills(course.state()),onReward:gameReward,onBests:()=>keepBests(),openGame:()=>games.open('name',true)});
 const play=connectPlay({openGuitar:()=>guitar.open(),openCards:group=>cards.open(group),openGame:id=>games.open(id)});
 const course=connectCurriculum({startSession:()=>session.start(),openLesson:id=>session.openLesson(id),openCards:group=>cards.open(group),openGame:(id,now)=>games.open(id,now),openPlay:()=>guitar.open({ask:true}),onState:state=>play.render(state)});
 study=connectStudy({onCommit:()=>{course.refresh();engagement?.activityChanged();widgets.refresh();}});

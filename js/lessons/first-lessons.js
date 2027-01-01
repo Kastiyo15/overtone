@@ -24,7 +24,7 @@ function chordBox([open,mute,number,index]){
   pick(mute,{recall:true}),pick(index,{recall:true}),pick(open,{recall:true}),pick(number,{recall:true})
  ];
 }
-const STORY={Em:['Your first chord: E minor','Two fingers, both at fret 2. Everything else rings open.'],Am:['Next chord: A minor','Three fingers. The low E string stays out of this one.']};
+const STORY={Em:['Your first chord: E minor','Two fingers, both at fret 2. Everything else rings open.'],Am:['Next chord: A minor','Three fingers. The low E string stays out of this one.'],D:['D major','A small triangle on the three thinnest strings. Strum from the open D string.'],A:['A major','Three fingers side by side at fret 2. Start your strum on the open A string.'],E:['E major','Keep the two fingers of E minor and add your index finger on the G string, fret 1. Strum all six strings.']};
 function openChord(id,facts){
  const chord=OPEN_CHORDS[id],notes=fretted(chord),strings=facts.at(-1),places=facts.slice(0,-1);
  const muted=chord.frets.flatMap((f,i)=>f===null?[{string:6-i,fret:0,label:'×',role:'mute'}]:[]);
@@ -40,9 +40,37 @@ function openChord(id,facts){
   {kind:'show',box:id,title:'Now it needs your hands',text:id+' is ready in Guitar time. Open it from Today or Play when your guitar is nearby.'}
  ];
 }
+// Short rhythm lessons work silently; Guitar time is the optional hands-on application.
+function changesLesson(id,facts){
+ const drill=(fact,text)=>pick(fact,{practice:true,text});
+ const recall=fact=>pick(fact,{recall:true});
+ if(id==='count-beats')return [
+  {kind:'show',title:'Find the pulse',text:'Count four evenly spaced beats. A bar is one group of four in 4/4 time.',rhythm:['1 ↓','2 ↓','3 ↓','4 ↓'],teaches:[facts[0]]},
+  drill(facts[0],'Count the four beats in a bar.'),
+  {kind:'show',title:'Keep counting',text:'After 4, go straight back to 1. Beat 1 starts a new bar.',rhythm:['1','2','3','4','1'],teaches:[facts[1]]},
+  drill(facts[1],'After four beats the next bar begins.'),
+  recall(facts[0]),recall(facts[1]),
+  {kind:'show',title:'Try it anywhere',text:'Tap your foot four times, then count another bar without pausing. With your guitar, strum down once per beat.'}
+ ];
+ if(id==='up-strums')return [
+  {kind:'show',title:'Down on the beat',text:'Move your strumming hand towards the floor on each number.',rhythm:['1 ↓','2 ↓','3 ↓','4 ↓'],teaches:[facts[0]]},
+  drill(facts[0],'Follow the numbered beats.'),
+  {kind:'show',title:'Up between the beats',text:'Bring your hand back up on each “and” (&). Keep counting the numbers at the same speed.',rhythm:['1 ↓','& ↑','2 ↓','& ↑','3 ↓','& ↑','4 ↓','& ↑'],teaches:[facts[1]]},
+  drill(facts[1],'Say “one and two and three and four and”.'),
+  recall(facts[0]),recall(facts[1]),
+  {kind:'show',title:'Keep your hand loose',text:'Try the motion without a guitar. In Guitar time, start slowly on one familiar chord. A down-up pair takes one beat.'}
+ ];
+ if(id==='first-progression-a')return [
+  {kind:'show',title:'Three chords in A',text:'A major is home. Play one bar of each chord: A, then D, then E, then back to A.',rhythm:['A','D','E','A'],teaches:facts},
+  ...facts.map(f=>drill(f,'Think of the four-bar order: A → D → E → A.')),
+  ...facts.map(recall),
+  {kind:'show',title:'Put it together',text:'With your guitar, strum down on all four beats of each bar. Change on the next beat 1. Play slowly and keep going. The progression is waiting in Guitar time.'}
+ ];
+ return null;
+}
 export function firstLesson(id){
  const lesson=lessonById(id);if(!lesson)return null;
  if(id==='tune-up')return tuneUp(lesson.items);
  if(id==='chord-box')return chordBox(lesson.items);
- const chord=Object.values(OPEN_CHORDS).find(c=>c.lesson===id);return chord?openChord(chord.id,lesson.items):null;
+ const chord=Object.values(OPEN_CHORDS).find(c=>c.lesson===id);return chord?openChord(chord.id,lesson.items):changesLesson(id,lesson.items);
 }

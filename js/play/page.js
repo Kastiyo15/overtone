@@ -4,6 +4,7 @@ import {deckInfo,buildDeck} from '../cards/deck.js';
 import {deckName} from '../cards/player.js';
 import {GAMES} from '../games/player.js';
 import {allBests} from '../games/best.js';
+import {guitarSkills,guitarSteps,changesId} from '../guitar/session.js';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 export function bestLine(id,bests){
@@ -22,8 +23,8 @@ export function connectPlay({openCards,openGame,openGuitar=()=>{}}){
   $('play-prompt').textContent=deck.length?showNote(ITEMS[deck[0]].prompt):'';
   $('play-due').textContent=all.due?all.due+(all.due===1?' card due':' cards due'):all.started?'Nothing due, so flip for practice':'New cards, taught first';
   $('play-decks').replaceChildren(...GROUPS.map(g=>{const d=deckInfo(course,g);return row(deckName(g),d.known+' of '+d.total+' learned',d.due?d.due+' due':'',()=>openCards(g));}));
-  const bests=allBests(),changes=bests['changes:Em-Am'];
-  $('play-guitar').replaceChildren(row('Guitar time','Tune up, play your chords, keep the beat',changes===undefined?'':'Best '+changes+' changes',()=>openGuitar()));
+  const bests=allBests(),skills=guitarSkills(course),steps=guitarSteps(skills.chords,skills),pair=steps.find(s=>s.kind==='changes')?.pair,changes=pair?bests[changesId(pair)]:undefined;
+  $('play-guitar').replaceChildren(row('Guitar time',steps.some(s=>s.id==='progression-a')?'Play your A, D and E progression':'Tune up, play your chords, keep the beat',changes===undefined?'':'Best '+changes+' changes',()=>openGuitar()));
   $('play-games').replaceChildren(...Object.entries(GAMES).map(([id,g])=>row(g.name,g.short,bestLine(id,bests),()=>openGame(id))));
  }};
 }

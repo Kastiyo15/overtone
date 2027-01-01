@@ -137,11 +137,25 @@ add('chord-box','Guitar basics','Reading a chord box','The little grid that show
  choice('What is the number on a dot?','Which finger',['Which finger','Which fret','Which string'],'The number on a dot is the finger to use','The dot’s position shows the string and the fret.'),
  choice('Which finger is number 1?','Index',['Thumb','Index','Middle','Ring'],'Finger 1 is your index finger','1 index, 2 middle, 3 ring, 4 little.')]);
 for(const c of Object.values(OPEN_CHORDS)){
- const notes=fretted(c).map(n=>[n.string,n.fret,String(n.finger),'note']),all=!c.frets.includes(null),first=STRING_NAMES[6-c.frets.findIndex(f=>f!==null)]+' string';
+ const notes=fretted(c).map(n=>[n.string,n.fret,String(n.finger),'note']),muted=c.frets.flatMap((f,i)=>f===null?[STRING_NAMES[6-i]]:[]),first=STRING_NAMES[6-c.frets.findIndex(f=>f!==null)]+' string';
  add(c.lesson,'Guitar basics',c.name+' · '+c.id,'An open chord you can strum.',[
   ...notes.map((n,i)=>tap(['Tap the spot for finger '+n[2]+' in '+c.name+'.',c.name+': finger '+n[2]+' on the '+STRING_NAMES[n[0]]+' string, fret '+n[1],'Finger '+n[2]+' is your '+FINGERS[n[2]]+' finger.',notes.filter((_,j)=>j!==i),n])),
-  choice('Where does your strum start for '+c.name+'?',first,['Low E string','A string','D string'],c.name+': strum from the '+first,all?'All six strings belong to this chord.':'The low E string isn’t in this chord, so miss it out.')]);
+  choice('Where does your strum start for '+c.name+'?',first,['Low E string','A string','D string'],c.name+': strum from the '+first,!muted.length?'All six strings belong to this chord.':'Leave out the '+muted.join(' and ')+' '+(muted.length===1?'string.':'strings.'))]);
 }
+// First changes: rhythm and a first four-bar progression, after the open chord facts.
+add('count-beats','Guitar basics','Counting beats','Keep four even beats in each bar.',[
+ choice('How many beats are in a bar of 4/4?','4',['2','3','4','8'],'A bar of 4/4 has four beats','Count 1, 2, 3, 4, then start at 1 again.'),
+ choice('What comes after beat 4 in 4/4?','1',['1','2','4','5'],'After beat 4, return to beat 1','Beat 1 begins the next bar. Keep the same steady pulse.')
+]);
+add('up-strums','Guitar basics','Up strums','Keep your strumming hand moving between beats.',[
+ choice('When playing eighth notes, which direction is the numbered beat?','Down',['Down','Up'],'Strum down on each numbered beat','Down on 1, 2, 3, 4; your hand comes back up between them.'),
+ choice('When do you strum up in a down-up pattern?','On the &',['On the number','On the &','Only on beat 4'],'Strum up on the & between beats','Count 1 & 2 & 3 & 4 &. The up stroke lands halfway between two numbered beats.')
+]);
+add('first-progression-a','Guitar basics','Your first progression · A, D, E','Play four bars: A, D, E, A.',[
+ choice('Which chord follows the opening A in your four-bar progression?','D',['A','D','E'],'D follows the first A','Play A for four beats, then D for four.'),
+ choice('Which chord comes after D in your four-bar progression?','E',['A','D','E'],'E follows D','The four-bar order is A, D, E, A.'),
+ choice('Which chord finishes the four-bar progression you learned?','A',['A','D','E'],'The progression finishes on A','A major is home. Returning to A resolves the phrase.')
+]);
 export const LESSONS=Object.freeze(lessons);
 export const ITEMS=Object.freeze(items);
 export const GROUPS=Object.freeze([...new Set(LESSONS.map(l=>l.group))]);

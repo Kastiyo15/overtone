@@ -30,6 +30,7 @@ export function connectPlayer({run,onCommit=()=>{},onClose=()=>{}}={}){
   $('lesson-neck').hidden=!step.frets||step.kind==='choose'&&!step.marks;
   if(!$('lesson-neck').hidden)neck.render({frets:step.frets,marks,interactive:step.kind==='place'&&!complete,left,small:step.kind==='choose',label:'Guitar neck, frets '+step.frets[0]+' to '+step.frets.at(-1)});
   $('lesson-box').hidden=!step.box;if(step.box)drawChordBox($('lesson-box'),OPEN_CHORDS[step.box],{left});
+  const rhythm=$('lesson-rhythm');rhythm.hidden=!step.rhythm;rhythm.dataset.long=String((step.rhythm?.length||0)>5);rhythm.replaceChildren(...(step.rhythm||[]).map(cue=>el('span',cue)));
   $('lesson-legend').hidden=!lesson.legend||$('lesson-neck').hidden;if(lesson.legend)legend($('lesson-legend'),marks.map(m=>m.role));
   const choices=$('lesson-choices');choices.hidden=step.kind!=='choose';choices.dataset.many=String(step.choices?.length>6);choices.dataset.long=String(!!step.choices?.some(c=>c.length>5));
   choices.replaceChildren(...(step.kind==='choose'?step.choices:[]).map(value=>{const b=el('button',value);b.type='button';b.className='session-choice';b.setAttribute('aria-disabled',String(complete));if(complete&&value===step.answer)b.dataset.state='right';else if(value===picked)b.dataset.state='wrong';b.addEventListener('click',()=>answer(value));return b;}));

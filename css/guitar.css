@@ -18,3 +18,11 @@
 .box-host[data-pair=true]{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px;text-align:center;font-size:22px}
 #guitar-speed{margin-top:20px}
 @media(max-height:700px){#guitar-player .chord-box{width:min(100%,128px)}#guitar-speed{margin-top:8px}#guitar-speed .session-choice{min-height:44px}#guitar-player .guitar-now{margin-top:6px}#guitar-player .box-host{margin-top:4px}}
+
+.lesson-rhythm{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:24px 0;color:var(--ms-text)}
+.lesson-rhythm[hidden]{display:none}
+.lesson-rhythm span{display:grid;place-items:center;min-width:44px;min-height:52px;padding:8px;background:var(--ms-surface);font-size:clamp(18px,5vw,28px);font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lesson-rhythm[data-long=true] span{min-width:0;flex:1 0 19%}
+.guitar-beats[data-subdivisions="2"]{gap:7px}
+.guitar-beats[data-subdivisions="2"] i{width:auto;height:42px;flex:1;max-width:42px;display:grid;place-items:center;border-radius:6px;font-style:normal;font-size:clamp(14px,4vw,20px);color:var(--ms-text)}
+.guitar-beats[data-subdivisions="2"] i[data-on=true]{color:var(--ms-on-accent);background:var(--ms-accent);transform:none}

@@ -108,3 +108,11 @@ Retain a copy/commit of the full ZIP. Revert source via GitHub when needed, rebu
 - iPhone, installed PWA: Today shows Start above the navigation without scrolling. Run a full session with one thumb, including one wrong answer, then close another session halfway and check that Path kept the finished facts.
 - With existing progress: learned lessons still show as Learned, due facts appear in Warm up, and old quiz history, collections and XP remain under Path → More practice and Progress.
 - Open old links `#train` and `#progress`. Check the MySpace tile and widgets. Repeat left-handed, in light theme and offline.
+
+## First changes (v1.11.0, Batch 2)
+- On a disposable v1.10.0 profile with Unit 1 completed, export a backup, update and confirm Today recommends D major. Existing facts, XP, bests and review dates should be unchanged. The new Unit 2 should precede the original notes unit.
+- On Path complete D, A and E; compare the six-string chord boxes to the diagrams in docs/FIRST-CHANGES.md. Check left/right handed layout, muted string labels, fret taps, mistakes, help, independent recall and later review cards.
+- Complete Counting beats, Up strums and Your first progression. Verify the visible count/arrow strips and that recall doesn't display the four-bar answer. Repeat silently; no real guitar task should block reaching the notes unit.
+- In Guitar time before learning Up strums, verify no down-up drill appears; after learning it, verify four count-in beats followed by 1 & 2 & 3 & 4 & over four bars on one chord. Test 50/60/80 BPM, muted and audible, stop/restart, backgrounding, repeat and finish. In the first progression, verify A, D, E, A twice with one bar per chord and the correct chord diagram.
+- Play the one-minute changes drill and save a new A–D best. Verify an old Em–Am best survives export/restore. Repeat the same drill on the same day and verify no extra XP; skip Guitar time and finish through the silent game.
+- On real iPhone at small widths and in MySpace, check legible cue slots, one-thumb navigation, safe areas, mute switch, wake lock, offline launch and PWA update/reload. These device/browser checks are pending.

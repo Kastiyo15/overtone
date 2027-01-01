@@ -9,7 +9,7 @@ import {sound,midiAt} from '../sound.js';
 const $=id=>document.getElementById(id);
 const button=(text,cls='session-choice')=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;return b;};
 const BUZZ='Move each finger right up to the fret and press with the tip. Then pluck one string at a time.';
-export function connectGuitar({run,learned=()=>[],onReward=async()=>0,onBests=()=>{},openGame=()=>{}}={}){
+export function connectGuitar({run,skills=()=>({chords:[]}),onReward=async()=>0,onBests=()=>{},openGame=()=>{}}={}){
  const dialog=$('guitar-player');
  // phase: 'ask' (got your guitar?), 'ready', 'going', or 'after' a timed step.
  let steps=[],index=0,phase='ready',left=false,bpm=60,tip='',done=[],count=10,rows=[],began=0,ticked=0,ticker=null,lock=null,opener=null,drawn='';
@@ -27,18 +27,24 @@ export function connectGuitar({run,learned=()=>[],onReward=async()=>0,onBests=()
  function paint(){
   const s=step(),ms=performance.now()-began;
   if(s.kind==='changes'){$('guitar-now').textContent=Math.max(0,Math.ceil(S.CHANGE_SECONDS-ms/1000))+' s';return;}
-  const going=phase==='going',at=going?S.beatAt(ms,bpm,s.bars.length):{bar:0,beat:-1},bar=s.bars[Math.max(0,Math.min(at.bar,s.bars.length-1))],next=s.bars[at.bar+1];
-  const label=at.bar<0?'Ready: '+(at.beat+1):barName(bar)+(next&&at.beat>1&&barName(next)!==barName(bar)?' → '+barName(next):'');
+  const going=phase==='going',subdivisions=s.subdivisions||1,at=going?S.strokeAt(ms,bpm,s.bars.length,subdivisions):{bar:0,beat:-1,slot:-1},bar=s.bars[Math.max(0,Math.min(at.bar,s.bars.length-1))],next=s.bars[at.bar+1];
+  const label=at.bar<0?'Ready: '+(at.beat+1):barName(bar)+(subdivisions===2&&going?' · '+S.strokeCues(2)[at.slot]:'')+(next&&at.beat>1&&barName(next)!==barName(bar)?' → '+barName(next):'');
   if($('guitar-now').textContent!==label)$('guitar-now').textContent=label;
-  [...$('guitar-beats').children].forEach((dot,i)=>{dot.dataset.on=String(i===at.beat);});
+  [...$('guitar-beats').children].forEach((dot,i)=>{dot.dataset.on=String(i===at.slot);});
   if(bar.chord)box(bar.chord);
  }
  function frame(){
   const s=step(),ms=performance.now()-began;
   if(s.kind==='changes'){if(ms>=S.CHANGE_SECONDS*1000){stop();phase='after';sound.done();render(true);return;}paint();return;}
-  const total=S.COUNT_IN+s.bars.length*S.BEATS,gap=S.beatLength(bpm);
+  const subdivisions=s.subdivisions||1,total=S.COUNT_IN+s.bars.length*S.BEATS*subdivisions,gap=S.beatLength(bpm);
   // Clicks are booked slightly ahead on the audio clock, so a busy phone doesn't make them wobble.
-  while(ticked<total&&ticked*gap-ms<120){sound.tick(ticked%S.BEATS===0,Math.max(0,ticked*gap-ms)/1000);ticked++;}
+  while(ticked<total){
+   const countIn=ticked<S.COUNT_IN,slot=ticked-S.COUNT_IN,when=countIn?ticked*gap:(S.COUNT_IN+slot/subdivisions)*gap;
+   if(when-ms>=120)break;
+   // Skip stale clicks after a delayed frame rather than firing them all together.
+   if(when-ms>-gap/2) sound.tick(countIn?ticked===0:slot%(S.BEATS*subdivisions)===0,Math.max(0,when-ms)/1000);
+   ticked++;
+  }
   if(S.beatAt(ms,bpm,s.bars.length).over){stop();complete();phase='after';render(true);return;}
   paint();
  }
@@ -49,10 +55,10 @@ export function connectGuitar({run,learned=()=>[],onReward=async()=>0,onBests=()
   $('guitar-bar').max=Math.max(1,steps.length);$('guitar-bar').value=ask?0:index+(after?1:0);
   let title='Got your guitar?',text='Either one counts for today.',result='',detail='',go='Yes, Guitar time',other='No, silent game';
   if(s){
-   title=s.kind==='chord'?'Play '+OPEN_CHORDS[s.chord].name:s.kind==='beat'?(s.id==='open'?'Pick on the beat':'Strum on the beat'):TITLES[s.kind];
+   title=s.kind==='chord'?'Play '+OPEN_CHORDS[s.chord].name:s.kind==='beat'?(s.id==='open'?'Pick on the beat':s.id==='up-strums'?'Down-up strumming':s.id==='progression-a'?'Your progression in A':'Strum on the beat'):TITLES[s.kind];
    if(s.kind==='tune'){text='Tap a string, play the same one, and turn its peg until they match.';detail=sound.isOn()?'No sound? Check your phone’s mute switch.':'Sound is off. Tap the speaker at the top to hear the notes.';go='In tune';other='Skip';}
    if(s.kind==='chord'){text='Pluck the strings one at a time and listen to each.';result=tip;detail=tip?BUZZ:'Sore fingertips are normal at first. Rest if it really hurts.';go=tip?'Carry on':'It rings clearly';other=tip?'Skip':'Some strings buzz';}
-   if(s.kind==='beat'){text=after?'':s.id==='open'?'Four gentle picks on each string, thickest first.':'One strum down on every beat. Keep your hand moving, even if a chord is late.';result=after?'That’s the whole round':'';detail=after?'Go again a little faster, or carry on.':going?'':'You get four beats to get ready.';go=after?'Next':'Start';other=after?'Again':going?'Stop':'Skip';}
+   if(s.kind==='beat'){text=after?'':s.id==='open'?'Four gentle picks on each string, thickest first.':s.id==='up-strums'?'Down on the numbers, up on each &. Keep one chord and move your hand evenly.':s.id==='progression-a'?'A → D → E → A, twice. Play four downstrums per chord. Change on beat 1 and keep going.':'One strum down on every beat. Keep your hand moving, even if a chord is late.';result=after?'That’s the whole round':'';detail=after?'Go again a little faster, or carry on.':going?'':'You get four beats to get ready.';go=after?'Next':'Start';other=after?'Again':going?'Stop':'Skip';}
    if(s.kind==='changes'){const best=bestFor(S.changesId(s.pair));text=after?'How many changes did you make?':s.pair.join(' to ')+', strum once, then back. Each switch counts as one.';detail=after?'Aim for '+S.CHANGE_TARGET+' before adding more chords.':going?'Count in your head.':best===null?'Clean and slow beats fast and messy.':'Your best is '+best+'.';go=after?'Save':'Start';other=going?'Stop':'Skip';}
   }
   $('guitar-title').textContent=title;$('guitar-text').textContent=text;$('guitar-result').textContent=result;$('guitar-detail').textContent=detail;
@@ -61,6 +67,13 @@ export function connectGuitar({run,learned=()=>[],onReward=async()=>0,onBests=()
   show('guitar-strings',s?.kind==='tune');show('guitar-beats',going&&s.kind==='beat');show('guitar-speed',s?.kind==='beat'&&phase==='ready');
   show('guitar-now',!!s&&(s.kind==='beat'&&!after||s.kind==='changes'&&going));show('guitar-count',s?.kind==='changes'&&after);
   show('guitar-box',s?.kind==='chord'||s?.kind==='beat'&&!!s.bars[0].chord&&!after||s?.kind==='changes'&&!after);
+  if(s?.kind==='beat'){
+   const subdivisions=s.subdivisions||1,beats=$('guitar-beats');
+   if(beats.dataset.subdivisions!==String(subdivisions)){
+    beats.dataset.subdivisions=String(subdivisions);
+    beats.replaceChildren(...S.strokeCues(subdivisions).map(cue=>Object.assign(document.createElement('i'),{textContent:subdivisions===2?cue:''})));
+   }
+  }
   if(s?.kind==='chord'){box(s.chord);$('guitar-now').hidden=false;$('guitar-now').replaceChildren(hear);}
   else if(s&&(s.kind==='beat'||going))paint();
   if(s?.kind==='changes'&&!after)box(...s.pair);
@@ -73,11 +86,12 @@ export function connectGuitar({run,learned=()=>[],onReward=async()=>0,onBests=()
  function forward(){tip='';phase='ready';index++;if(index<steps.length){if(step().kind==='changes')count=bestFor(S.changesId(step().pair))??10;render(true);return;}finish();}
  function finish(){
   const chords=steps.filter(s=>s.kind==='chord'&&done.includes(s.id)).map(s=>s.chord);
+  if(done.includes('progression-a'))rows.unshift(['Progression','A · D · E · A']);if(done.includes('up-strums'))rows.unshift(['Rhythm','Down-up strumming']);
   if(chords.length)rows.unshift(['Chords played',chords.join(', ')]);if(done.includes('tune'))rows.unshift(['Guitar','Tuned']);
-  run.finish({title:done.length?'Guitar time done':'Skipped for now',step:done.length?'game':undefined,rows,note:learned().length?'':'Learn E minor on the Path and it will be waiting here next time.',again:{label:'Play again',run:()=>api.open()}});
+  run.finish({title:done.length?'Guitar time done':'Skipped for now',step:done.length?'game':undefined,rows,note:skills().chords.length?'':'Learn E minor on the Path and it will be waiting here next time.',again:{label:'Play again',run:()=>api.open()}});
   dialog.close();
  }
- function start(){steps=S.guitarSteps(learned());index=0;done=[];rows=[];tip='';phase='ready';run.begin();render(true);}
+ function start(){const current=skills();steps=S.guitarSteps(current.chords,current);index=0;done=[];rows=[];tip='';phase='ready';run.begin();render(true);}
  $('guitar-go').addEventListener('click',()=>{
   if(phase==='ask'){start();return;}
   const s=step();
