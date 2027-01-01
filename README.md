@@ -1,4 +1,6 @@
-# Overtone — One clear path (v1.9.0)
+# Overtone — One clear path (v1.9.1)
+
+v1.9.1 adds button press sounds.
 
 Today is three steps (lesson, flashcards, Name That Note), every activity shares one XP counter and finish screen, answers make sound, and Settings is a page. See docs/PLAY.md. Applies over v1.2.0 or later.
 

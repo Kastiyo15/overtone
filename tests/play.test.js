@@ -7,7 +7,7 @@ import {buildDeck,deckInfo,afterCard,groupOf,DECK_SIZE,NEW_SIZE} from '../js/car
 import {cardFor} from '../js/session/card.js';
 import * as G from '../js/games/engine.js';
 import {seedRewards,rewardStep,rewardGame,stepsDone,recalledToday,rewardDay,validRewards,XP} from '../js/rewards/model.js';
-import {createSound,pluckSamples,hertz,midiAt} from '../js/sound.js';
+import {createSound,pluckSamples,hertz,midiAt,pressSamples,pressKind} from '../js/sound.js';
 import {bestLine} from '../js/play/page.js';
 import {routeFromHash} from '../js/router.js';
 import {fakeDb} from './fake-db.js';
@@ -52,4 +52,11 @@ test('Play and Settings are pages, and every control the new screens use exists 
  assert(!/<dialog[^>]*id="settings"/.test(html));assert(html.includes('data-page="settings"'));
  for(const f of ['cards/player','play/page','rewards/run','games/player']){const js=await readFile(new URL('../js/'+f+'.js',import.meta.url),'utf8');for(const [,id] of js.matchAll(/\$\('([^'+]+)'\)/g))assert.equal(html.split('id="'+id+'"').length,2,id);}
  assert.equal(bestLine('name',{}),'Not played');assert.equal(bestLine('name',{'name:low':8,'name:low:sprint':21}),'Best 8 of 10');assert.equal(bestLine('hunt',{'hunt:calm:C':0,'hunt:timed:C':9}),'1 of 7 notes');
+});
+test('button presses are short and click-free, and answers never get a second sound',()=>{
+ for(const kind of ['main','tap','flip']){const s=pressSamples(kind,48000),peak=Math.max(...s.map(Math.abs));assert(s.length<48000*.16);assert(peak>.1&&peak<=1,kind+peak);assert(Math.abs(s[0])<.01&&Math.abs(s.at(-1))<.01);}
+ const control=(hits,o={})=>{const c={disabled:false,dataset:{},getAttribute:()=>o.off?'true':null,matches:q=>q.split(',').some(s=>hits.includes(s)),closest:q=>q.startsWith('button')?c:o.options&&q==='.game-options'?{}:null};return {closest:()=>c};};
+ assert.equal(pressKind(control(['.ms-button--primary'])),'main');assert.equal(pressKind(control([])),'tap');assert.equal(pressKind(control(['#cards-turn','.ms-button--primary'])),'flip');
+ for(const quiet of ['.neck-cell','.session-choice','#cards-got','[data-sound]'])assert.equal(pressKind(control([quiet])),null);
+ assert.equal(pressKind(control(['.session-choice'],{options:true})),'tap');assert.equal(pressKind(control([],{off:true})),null);assert.equal(pressKind({closest:()=>null}),null);
 });

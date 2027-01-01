@@ -7,6 +7,8 @@
 - **Sound:** right answers play the real note, or strum the finished chord. A mute button sits in every activity.
 - **Settings:** a page at `#settings`, not a dialog.
 
+- **Button presses (v1.9.1):** main buttons thock, smaller controls tick, cards swish. Answers keep only their own sound.
+
 ## Code
 - `js/sound.js` plucked-string sounds, no audio files. `js/rewards/run.js` XP counter and finish screen.
 - `js/cards/` flashcard deck (pure) and player. `js/play/page.js` the Play tab. Name That Note rules are in `js/games/engine.js`.

@@ -13,6 +13,29 @@ export function pluckSamples(midi,rate,seconds=1.1){
  // Playing at this speed corrects the rounding of the delay line, so the note is in tune.
  return {samples:out,speed:hertz(midi)*(period+.5)/rate};
 }
+// Button presses: a low body and a brief bright edge, like a well-made switch. Short enough never to blur together.
+const PRESS={main:{from:330,to:150,body:.075,edge:.5,level:.8},tap:{from:620,to:340,body:.032,edge:.4,level:.5},flip:{from:240,to:430,body:.07,edge:.7,level:.5}};
+export function pressSamples(kind,rate){
+ const p=PRESS[kind],out=new Float32Array(Math.floor(rate*p.body*2));let seed=4711,phase=0,low=0;
+ for(let i=0;i<out.length;i++){
+  const t=i/rate,glide=Math.min(1,t/p.body);phase+=2*Math.PI*(p.from+(p.to-p.from)*glide)/rate;
+  seed=(seed*16807)%2147483647;low=low*.6+(seed/1073741823.5-1)*.4;
+  // A flip has a soft brush of air; a press has a crisp 3 ms edge.
+  const air=kind==='flip'?Math.sin(Math.PI*Math.min(1,t/(p.body*1.4)))*.45:Math.exp(-t/.003);
+  const start=Math.min(1,t/.0008),end=Math.min(1,(out.length-1-i)/(rate*.006));
+  out[i]=(Math.sin(phase)*Math.exp(-t/(p.body*.33))*(1-p.edge*.4)+low*air*p.edge)*start*end*p.level;
+ }
+ return out;
+}
+// Which press sound a tapped control makes, or null where an answer already has its own sound.
+export function pressKind(target){
+ const c=target?.closest?.('button,a[href],summary,select,input[type=checkbox],#cards-flip');
+ if(!c||c.disabled||c.getAttribute('aria-disabled')==='true')return null;
+ if(c.matches('#cards-flip'))return c.dataset.flipped==='true'?null:'flip';
+ if(c.matches('#cards-turn'))return 'flip';
+ if(c.matches('.neck-cell,[data-sound],#cards-got,#cards-missed,#session-help,#pr-submit,#ear-play,#ex-play-note')||c.matches('.session-choice')&&!c.closest('.game-options'))return null;
+ return c.matches('.ms-button--primary,.play-deck,.today-step,.path-lesson')?'main':'tap';
+}
 export function createSound(scope=globalThis){
  let on=false,ctx=null,master=null;const cache=new Map(),Context=()=>scope.AudioContext||scope.webkitAudioContext;
  // Browsers only start audio from a tap, so this runs on every tap until audio is going.
@@ -27,6 +50,11 @@ export function createSound(scope=globalThis){
    if(ctx.state!=='running')ctx.resume()?.catch?.(()=>{});
   }catch{ctx=null;}
  }
+ function strike(kind){
+  const key='press:'+kind;let buffer=cache.get(key);
+  if(!buffer){const s=pressSamples(kind,ctx.sampleRate);buffer=ctx.createBuffer(1,s.length,ctx.sampleRate);buffer.getChannelData(0).set(s);cache.set(key,buffer);}
+  const source=ctx.createBufferSource();source.buffer=buffer;source.connect(master);source.start();source.onended=()=>source.disconnect();
+ }
  const ready=()=>on&&ctx&&ctx.state==='running';
  function pluck(midi,delay=0,level=.5){
   let entry=cache.get(midi);
@@ -38,6 +66,11 @@ export function createSound(scope=globalThis){
  const run=(notes,gap,level)=>notes.forEach((n,i)=>pluck(n,i*gap,level));
  return {
   unlock,setOn(v){on=!!v;if(!on&&ctx?.state==='running')ctx.suspend?.()?.catch?.(()=>{});},isOn:()=>on,
+  // The very first tap also starts audio, so its sound waits a moment for that.
+  press(kind){
+   if(!kind||!on||!ctx)return false;if(ready())return play(()=>strike(kind));
+   const asked=Date.now();ctx.resume?.()?.then?.(()=>{if(Date.now()-asked<250)play(()=>strike(kind));}).catch?.(()=>{});return false;
+  },
   // One correct tap among several still to find.
   note:midi=>play(()=>pluck(midi)),
   // A finished answer: the note, its fifth and its octave. Without a note, a run of right answers climbs.

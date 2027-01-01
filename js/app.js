@@ -8,7 +8,7 @@ import {saveGameReward,syncBests,saveStep} from './rewards/store.js';
 import {connectRun} from './rewards/run.js';
 import {connectCards} from './cards/player.js';
 import {connectPlay} from './play/page.js';
-import {sound} from './sound.js';
+import {sound,pressKind} from './sound.js';
 import {ITEMS} from './curriculum/catalog.js';
 import { connectEar } from './release/ear.js';
 import { connectWidgets } from './release/widgets.js';
@@ -127,6 +127,7 @@ function paintSound(on){
 }
 for(const b of document.querySelectorAll('[data-sound]'))b.addEventListener('click',async()=>{const silent=!state?.settings.silent;if(await edit({type:'setting',key:'silent',value:silent})&&!silent){sound.unlock();setTimeout(()=>sound.right(),60);}});
 for(const type of ['pointerdown','click','keydown'])document.addEventListener(type,()=>sound.unlock(),true);
+document.addEventListener('click',e=>{if(e.isTrusted)sound.press(pressKind(e.target));},true);
 // Sound was off by default before v1.9. Turn it on once; after that the saved choice always stands.
 const SOUND_KEY='myspace.app.overtone.sound-on.v1';
 async function introduceSound(){try{if(localStorage.getItem(SOUND_KEY))return;if(!state)return;if(!state.settings.silent||await edit({type:'setting',key:'silent',value:false}))localStorage.setItem(SOUND_KEY,'1');}catch{}}
