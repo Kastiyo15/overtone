@@ -57,12 +57,12 @@ export function gradeCard(c,rating,at,expectedRevision){
  if(!validCard(next))throw Error('Invalid review schedule.');return next;
 }
 // Immutable review event for future statistics, separate from objective practice attempts.
-export function reviewEvent(before,after,rating,at){
- const event={schemaVersion:VERSION,cardKey:before.key,topic:before.topic,rating,ratedAt:at,cardRevision:after.revision,intervalMs:after.intervalMs,dueAt:after.dueAt};
+export function reviewEvent(before,after,rating,at,elapsedMs=0){
+ const event={schemaVersion:VERSION,cardKey:before.key,topic:before.topic,rating,ratedAt:at,elapsedMs,cardRevision:after.revision,intervalMs:after.intervalMs,dueAt:after.dueAt};
  if(!validReviewEvent(event))throw Error('Invalid review event.');return event;
 }
 export function validReviewEvent(e){
- return plain(e)&&e.schemaVersion===VERSION&&string(e.cardKey,4096)&&TOPIC_IDS.includes(e.topic)&&RATINGS.includes(e.rating)&&time(e.ratedAt)&&int(e.cardRevision)&&e.cardRevision>0&&int(e.intervalMs)&&e.intervalMs<=MAX&&time(e.dueAt)&&e.dueAt===e.ratedAt+e.intervalMs;
+ return plain(e)&&e.schemaVersion===VERSION&&string(e.cardKey,4096)&&TOPIC_IDS.includes(e.topic)&&RATINGS.includes(e.rating)&&time(e.ratedAt)&&(e.elapsedMs===undefined||int(e.elapsedMs)&&e.elapsedMs<=86400000)&&int(e.cardRevision)&&e.cardRevision>0&&int(e.intervalMs)&&e.intervalMs<=MAX&&time(e.dueAt)&&e.dueAt===e.ratedAt+e.intervalMs;
 }
 export function evidenceFor(q,session,a){
  return {key:cardSpec(q,session.config).key,at:Date.parse(a.answeredAt),unaided:a.outcome==='correct'&&!a.hinted,outcome:a.outcome,hinted:a.hinted,difficulty:session.config.difficulty};

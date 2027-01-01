@@ -48,3 +48,9 @@ test('GTR-6 learning assets are cached under the app scope',async()=>{
   const url=f.scope+path;assert(f.added.includes(url),path+' not cached');assert.equal((await f.fetch(url)).cached,true);
  }
 });
+test('GTR-7 engagement assets are cached under the app scope',async()=>{
+ const f=fixture();await f.lifecycle('install');
+ for(const path of ['js/engagement/model.js','js/engagement/store.js','js/engagement/controller.js','css/engagement.css']){
+  const url=f.scope+path;assert(f.added.includes(url),path+' not cached');assert.equal((await f.fetch(url)).cached,true);
+ }
+});

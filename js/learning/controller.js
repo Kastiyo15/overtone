@@ -4,9 +4,17 @@ import {syncLearning,saveRating} from './store.js';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const $=id=>document.getElementById(id);
 const title=s=>s[0].toUpperCase()+s.slice(1);
-export function connectLearning({applyPractice}){
+export function connectLearning({applyPractice,onCommit=()=>{}}){
  let db=null,data=null,busy=false,refreshing=false,pending=false,queue=[],current=null,revealed=false,reviewed=0,initial=0,channel=null,timer=null,route='',failed=false;
  for(const topic of TOPIC_IDS){const o=el('option',TOPICS[topic]);o.value=topic;$('lr-topic').append(o);}
+ let clockKey='',elapsed=0,since=null;
+ function syncClock(){
+  if(since!==null){elapsed+=Math.max(0,performance.now()-since);since=null;}
+  const key=current?current.key+':'+current.revision:'';
+  if(key!==clockKey){clockKey=key;elapsed=0;}
+  if(key&&route==='learn'&&!document.hidden&&!busy&&!refreshing&&!failed)since=performance.now();
+ }
+ function elapsedNow(){return Math.round(Math.min(86400000,elapsed+(since===null?0:Math.max(0,performance.now()-since))));}
  const report=s=>{$('lr-status').textContent=s;};
  function reviewCounts(){
   const now=Date.now(),all=dueCards(data?.cards||[],now),filtered=dueCards(data?.cards||[],now,$('lr-topic').value);
@@ -63,7 +71,7 @@ export function connectLearning({applyPractice}){
    $('lr-train-reason').textContent=rec.reason;$('lr-train-recommend').disabled=!loaded||busy||refreshing;
    skillList($('lr-skills'),summaries);
   }else{$('lr-recommend-title').textContent='—';$('lr-recommend-reason').textContent='Learning data unavailable.';$('lr-recommend-button').disabled=true;$('lr-train-reason').textContent='Learning data unavailable.';$('lr-train-recommend').disabled=true;$('lr-skills').replaceChildren();}
-  renderCard();scheduleRefresh();
+  renderCard();scheduleRefresh();syncClock();
  }
  function advance(focus=false){
   current=null;revealed=false;
@@ -87,11 +95,11 @@ export function connectLearning({applyPractice}){
  }
  async function rate(rating){
   if(!db||!current||!revealed||busy||refreshing||failed)return;
-  const snapshot=current;busy=true;render();report('Saving review…');
+  const snapshot=current,measured=elapsedNow();busy=true;render();report('Saving review…');
   try{
-   const next=await saveRating(db,snapshot.key,rating,Date.now(),snapshot.revision);
+   const next=await saveRating(db,snapshot.key,rating,Date.now(),snapshot.revision,measured);
    data={...data,cards:data.cards.map(c=>c.key===next.key?next:c)};
-   reviewed++;report('Saved · next review in '+intervalLabel(next.intervalMs)+'.');
+   reviewed++;try{onCommit();}catch{}report('Saved · next review in '+intervalLabel(next.intervalMs)+'.');
    try{channel?.postMessage('learning-changed');}catch{}
    advance();
   }catch(e){report(e.message||'Review could not be saved.');revealed=false;}
@@ -108,9 +116,9 @@ export function connectLearning({applyPractice}){
  $('lr-topic').addEventListener('change',render);$('lr-starter').addEventListener('click',()=>refresh({starter:true}));
  const useRec=()=>{if(data&&!failed)applyPractice(recommendation(data.meta));};
  $('lr-recommend-button').addEventListener('click',useRec);$('lr-train-recommend').addEventListener('click',useRec);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();else clearTimeout(timer);});
+ document.addEventListener('visibilitychange',()=>{syncClock();if(!document.hidden)refresh();else clearTimeout(timer);});
  window.addEventListener('focus',()=>refresh());
  render();
- return {setDb(value){db=value;if(db&&'BroadcastChannel' in window&&!channel){channel=new BroadcastChannel('myspace-app-overtone-learning');channel.onmessage=()=>refresh();}if(db)refresh();else{failed=true;render();report('Local learning storage unavailable.');}},
-  route(value){route=value;if(['home','learn','train','progress'].includes(value))refresh();},practiceChanged(){refresh();}};
+ return {setDb(value){db=value;if(db&&'BroadcastChannel' in window&&!channel){channel=new BroadcastChannel('myspace-app-overtone-learning');channel.onmessage=()=>{refresh();onCommit();};}if(db)refresh();else{failed=true;render();report('Local learning storage unavailable.');}},
+  route(value){route=value;syncClock();if(['home','learn','train','progress'].includes(value))refresh();},practiceChanged(){refresh();}};
 }

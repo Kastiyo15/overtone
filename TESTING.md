@@ -1,4 +1,4 @@
-# GTR-6 acceptance checklist
+# GTR-7 acceptance checklist
 ## Automated verification
 - npm run check: deterministic assets, app manifest and offline fingerprint.
 - npm test: manifest, settings defaults/validation, backup privacy and stale restores, route allowlist, viewer validation, transaction doubles, service-worker scope and request allowlist.
@@ -41,3 +41,13 @@ Retain a copy/commit of the full ZIP. Revert source via GitHub when needed, rebu
 - Test recommendations from Home, Train and Progress. They configure topic and difficulty, not auto-start. A saved active practice session is never discarded.
 - Check the 320/390px mobile layout, dark/light/system, keyboard and screen reader, reduced motion, PWA offline review and persistence after reconnect. With synthetic corrupt data or storage failure, confirm no prior records are overwritten and errors are visible.
 - Preferences export still excludes practice and review data. Keep the existing local storage and close older tabs when updating.
+
+
+## GTR-7 engagement acceptance (browser pending)
+- Upgrade a disposable GTR-6 profile with existing practice/reviews. Confirm historical XP, completed sessions, streaks and achievements reflect stored activity. On a fresh profile, 0 XP and level 1 are valid, with accuracy unmeasured.
+- Answer correctly, incorrectly, with a hint, and skip. Check XP for each distinct task per day (10/2/5/0); repeat a task, refresh, pause, resume and finish the session. Verify no inflated or duplicate rewards. Review a due card and observe +3 XP once for that card/day.
+- Start the daily challenge. It configures a normal foundation practice session with all strings, frets 0–12, 10 questions. The challenge advances only for distinct unaided correct questions of the selected topic, including those from ordinary practice. Confirm an active session is preserved. Five distinct correct answers earn 25 XP once.
+- Five distinct answered questions or rated flashcards qualify a streak day, irrespective of topic. A skipped question or repeated identical card cannot independently qualify another day. Verify yesterday's streak remains live until today ends; local midnight updates challenge and date strip. Use synthetic clock/date fixtures rather than modifying production data.
+- Test daily goal preference 5/10/15/20 minutes. Time excludes hidden/pause periods and is capped per submitted question/rated review at two minutes. Unsubmitted time is not persisted; older GTR-6 reviews have unknown duration and contribute zero time. Change the goal and verify existing activity remains unchanged.
+- Confirm Progress lifetime stats, 14-day daily study chart and achievement progress update after committed activity. Test focus, reduced motion, mobile 320/390px, actual iPhone PWA and embed. Test two tabs and offline reload; no duplicate XP should occur.
+- The settings export still excludes practice/review data; engagement data is recalculated from source records. No MySpace live widget or cloud sync is enabled.

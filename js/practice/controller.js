@@ -128,7 +128,7 @@ export function connectPractice(root,progress,{onCommit=()=>{}}={}){
    try{recent=await readRecent(db);}catch{}
    try{channel?.postMessage('practice-committed');}catch{}
    report('Saved on this device.');
-   if(result.results.length>(previous?.id===result.id?previous.results.length:0))try{onCommit();}catch{}
+   if(result.results.length>(previous?.id===result.id?previous.results.length:0)||result.phase==='complete'||result.phase==='ended')try{onCommit();}catch{}
   }catch(e){report(e.message||'Practice could not be saved.');}
   finally{busy=false;render();await refresh();}
  }
@@ -156,10 +156,10 @@ export function connectPractice(root,progress,{onCommit=()=>{}}={}){
  $('pr-again').addEventListener('click',()=>{screen='setup';finished=null;render();});
  document.addEventListener('visibilitychange',()=>{syncClock();if(!document.hidden)refresh();});window.addEventListener('focus',refresh);
  render();
- return {recommend({topic,difficulty}){
+ return {recommend({topic,difficulty,challenge=false}){
   if(!Object.hasOwn(TOPICS,topic)||!['foundation','developing','advanced'].includes(difficulty))return;
   if(active){report('Resume or end your current session before starting a new recommendation.');return;}
-  screen='setup';finished=null;$('pr-topic').value=topic;$('pr-difficulty').value=difficulty;render();report('Recommended practice selected. Adjust the settings or start.');
+  screen='setup';finished=null;$('pr-topic').value=topic;$('pr-difficulty').value=difficulty;if(challenge){$('pr-count').value='10';$('pr-strings').value='all';$('pr-min').value='0';$('pr-max').value=String(Math.min(12,guitar.fretCount));}render();report(challenge?'Daily challenge selected. Complete five distinct questions without hints.':'Recommended practice selected. Adjust the settings or start.');
  },setDb(value){db=value;if(!db)report('Local storage unavailable. Practice cannot be saved.');if(db&&'BroadcastChannel' in window&&!channel){channel=new BroadcastChannel('myspace-app-overtone-practice');channel.onmessage=()=>{refresh();onCommit();};}render();refresh();},
   setGuitar(s){if(s.fretCount!==guitar.fretCount||s.orientation!==guitar.orientation){const changed=s.fretCount!==guitar.fretCount;guitar={fretCount:s.fretCount,orientation:s.orientation};if(changed)configureFrets();if(screen==='session')renderQuestion();}},
   route(route){currentRoute=route;syncClock();if(route==='train'||route==='progress'){render();refresh();}}};

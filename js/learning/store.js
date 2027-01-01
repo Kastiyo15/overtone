@@ -56,13 +56,13 @@ export function syncLearning(db,{starter=false,at=Date.now()}={}){
   sr.onsuccess=rr.onsuccess=kr.onsuccess=finish;
  });
 }
-export function saveRating(db,key,rating,at,revision){
+export function saveRating(db,key,rating,at,revision,elapsedMs=0){
  return transact(db,['reviews'],'readwrite',(tx,done,fail)=>{
   const store=tx.objectStore('reviews'),request=store.get(cardKey(key));
   request.onsuccess=()=>{try{
    if(!validCard(request.result))throw invalid();
    const next=gradeCard(request.result,rating,at,revision);
-   const event=reviewEvent(request.result,next,rating,at);store.add(event,eventKey(event));store.put(next,cardKey(key));done(next);
+   const event=reviewEvent(request.result,next,rating,at,elapsedMs);store.add(event,eventKey(event));store.put(next,cardKey(key));done(next);
   }catch(e){fail(e);}};
  });
 }
