@@ -1,0 +1,19 @@
+# REF-5–7 · Teaching, games and adaptive review (v1.2.0)
+
+Apply over REF-3/4 v1.1.0. Graphite & Citron/Studio Modern remains the approved identity. No settings or user data are included in this patch.
+
+## REF-5: interactive teaching
+57 lessons and 179 facts (26 lessons and 78 facts added). New lessons cover accidentals on the D/G/B/high E strings, more major/minor triads and B diminished, D/F major, E natural minor, A minor and C major pentatonic, the remaining G major key chords and D/F major diatonic triads. Original IDs and all saved stages remain unchanged. Existing shape/CAGED/mode/inversion material remains in Explore rather than claiming that the expanded beginner curriculum teaches every advanced topic.
+
+Triad, scale and key cards show degree-labelled slots, highlight the target, and hide other answers during unaided recall. Guided steps reveal the relationship; scale diagrams show interval distances. Reverse fret recall uses a direct accessible fret selector with fret markers and left-handed ordering. Independent choices have a wider answer bank than guided steps. A Show answer action records a miss and returns the fact to guided practice; it never awards independent credit. Today resumes an already introduced lesson (missed facts first).
+
+## REF-6: learning games
+Fret Hunt, Triad Builder, Scale Ladder, Key Match and Interval Steps select a recommended group or a specific lesson. Each round contains a small set of facts and starts by teaching unseen ones. The deck cycles each fact through introduction, guidance and independent response; wrong answers return to guidance. The appropriate fret, degree or key diagram is used for each topic. Independent correct runs build a session-only recall combo, with no timer or pressure. Early replay of already recalled, not-yet-due facts is available from a selected completed lesson; it does not advance the review schedule, study time or mastery. Rounds stop after 30 actions or all facts are finished; any completed learning steps are already saved. Legacy games remain under Classic quiz challenges and use the original scores and sessions. Learning game combo/round statistics are transient pending gamification refinements.
+
+## REF-7: adaptive flashcards
+The primary deck selects due facts first, then introduced but unfinished facts (missed ones first). Choose a topic, review/repair up to five facts or explicitly learn up to four new ones. Independent cards begin without visible answer choices; choose I have an answer to verify the recall against a note/fret bank, or Show answer to relearn. Same stage, due date and miss count as Learn and Games. No separate duplicate curriculum deck or self-rating that can incorrectly advance mastery. The Progress tab shows recalled and spaced-confirmed facts by group. The optional local MySpace review widget sums due quiz cards and due curriculum facts, excluding not-yet-due and guided repairs.
+
+Legacy quiz cards and custom collections retain their original scheduler and data under a collapsed section. Opening that section pauses the adaptive activity, and closing it resumes it. Lesson/game/adaptive-card time is recorded on eligible saved steps only. XP, achievements and streak rules remain unchanged from v1.1.0; early replay and transient round scores do not grant XP. A round can be abandoned or superseded by another view; saved steps persist and unfinished rounds are rebuilt from the same facts. Concurrent changes close stale study rounds rather than overwriting progress.
+
+## Compatibility and checks
+The existing curriculum:v1 record, revision checks, backup format and original fact IDs are unchanged; older v1.1 backups import into v1.2. Backups containing newly added facts should be restored using v1.2 or newer, not v1.1. No native browser/PWA/iPhone/cloud testing is claimed; automated theory, state, storage and controller adapter tests plus production shell checks are included.

@@ -14,7 +14,14 @@ const unseen=()=>({stage:0,attempts:0,correct:0,misses:0,reviews:0,lastAt:0,dueA
 export const itemProgress=(s,id)=>Object.hasOwn(s.items,id)?s.items[id]:unseen();
 export function lessonProgress(s,lesson){const records=lesson.items.map(id=>itemProgress(s,id));return {total:records.length,recalled:records.filter(r=>r.stage>=3).length,retained:records.filter(r=>r.stage===4).length,started:records.some(r=>r.stage>0),complete:records.every(r=>r.stage>=3)};}
 export function dueItems(s,now=Date.now()){return Object.keys(s.items).filter(id=>s.items[id].stage>=3&&s.items[id].dueAt<=now).sort((a,b)=>s.items[a].dueAt-s.items[b].dueAt||a.localeCompare(b));}
-export function recommend(s){return LESSONS.find(l=>!lessonProgress(s,l).complete)||null;}
+export function recommend(s){
+ const incomplete=LESSONS.filter(l=>!lessonProgress(s,l).complete);
+ // Resume work already introduced; prioritise repairing a missed fact rather than
+ // abandoning an independently chosen lesson for the first course in the list.
+ const started=incomplete.map(l=>({l,rows:l.items.map(id=>itemProgress(s,id)).filter(p=>p.stage===1||p.stage===2)})).filter(v=>v.rows.length);
+ started.sort((a,b)=>Number(b.rows.some(p=>p.misses>0))-Number(a.rows.some(p=>p.misses>0))||Math.max(...b.rows.map(p=>p.lastAt))-Math.max(...a.rows.map(p=>p.lastAt)));
+ return started[0]?.l||incomplete[0]||null;
+}
 export function nextItem(s,lessonId,now=Date.now()){
  const lesson=lessonById(lessonId);if(!lesson)return null;
  const pending=lesson.items.filter(id=>itemProgress(s,id).stage<3).sort((a,b)=>itemProgress(s,a).stage-itemProgress(s,b).stage||itemProgress(s,a).lastAt-itemProgress(s,b).lastAt);
@@ -29,7 +36,7 @@ export function questionFor(itemId,progress,now=Date.now()){
  const reverse=item.kind==='fret'&&!item.openOnly&&(stage==='recall'||stage==='review'&&progress.reviews%2===1);
  const answer=reverse?String(item.fret):item.answer,prompt=reverse?'Find '+showNote(item.answer)+' on the '+STRING_NAMES[item.string]+' string.':item.prompt;
  let choices=reverse?Array.from({length:13},(_,i)=>String(i)):[...new Set([item.answer,...item.options])];
- if(!reverse){const rng=seeded(hash(itemId+'-distractors-'+progress.attempts));choices=[answer,...shuffle(choices.filter(v=>v!==answer),rng).slice(0,3)];}
+ if(!reverse&&(stage==='discover'||stage==='guided')){const rng=seeded(hash(itemId+'-distractors-'+progress.attempts));choices=[answer,...shuffle(choices.filter(v=>v!==answer),rng).slice(0,3)];}
  const options=reverse?choices:shuffle(choices,seeded(hash(itemId+'-'+stage+'-'+progress.attempts)));
  return {stage,answer,prompt,options,reverse};
 }
@@ -41,8 +48,8 @@ export function applyCourse(s,action){
  const q=questionFor(action.id,old,action.at);if(!q)throw Error('This fact is not due yet.');
  const next={...old,lastAt:action.at};
  if(action.type==='introduce'&&q.stage==='discover'){next.stage=1;}
- else if(action.type==='answer'&&q.stage!=='discover'&&q.options.includes(action.answer)){
-  next.attempts++;const correct=action.answer===q.answer;
+ else if(q.stage!=='discover'&&(action.type==='hint'||action.type==='answer'&&q.options.includes(action.answer))){
+  next.attempts++;const correct=action.type==='answer'&&action.answer===q.answer;
   if(correct){
    next.correct++;
    if(q.stage==='guided'){next.stage=2;next.dueAt=0;}

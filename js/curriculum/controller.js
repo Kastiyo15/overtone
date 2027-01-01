@@ -1,3 +1,4 @@
+import {structureDiagram,fretChoices} from './visual.js';
 import {LESSONS,GROUPS,ITEMS,lessonById,showNote,noteAt,STRING_NAMES} from './catalog.js';
 import {courseSummary,lessonProgress,recommend,dueItems,nextItem,itemProgress,questionFor} from './model.js';
 import {readCourse,saveCourse} from './store.js';
@@ -21,7 +22,7 @@ function renderDiagram(host,lesson,{reveal=true,item=null,q=null,left=false}={})
  }
  host.append(figure);
 }
-export function connectCurriculum({openLearn,onCommit=()=>{}}){
+export function connectCurriculum({openLearn,openReview,onCommit=()=>{}}){
  let db=null,state=null,lessonId=null,mode='lesson',repairId=null,feedback=null,busy=false,loading=false,pending=false,failed=false,selected=null,left=false,route='home',channel=null,dueTimer=null,clockKey='',elapsed=0,since=null;
  function syncClock(){if(since!==null){elapsed+=Math.max(0,performance.now()-since);since=null;}const id=currentId(),key=id&&!feedback?id+':'+itemProgress(state,id).stage:'';if(key!==clockKey){clockKey=key;elapsed=0;}if(key&&route==='learn'&&!document.hidden&&!busy&&!failed)since=performance.now();}
  function say(s){$('course-status').textContent=s;}
@@ -41,9 +42,11 @@ export function connectCurriculum({openLearn,onCommit=()=>{}}){
   if(!loaded){$('course-home-title').textContent=failed?'Learning unavailable':'Your next lesson';$('course-home-copy').textContent=failed?'Saved progress has not been changed.':'Opening your learning progress…';$('course-home-progress').textContent='—';$('course-home-due').textContent='—';$('course-progress-summary').textContent='Learning progress unavailable.';$('course-content').hidden=true;return;}
   $('course-content').hidden=false;const sum=courseSummary(state),rec=recommend(state);
   $('course-home-title').textContent=rec?rec.title:'Build lasting recall';$('course-home-copy').textContent=rec?rec.description:'You have recalled every fact in the current curriculum. Revisit due facts to strengthen retention.';
-  $('course-home-progress').textContent=sum.completed+' of '+sum.lessons+' lessons recalled';$('course-home-due').textContent=sum.due+' due';$('course-home-start').textContent=rec?'Continue learning':'Review learning';button.disabled=busy||!rec&&!sum.due;review.disabled=busy||!sum.due;$('course-review').disabled=busy||!sum.due;
+  $('course-home-progress').textContent=sum.completed+' of '+sum.lessons+' lessons recalled';$('course-home-due').textContent=sum.due+' due';$('course-home-start').textContent=rec?'Continue learning':'Review learning';button.disabled=busy||!rec&&!sum.due;review.disabled=busy||!sum.due&&!Object.values(state.items).some(p=>p.stage<3);$('course-review').disabled=busy||!sum.due;
   $('course-progress-summary').textContent=sum.learned+' / '+sum.total+' facts recalled · '+sum.retained+' confirmed by spaced review';
   $('course-progress-bar').max=sum.total;$('course-progress-bar').value=sum.learned;
+  const groups=$('course-group-progress');groups.replaceChildren();
+  for(const group of GROUPS){const ids=LESSONS.filter(l=>l.group===group).flatMap(l=>l.items),recalled=ids.filter(id=>itemProgress(state,id).stage>=3).length,retained=ids.filter(id=>itemProgress(state,id).stage===4).length,row=el('div',undefined,'study-group-row'),bar=el('progress');bar.max=ids.length;bar.value=recalled;bar.setAttribute('aria-label',group+' recalled facts');row.append(el('strong',group),bar,el('small',recalled+'/'+ids.length+' recalled · '+retained+' retained','muted'));groups.append(row);}
   renderDiagram($('course-home-diagram'),rec||LESSONS[0],{left});
   if(!lessonId)lessonId=rec?.id||LESSONS.at(-1).id;
   const id=feedback?.id||currentId(),item=id?ITEMS[id]:null,lesson=item?lessonById(item.lesson):lessonById(lessonId),p=item?itemProgress(state,id):null,q=feedback?.q||(item?questionFor(id,p):null);
@@ -57,12 +60,15 @@ export function connectCurriculum({openLearn,onCommit=()=>{}}){
   const reveal=q.stage==='discover'||q.stage==='guided'||!!feedback;
   $('course-stage').textContent=stageNames[q.stage];$('course-prompt').textContent=q.stage==='discover'?(item.kind==='fret'?'Remember this note':'Learn the relationship'):q.prompt;
   $('course-explain').hidden=!reveal;$('course-explain').textContent=reveal?showNote(item.explain):'';
-  renderDiagram($('course-visual'),lesson,{reveal,item,q,left});
+  if(!structureDiagram($('course-visual'),item,{reveal,selected}))renderDiagram($('course-visual'),lesson,{reveal,item,q,left});
   $('course-answer').hidden=q.stage==='discover'||!!feedback;$('course-choices').replaceChildren();
   if(q.stage!=='discover'&&!feedback){
    $('course-choices').classList.toggle('course-fret-choices',q.reverse);
-   for(const option of q.options){const b=el('button',showNote(option),'course-choice');b.type='button';b.disabled=busy;b.setAttribute('aria-pressed',String(selected===option));b.addEventListener('click',()=>{selected=option;for(const c of $('course-choices').children)c.setAttribute('aria-pressed',String(c===b));$('course-check').disabled=false;});$('course-choices').append(b);}
+   const choose=option=>{selected=option;render();$('course-choices').querySelector?.('[aria-pressed=true]')?.focus({preventScroll:true});};
+   if(q.reverse)fretChoices($('course-choices'),item,q,{left,selected,disabled:busy,onSelect:choose});
+   else for(const option of q.options){const b=el('button',showNote(option),'course-choice');b.type='button';b.disabled=busy;b.setAttribute('aria-pressed',String(selected===option));b.addEventListener('click',()=>{selected=option;for(const c of $('course-choices').children)c.setAttribute('aria-pressed',String(c===b));structureDiagram($('course-visual'),item,{reveal,selected});$('course-check').disabled=false;});$('course-choices').append(b);}
   }
+  $('course-hint').hidden=!!feedback||!['recall','review'].includes(q.stage);$('course-hint').disabled=busy;
   $('course-check').hidden=q.stage==='discover'||!!feedback;$('course-check').disabled=busy||selected===null;
   $('course-continue').hidden=q.stage!=='discover'&&!feedback;$('course-continue').disabled=busy;$('course-continue').textContent=feedback?'Continue': 'Got it';
   $('course-feedback').hidden=!feedback;$('course-feedback').textContent=feedback?(feedback.correct?'Correct. '+showNote(item.explain):'Not quite. '+showNote(item.explain)):'';
@@ -74,15 +80,15 @@ export function connectCurriculum({openLearn,onCommit=()=>{}}){
   if(!db||!state||busy||failed)return;const id=currentId(),p=id?itemProgress(state,id):null,at=Math.max(Date.now(),p?.lastAt||0),q=id?questionFor(id,p,at):null;if(!q)return;
   if(type==='answer'&&(selected===null||!q.options.includes(selected)))return;const wasAnswer=selected;
   syncClock();const elapsedMs=Math.round(Math.min(120000,elapsed));busy=true;render();try{const next=await saveCourse(db,{type,id,at,answer:wasAnswer,elapsedMs,expectedRevision:state.revision});state=next;selected=null;
-   if(type==='answer'){feedback={id,q,correct:wasAnswer===q.answer};if(mode==='review'&&!feedback.correct)repairId=id;else if(repairId===id&&itemProgress(state,id).stage>=3)repairId=null;}
+   if(type==='answer'||type==='hint'){feedback={id,q,correct:type==='answer'&&wasAnswer===q.answer};if(mode==='review'&&!feedback.correct)repairId=id;else if(repairId===id&&itemProgress(state,id).stage>=3)repairId=null;}
    say('Progress saved on this device.');try{channel?.postMessage('course-changed');onCommit();}catch{}
   }catch(e){say(e.message);failed=true;pending=true;}
-  finally{busy=false;render();if(pending){pending=false;refresh();}if(route==='learn'&&type==='answer'&&feedback)$('course-continue').focus({preventScroll:true});}
+  finally{busy=false;render();if(pending){pending=false;refresh();}if(route==='learn'&&(type==='answer'||type==='hint')&&feedback)$('course-continue').focus({preventScroll:true});}
  }
- $('course-home-start').addEventListener('click',startRecommended);$('course-home-review').addEventListener('click',startReview);$('course-review').addEventListener('click',startReview);
+ $('course-home-start').addEventListener('click',startRecommended);$('course-home-review').addEventListener('click',openReview||startReview);$('course-review').addEventListener('click',startReview);
  $('course-finish-next').addEventListener('click',()=>{const l=state&&recommend(state);if(l)selectLesson(l.id);});
- $('course-check').addEventListener('click',()=>commit('answer'));
+ $('course-check').addEventListener('click',()=>commit('answer'));$('course-hint').addEventListener('click',()=>commit('hint'));
  $('course-continue').addEventListener('click',()=>{if(feedback){feedback=null;selected=null;render();$('course-title').focus({preventScroll:true});}else commit('introduce');});
  document.addEventListener('visibilitychange',()=>{syncClock();if(document.hidden)clearTimeout(dueTimer);else refresh();});window.addEventListener('focus',refresh);
- return {setDb(v){db=v;if(db&&'BroadcastChannel'in window&&!channel){channel=new BroadcastChannel('myspace-app-overtone-curriculum');channel.onmessage=refresh;}if(db){if(!state)say('Loading learning progress…');refresh();}else {failed=true;say('Local learning storage is unavailable.');render();}},setGuitar(s){left=s.orientation==='left';if(state)render();},route(v){route=v;syncClock();if(v==='home'||v==='learn'||v==='progress')refresh();}};
+ return {refresh,setDb(v){db=v;if(db&&'BroadcastChannel'in window&&!channel){channel=new BroadcastChannel('myspace-app-overtone-curriculum');channel.onmessage=refresh;}if(db){if(!state)say('Loading learning progress…');refresh();}else {failed=true;say('Local learning storage is unavailable.');render();}},setGuitar(s){left=s.orientation==='left';if(state)render();},route(v){route=v;syncClock();if(v==='home'||v==='learn'||v==='progress')refresh();}};
 }

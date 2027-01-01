@@ -30,7 +30,7 @@ for(const s of [6,5,4,3,2,1]){
 }
 // A small, transferable accidental unit instead of testing all 12 notes immediately.
 for(const s of [6,5]){const frets=Array.from({length:12},(_,f)=>f).filter(f=>!NATURAL.includes(nameAt(s,f)));add('string-'+s+'-sharps','Fretboard',STRING_NAMES[s]+' string · sharps','A sharp is one semitone above its natural note. F♯ and G♭ name the same pitch in standard equal temperament.',frets.map(f=>fretFact(s,f)),{kind:'string',string:s,frets:[0,...frets,12]});}
-const fact=(prompt,answer,options,explain)=>({kind:'fact',prompt,answer,options,explain});
+const fact=(prompt,answer,options,explain,visual=null)=>({kind:'fact',prompt,answer,options,explain,visual});
 add('distances','Intervals','Fret distances','One fret is one semitone. Learn a few intervals before building chords.',[
  fact('How many frets are in a whole tone?','2',['1','2','3','4'],'A whole tone equals two semitones or two frets on the same string.'),
  fact('How many semitones make a minor third?','3',['2','3','4','5'],'A minor third is three semitones above the root.'),
@@ -40,12 +40,12 @@ add('distances','Intervals','Fret distances','One fret is one semitone. Learn a 
 ],{kind:'sequence',labels:['0','2','3','4','7','12'],caption:'Semitones from the root'});
 function chordLesson(root,quality){
  const chord=buildChord(root,quality),name=root+' '+quality,notes=chord.notes.map(n=>n.spelling),formula=quality==='major'?'1 · 3 · 5':'1 · ♭3 · 5';
- add('triad-'+root.toLowerCase()+'-'+quality,'Triads',name+' triad','Build the chord from its root, third and fifth.',[1,2].map(i=>fact('What is the '+(i===1?'third':'fifth')+' of '+name+'?',notes[i],chromatic.concat(notes.filter(n=>!chromatic.includes(n))),name+' = '+notes.join(' – ')+'. '+formula+'.')),{kind:'sequence',labels:notes,caption:formula});
+ add('triad-'+root.toLowerCase()+'-'+quality,'Triads',name+' triad','Build the chord from its root, third and fifth.',[1,2].map(i=>fact('What is the '+(i===1?'third':'fifth')+' of '+name+'?',notes[i],chromatic.concat(notes.filter(n=>!chromatic.includes(n))),name+' = '+notes.join(' – ')+'. '+formula+'.',{kind:'triad',labels:chord.tones.map(t=>t.label),notes,target:i})),{kind:'sequence',labels:notes,caption:formula});
 }
 chordLesson('C','major');chordLesson('A','minor');chordLesson('G','major');chordLesson('D','minor');chordLesson('F','major');
 function scaleLesson(root,quality,indices,id,title){
  const sc=buildScale(root,quality),notes=sc.notes.map(n=>n.spelling),name=root+' '+sc.name.toLowerCase();
- add(id,'Scales',title,'Learn the notes in small groups and connect their scale-degree positions.',indices.map(i=>fact('Which note is degree '+sc.tones[i].label+' of '+name+'?',notes[i],chromatic.concat(notes.filter(n=>!chromatic.includes(n))),name+' = '+notes.join(' – ')+'. Degree '+sc.tones[i].label+' is '+notes[i]+'.')),{kind:'sequence',labels:notes,caption:name+' · degrees 1–'+notes.length});
+ add(id,'Scales',title,'Learn the notes in small groups and connect their scale-degree positions.',indices.map(i=>fact('Which note is degree '+sc.tones[i].label+' of '+name+'?',notes[i],chromatic.concat(notes.filter(n=>!chromatic.includes(n))),name+' = '+notes.join(' – ')+'. Degree '+sc.tones[i].label+' is '+notes[i]+'.',{kind:'scale',labels:sc.tones.map(t=>t.label),notes,target:i,steps:sc.tones.map(t=>t.semitones)})),{kind:'sequence',labels:notes,caption:name+' · scale degrees '+sc.tones.map(t=>t.label).join(', ')});
 }
 scaleLesson('C','major',[1,2,3],'c-scale-1','C major scale · degrees 2–4');
 scaleLesson('C','major',[4,5,6],'c-scale-2','C major scale · degrees 5–7');
@@ -55,11 +55,32 @@ scaleLesson('A','natural-minor',[1,2,3],'am-scale-1','A natural minor · first h
 scaleLesson('A','natural-minor',[4,5,6],'am-scale-2','A natural minor · second half');
 function keyLesson(root,degrees,id,title){
  const chords=buildKey(root,'major').triads,labels=chords.map(c=>c.symbol);
- add(id,'Keys',title,'Stack every other note from the scale. Match the Roman numeral to its chord.',degrees.map(i=>fact('Which chord is '+chords[i].roman+' in '+root+' major?',chords[i].symbol,labels,chords[i].roman+' = '+chords[i].symbol+' ('+chords[i].notes.map(n=>n.spelling).join(' – ')+').')),{kind:'sequence',labels:degrees.map(i=>chords[i].roman+' '+chords[i].symbol),caption:root+' major · selected diatonic chords'});
+ add(id,'Keys',title,'Stack every other note from the scale. Match the Roman numeral to its chord.',degrees.map(i=>fact('Which chord is '+chords[i].roman+' in '+root+' major?',chords[i].symbol,labels,chords[i].roman+' = '+chords[i].symbol+' ('+chords[i].notes.map(n=>n.spelling).join(' – ')+').',{kind:'key',labels:chords.map(c=>c.roman),notes:labels,target:i})),{kind:'sequence',labels:degrees.map(i=>chords[i].roman+' '+chords[i].symbol),caption:root+' major · selected diatonic chords'});
 }
 keyLesson('C',[0,3,4],'c-key-primary','C major · I, IV, V');
 keyLesson('C',[1,2,5,6],'c-key-other','C major · remaining chords');
 keyLesson('G',[0,3,4],'g-key-primary','G major · I, IV, V');
+// REF-5 extensions: retain the exact original fact IDs and append new lessons.
+for(const s of [4,3,2,1]){
+ const frets=Array.from({length:12},(_,f)=>f).filter(f=>!NATURAL.includes(nameAt(s,f)));
+ add('string-'+s+'-sharps','Fretboard',STRING_NAMES[s]+' string · sharps','Connect each accidental to the natural note one fret below it.',frets.map(f=>fretFact(s,f)),{kind:'string',string:s,frets:[0,...frets,12]});
+}
+for(const [root,quality] of [['D','major'],['E','major'],['A','major'],['B','minor'],['E','minor'],['G','minor'],['B','diminished']]){
+ if(quality==='diminished'){
+  const c=buildChord(root,quality),notes=c.notes.map(n=>n.spelling);
+  add('triad-b-diminished','Triads','B diminished triad','A diminished fifth is six semitones from the root.',[1,2].map(i=>fact('What is the '+(i===1?'minor third':'diminished fifth')+' of B diminished?',notes[i],chromatic,'B diminished = '+notes.join(' – ')+'. Formula 1 · ♭3 · ♭5.',{kind:'triad',labels:c.tones.map(t=>t.label),notes,target:i})),{kind:'sequence',labels:notes,caption:'1 · ♭3 · ♭5'});
+ }else chordLesson(root,quality);
+}
+for(const [root,quality,prefix,title] of [['D','major','d-scale','D major'],['F','major','f-scale','F major'],['E','natural-minor','em-scale','E natural minor'],['A','minor-pentatonic','am-penta','A minor pentatonic'],['C','major-pentatonic','c-penta','C major pentatonic']]){
+ const total=buildScale(root,quality).tones.length;
+ scaleLesson(root,quality,[1,2],prefix+'-1',title+' · first notes');
+ scaleLesson(root,quality,Array.from({length:total-3},(_,i)=>i+3),prefix+'-2',title+' · remaining notes');
+}
+keyLesson('G',[1,2,5,6],'g-key-other','G major · remaining chords');
+keyLesson('D',[0,3,4],'d-key-primary','D major · I, IV, V');
+keyLesson('D',[1,2,5,6],'d-key-other','D major · remaining chords');
+keyLesson('F',[0,3,4],'f-key-primary','F major · I, IV, V');
+keyLesson('F',[1,2,5,6],'f-key-other','F major · remaining chords');
 export const LESSONS=Object.freeze(lessons);
 export const ITEMS=Object.freeze(items);
 export const GROUPS=Object.freeze([...new Set(LESSONS.map(l=>l.group))]);

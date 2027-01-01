@@ -35,9 +35,9 @@
       <div class="today-lesson-footer"><div><button type="button" class="ms-button ms-button--primary" id="course-home-start" disabled>Continue learning <span aria-hidden="true">↗</span></button><p id="course-home-progress" class="muted small">—</p></div><a href="#learn" class="text-button">View learning path</a></div>
      </section>
      <aside class="today-next" aria-label="Review and practice">
-      <div class="today-action"><span class="studio-kicker">Spaced review</span><h3 id="course-home-due">—</h3><p class="muted small">Recall the facts you have learned.</p><button class="text-button" type="button" id="course-home-review" disabled>Review learned facts ↗</button></div>
-      <div class="today-action"><span class="studio-kicker">Flashcards</span><h3><span id="lr-home-due">—</span> due</h3><p class="muted small" id="lr-home-detail"></p><button class="text-button" type="button" data-practice-link="flashcards">Open flashcards ↗</button></div>
-      <div class="today-action"><span class="studio-kicker">Practice games</span><h3>Test your recall</h3><p class="muted small">Short, optional rounds.</p><button class="text-button" type="button" data-practice-link="games">Browse games ↗</button></div>
+      <div class="today-action"><span class="studio-kicker">Spaced review</span><h3 id="course-home-due">—</h3><p class="muted small">Recall the facts you have learned.</p><button class="text-button" type="button" id="course-home-review" disabled>Open adaptive review ↗</button></div>
+      <div class="today-action"><span class="studio-kicker">Quiz cards</span><h3><span id="lr-home-due">—</span> due</h3><p class="muted small" id="lr-home-detail"></p><button class="text-button" type="button" data-practice-link="flashcards">Open flashcards ↗</button></div>
+      <div class="today-action"><span class="studio-kicker">Practice games</span><h3>Play & learn</h3><p class="muted small">Learn one small set of facts at a time.</p><button class="text-button" type="button" data-practice-link="games">Browse games ↗</button></div>
      </aside>
     </div>
     <div class="section-title"><h2>Practice activity</h2><a class="text-button" href="#progress">View progress</a></div>
@@ -50,7 +50,7 @@
      </div>
 
     </div>
-    <p class="muted small activity-note">Daily study time includes lessons. XP and streaks still reflect independent quiz and flashcard activity.</p>
+    <p class="muted small activity-note">Daily study time includes lessons, learning games and adaptive reviews. XP and streaks still reflect classic quizzes and quiz-card reviews.</p>
     <div class="today-setup"><span id="home-guitar">—</span><span id="home-mode">—</span><button type="button" class="text-button" data-settings>Preferences</button></div>
    </section>
    <section data-page="learn" hidden>
@@ -66,7 +66,7 @@
        <p id="course-explain" class="course-explanation"></p>
        <div id="course-answer"><div id="course-choices" class="course-choices" role="group" aria-label="Choose an answer"></div></div>
        <p id="course-feedback" class="course-feedback" role="status" hidden></p>
-       <div class="course-actions"><button type="button" id="course-check" class="ms-button ms-button--primary" disabled>Check answer</button><button type="button" id="course-continue" class="ms-button ms-button--primary" hidden>Got it</button></div>
+       <div class="course-actions"><button type="button" id="course-check" class="ms-button ms-button--primary" disabled>Check answer</button><button type="button" id="course-hint" class="ms-button" hidden>Show answer</button><button type="button" id="course-continue" class="ms-button ms-button--primary" hidden>Got it</button></div>
       </div>
       <div id="course-finish" hidden><h3 id="course-finish-title"></h3><p id="course-finish-copy" class="muted"></p><div id="course-finish-diagram"></div><button type="button" class="ms-button ms-button--primary" id="course-finish-next">Continue to next lesson</button></div>
      </section>
@@ -126,9 +126,19 @@
       <div id="ear-answers" class="ear-answers"></div><p id="ear-feedback" role="status"></p><p id="ear-stats" class="muted small"></p><p class="muted small" id="ear-status" role="status"></p>
       <p class="muted small">Listening accuracy is tracked separately from fretboard mastery and XP.</p>
     </details>
-    <div data-train-panel="flashcards" hidden>    <section class="panel lr-review" aria-label="Spaced repetition flashcards">
+    <div data-train-panel="flashcards" hidden>
+    <section class="study-area" id="study-deck-area" aria-labelledby="study-deck-title">
+     <div id="study-deck-menu">
+      <div class="study-deck-heading"><div><h2 id="study-deck-title">Adaptive flashcards</h2><p class="muted">Review due facts, repair mistakes, or introduce a small set of new cards.</p></div><div class="study-deck-counts"><div><strong id="study-deck-due">—</strong><small>Due</small></div><div><strong id="study-deck-repair">—</strong><small>In learning</small></div></div></div>
+      <label class="ex-field study-topic">Topic<select class="ms-input" id="study-deck-topic"><option value="all">All topics</option></select></label>
+      <div class="study-run-actions"><button type="button" class="ms-button ms-button--primary" id="study-deck-review" disabled>Review &amp; repair</button><button type="button" class="ms-button" id="study-deck-new" disabled>Learn new cards</button></div>
+     </div>
+     <div id="study-deck-run" class="study-run" hidden></div><p id="study-deck-status" class="muted small" role="status"></p>
+    </section>
+    <details id="study-legacy-cards" class="study-legacy"><summary>Quiz flashcards &amp; custom collections</summary>
+    <section class="panel lr-review" aria-label="Spaced repetition flashcards">
      <div id="lr-setup">
-      <div class="lr-review-heading"><div><h2>Flashcards</h2><p class="muted small">Remember first, then reveal and rate your recall.</p></div><div class="lr-review-count"><div><strong id="lr-count-due">—</strong><span>Due</span></div><div><strong id="lr-count-total">—</strong><span>Total</span></div></div></div>
+      <div class="lr-review-heading"><div><h2>Quiz flashcards</h2><p class="muted small">Remember first, then reveal and rate your recall.</p></div><div class="lr-review-count"><div><strong id="lr-count-due">—</strong><span>Due</span></div><div><strong id="lr-count-total">—</strong><span>Total</span></div></div></div>
       <div id="lr-collection-filter" class="tb-filter" hidden><span>Collection: <strong id="lr-collection-name"></strong></span><button type="button" class="text-button" id="lr-collection-clear">Clear</button></div>
       <div class="lr-review-controls"><label class="ex-field">Topic<select id="lr-topic" class="ms-input"><option value="all">All topics</option></select></label><label class="ex-field">Batch size<select class="ms-input" id="lr-size"><option>5</option><option selected>10</option><option>20</option></select></label></div>
       <p id="lr-empty" class="muted small"></p>
@@ -146,11 +156,16 @@
       </div></div>
      </div>
      <p class="muted small lr-status" id="lr-status" role="status"></p>
-    </section>
+    </section></details>
 </div>
     <div id="tb-train">
      <p id="tb-train-loading" class="muted small tb-status"></p><p id="tb-library-blocked" class="notice" hidden>Finish or end your saved session to launch a different game or exercise.</p>
-     <div data-train-panel="games" hidden><h2 class="studio-subheading">Mini-games</h2><p class="muted">Ten-question open-practice rounds. No level requirement. These games currently use the existing question bank.</p><div id="tb-games" class="tb-game-grid"></div></div>
+     <div data-train-panel="games" hidden>
+      <section class="study-area" aria-label="Teaching games">
+       <div id="study-game-menu"><h2 class="studio-subheading">Learning games</h2><p class="muted">No timer. Learn, practise and recall a small group of facts. Your learning progress is shared with lessons and flashcards.</p><div id="study-games" class="study-games"></div></div>
+       <div id="study-game-run" class="study-run" hidden></div><p id="study-game-status" class="muted small" role="status"></p>
+      </section><details class="study-legacy"><summary>Classic quiz challenges</summary><p class="muted small">Existing scored quiz rounds.</p><div id="tb-games" class="tb-game-grid"></div></details>
+     </div>
      <div data-train-panel="library" hidden>    <div class="section-title"><h2>My collections</h2></div>
     <section class="panel tb-library" aria-label="Custom flashcard collections">
      <p id="tb-collection-loading" class="muted small tb-status"></p>
@@ -279,7 +294,7 @@
    </section>
    <section data-page="progress" hidden>
     <div class="page-heading"><h1>Progress</h1><p>See what you know and what needs another review.</p></div>
-    <section class="course-progress-block"><p class="studio-kicker">Curriculum knowledge</p><h2 id="course-progress-summary">Learning progress unavailable.</h2><progress id="course-progress-bar" value="0" max="1" aria-label="Facts recalled"></progress><p class="muted small">Independent recall is recorded separately from quiz scores; spaced reviews confirm retention.</p><a href="#learn" class="text-button">Continue learning ↗</a></section>
+    <section class="course-progress-block"><p class="studio-kicker">Curriculum knowledge</p><h2 id="course-progress-summary">Learning progress unavailable.</h2><progress id="course-progress-bar" value="0" max="1" aria-label="Facts recalled"></progress><p class="muted small">Independent recall is recorded separately from quiz scores; spaced reviews confirm retention.</p><div id="course-group-progress" class="study-group-progress"></div><a href="#learn" class="text-button">Continue learning ↗</a></section>
     <h2 class="studio-subheading">Study and practice activity</h2>
     <p class="muted small gm-status" id="gm-progress-status" role="status"></p>
     <div id="gm-progress-content" hidden>
