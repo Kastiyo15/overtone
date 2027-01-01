@@ -33,7 +33,9 @@ export function connectEngagement({applyPractice,onTotals=()=>{}}){
    track.append(fill);col.append(track,el('span',String(Number(d.key.slice(-2)))));host.append(col);
   }
  }
- function drawAchievements(list){
+ function drawAchievements(all){
+  // Quiz-card reviews have ended, so that badge shows only to whoever already earned it.
+  const list=all.filter(a=>a.id!=='review25'||a.unlocked);
   const host=$('gm-achievements');host.replaceChildren();
   for(const a of list){
    const card=el('article',undefined,'panel gm-badge');card.dataset.unlocked=String(a.unlocked);
@@ -78,7 +80,7 @@ export function connectEngagement({applyPractice,onTotals=()=>{}}){
   $('gm-challenge-start').textContent=today.challengeDone?'Practise again':'Start challenge';
   bar('gm-challenge-bar',today.challenge,CHALLENGE_TARGET);
   set('gm-total-xp',number(level.xp));set('gm-best-streak',number(streak.best)+'d');set('gm-total-time',formatDuration(stats.ms));
-  set('gm-total-answers',number(stats.answered));set('gm-total-reviews',number(stats.reviewed));set('gm-total-sessions',number(stats.completed));
+  set('gm-total-answers',number(stats.answered));set('gm-total-reviews',number(stats.reviewed));$('gm-total-reviews').parentElement.hidden=!stats.reviewed;set('gm-total-sessions',number(stats.completed));
   set('gm-accuracy',stats.accuracy===null?'—':stats.accuracy+'%');set('gm-challenges',number(stats.challenges));
   drawHistory(history);drawAchievements(achievements);drawMap();
  }

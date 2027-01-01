@@ -68,8 +68,10 @@ test('curriculum and practice navigation are wired without duplicate IDs',async(
  const html=await readFile(new URL('../index.html',import.meta.url),'utf8'),js=await readFile(new URL('../js/curriculum/controller.js',import.meta.url),'utf8'),app=await readFile(new URL('../js/app.js',import.meta.url),'utf8');
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
  for(const [,id] of (js+app).matchAll(/\$\('([^']+)'\)/g))assert(ids.includes(id),id);
- for(const tab of ['exercises','games','flashcards','library','listening']){assert(html.includes('data-train-tab="'+tab+'"'));assert(html.includes('data-train-panel="'+tab+'"'));}
- assert.equal((html.match(/data-route="/g)||[]).length,4);for(const route of ['progress','train'])assert(html.includes('href="#'+route+'"'));assert(html.includes('data-train-panel="flashcards" hidden>'));
+ // One practice home: Play holds flashcards, games and the quiz; the quiz screen has no second set of either.
+ assert(!/data-train-tab|data-train-panel|study-deck|study-game|lr-review|tb-games|tb-collection|ear-studio/.test(html));
+ for(const id of ['play-all','play-decks','play-games','play-listening','pr-start','tb-presets','tb-routines','tb-run'])assert(ids.includes(id),id);
+ assert.equal((html.match(/data-route="/g)||[]).length,4);for(const route of ['progress','train'])assert(html.includes('href="#'+route+'"'));
 });
 
 test('Today and Path render the plan from saved progress and open the chosen lesson',async()=>{

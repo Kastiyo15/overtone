@@ -28,14 +28,3 @@ export function createAudio(){
  }
  return {play,stop};
 }
-export function connectEar(){
- const $=id=>document.getElementById(id),audio=createAudio(),msg=s=>$('ear-status').textContent=s;let db=null,silent=true,q=null,listened=false,busy=false,answered=false,epoch=0,practiceActive=false;
- function reset(){epoch++;audio.stop();q=question($('ear-mode').value);listened=false;answered=false;$('ear-feedback').textContent='';render();}
- function render(){const enabled=!!db&&!silent&&!busy&&!practiceActive;$('ear-play').disabled=!enabled;$('ear-next').disabled=!enabled||!answered;$('ear-mode').disabled=busy;$('ear-answers').replaceChildren(...MODES[q.mode].answers.map((label,i)=>{const b=document.createElement('button');b.type='button';b.className='ms-button';b.textContent=label;b.disabled=!enabled||!listened||answered;b.addEventListener('click',()=>answer(i));return b;}));$('ear-lock').hidden=!silent;$('ear-practice-lock').hidden=!practiceActive;}
- function stats(v){const s=earStats(v);$('ear-stats').textContent=s.total?s.correct+' / '+s.total+' correct · '+Math.round(s.correct/s.total*100)+'% lifetime listening accuracy':'No listening attempts yet';}
- async function refresh(){if(!db)return;try{stats(await readEar(db));}catch(e){msg(e.message);}}
- async function answer(i){if(silent||busy||answered||!listened||practiceActive)return;busy=true;render();try{const current=q,v=await recordEar(db,{id:crypto.randomUUID(),mode:current.mode,correct:current.correct,answer:i,at:Date.now()});answered=true;stats(v);$('ear-feedback').textContent=(i===q.correct?'Correct. ':'Not quite. ')+'Answer: '+MODES[q.mode].answers[q.correct]+'.';msg('Listening attempt saved locally.');}catch(e){msg(e.message);}finally{busy=false;render();}}
- $('ear-mode').addEventListener('change',reset);$('ear-next').addEventListener('click',reset);$('ear-play').addEventListener('click',async()=>{if(silent||practiceActive)return;const stamp=epoch;try{if(await audio.play(q.notes,q.simultaneous)&&stamp===epoch&&!silent){listened=true;render();msg('Listen, then choose your answer.');}}catch(e){msg(e.message);}});$('ear-stop').addEventListener('click',()=>audio.stop());
- document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.stop();else refresh();});window.addEventListener('pagehide',()=>audio.stop());$('ear-studio').addEventListener('toggle',()=>{if(!$('ear-studio').open)audio.stop();});
- reset();return {setDb(v){db=v;render();refresh();},setPracticeActive(v){practiceActive=v;if(v)audio.stop();render();},setSilent(v){silent=v;if(v)audio.stop();render();},route(route){if(route!=='train')audio.stop();else refresh();}};
-}

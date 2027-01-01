@@ -52,22 +52,19 @@
     <h2>Games</h2>
     <div id="play-games" class="play-list"></div>
     <div id="play-listening" class="play-list" hidden></div>
-    <nav class="path-links" aria-label="More"><a href="#train">Extra tools<span>Quizzes and saved exercises</span></a></nav>
+    <h2>Quizzes</h2>
+    <div class="play-list"><a class="play-row" href="#train"><span><strong>Custom quiz</strong><small>Pick the topic, strings and frets. Save the ones you like.</small></span><span class="play-side" id="play-quiz-state"></span></a></div>
    </section>
    <section data-page="train" hidden>
-    <a href="#play" class="back-link">‹ Play</a><div class="page-heading"><h1>Extra tools</h1><p>Custom quizzes and your saved exercises.</p></div>
-    <div class="studio-tabs train-tabs" id="train-tabs" role="group" aria-label="Practice activity">
-      <button type="button" data-train-tab="exercises" aria-pressed="true">Exercises</button><button type="button" data-train-tab="games" aria-pressed="false">Games</button><button type="button" data-train-tab="flashcards" aria-pressed="false">Flashcards</button><button type="button" data-train-tab="library" aria-pressed="false">Library</button><button type="button" data-train-tab="listening" aria-pressed="false" hidden>Ear training</button>
-    </div>
-    <div id="train-active" class="train-active" hidden><p>A saved quiz session is in progress. Resume or end it to launch a different game.</p><button type="button" class="ms-button" id="train-manage">Manage session</button></div>
-    <div id="practice" class="practice" data-train-panel="exercises">
+    <a href="#play" class="back-link">‹ Play</a><div class="page-heading"><h1>Custom quiz</h1><p>Choose exactly what to practise.</p></div>
+    <div id="practice" class="practice">
      <section id="pr-setup" class="panel pr-setup">
-      <h2>Practice session</h2>
-      <div id="pr-resume-box" hidden><p id="pr-resume-detail" class="muted"></p><button class="ms-button ms-button--primary" type="button" id="pr-resume">Resume session</button> <button class="ms-button" type="button" id="pr-end-saved">End saved session</button></div>
+      <h2>Set up your quiz</h2>
+      <div id="pr-resume-box" hidden><p id="pr-resume-detail" class="muted"></p><button class="ms-button ms-button--primary" type="button" id="pr-resume">Resume quiz</button> <button class="ms-button" type="button" id="pr-end-saved">End saved quiz</button></div>
       <div id="pr-config">
        <div class="lr-train-rec"><div><strong id="lr-recommend-title">Open exercise suggestion</strong><p class="muted small" id="lr-recommend-reason">Loading learning history…</p></div><button class="ms-button" type="button" id="lr-train-recommend" disabled>Apply</button></div>
        <div class="pr-config-grid">
-        <label class="ex-field">Exercise<select class="ms-input" id="pr-topic"></select></label>
+        <label class="ex-field">Topic<select class="ms-input" id="pr-topic"></select></label>
         <label class="ex-field">Difficulty<select class="ms-input" id="pr-difficulty"><option value="foundation">Foundation</option><option value="developing">Developing</option><option value="advanced">Advanced</option></select></label>
         <label class="ex-field">Questions<select class="ms-input" id="pr-count"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
         <label class="ex-field">Strings<select class="ms-input" id="pr-strings"><option value="all">All strings</option><option value="top">High 3 (1–3)</option><option value="bottom">Low 3 (4–6)</option><option value="1">1 — High E</option><option value="2">2 — B</option><option value="3">3 — G</option><option value="4">4 — D</option><option value="5">5 — A</option><option value="6">6 — Low E</option></select></label>
@@ -75,7 +72,7 @@
         <label class="ex-field">Last fret<select class="ms-input" id="pr-max"></select></label>
        </div>
        <p class="muted small">String and fret filters apply to fretboard exercises. Each fretboard question uses a window of up to five frets within your range. Untimed, silent practice.</p>
-       <button class="ms-button ms-button--primary" type="button" id="pr-start" disabled>Start practice</button>
+       <button class="ms-button ms-button--primary" type="button" id="pr-start" disabled>Start quiz</button>
       </div>
      </section>
      <section class="panel pr-session" id="pr-session" hidden>
@@ -95,86 +92,31 @@
       <div id="pr-game-result" class="tb-game-hud" hidden><strong id="pr-game-result-score"></strong><span id="pr-game-result-combo"></span></div>
       <div class="pr-result-grid"><div><span>Accuracy</span><strong id="pr-accuracy"></strong></div><div><span>Correct</span><strong id="pr-result-correct"></strong></div><div><span>Incorrect</span><strong id="pr-result-incorrect"></strong></div><div><span>Skipped</span><strong id="pr-result-skipped"></strong></div><div><span>Answer time</span><strong id="pr-result-time"></strong></div></div>
       <h3>Review missed questions</h3><p id="pr-mistakes-empty" class="muted small">No missed questions recorded.</p><ul id="pr-mistakes" class="pr-mistakes"></ul>
-      <button class="ms-button ms-button--primary" type="button" id="pr-again">New practice</button>
+      <button class="ms-button ms-button--primary" type="button" id="pr-again">New quiz</button>
      </section>
      <p class="muted small" id="pr-status" role="status"></p>
     </div>
-    <details class="panel ear-panel" id="ear-studio" data-train-panel="listening" hidden open><summary>Ear training <span class="muted small">Listening drills</span></summary>
-      <p class="muted small" id="ear-lock">Silent practice is enabled. <button class="text-button" type="button" data-settings>Enable sound in Settings</button>.</p>
-      <p id="ear-practice-lock" class="muted small" hidden>Finish or end your active fretboard practice session before listening.</p><label class="field">Exercise<select id="ear-mode" class="ms-input"><option value="intervals">Ascending intervals</option><option value="triads">Triad quality</option><option value="match">Pitch comparison</option></select></label>
-      <div class="ms-toolbar"><button id="ear-play" class="ms-button ms-button--primary" type="button">Play sound</button><button id="ear-stop" class="ms-button" type="button">Stop</button><button id="ear-next" class="ms-button" type="button">Next question</button></div>
-      <div id="ear-answers" class="ear-answers"></div><p id="ear-feedback" role="status"></p><p id="ear-stats" class="muted small"></p><p class="muted small" id="ear-status" role="status"></p>
-      <p class="muted small">Listening accuracy is tracked separately from fretboard mastery and XP.</p>
-    </details>
-    <div data-train-panel="flashcards" hidden>
-    <section class="study-area" id="study-deck-area" aria-labelledby="study-deck-title">
-     <div id="study-deck-menu">
-      <div class="study-deck-heading"><div><h2 id="study-deck-title">Adaptive flashcards</h2><p class="muted">Review due facts, repair mistakes, or introduce a small set of new cards.</p></div><div class="study-deck-counts"><div><strong id="study-deck-due">—</strong><small>Due</small></div><div><strong id="study-deck-repair">—</strong><small>In learning</small></div></div></div>
-      <label class="ex-field study-topic">Topic<select class="ms-input" id="study-deck-topic"><option value="all">All topics</option></select></label>
-      <div class="study-run-actions"><button type="button" class="ms-button ms-button--primary" id="study-deck-review" disabled>Review &amp; repair</button><button type="button" class="ms-button" id="study-deck-new" disabled>Learn new cards</button></div>
-     </div>
-     <div id="study-deck-run" class="study-run" hidden></div><p id="study-deck-status" class="muted small" role="status"></p>
-    </section>
-    <details id="study-legacy-cards" class="study-legacy"><summary>Quiz flashcards &amp; custom collections · <span id="lr-home-due">—</span> due</summary><p class="muted small" id="lr-home-detail"></p>
-    <section class="panel lr-review" aria-label="Spaced repetition flashcards">
-     <div id="lr-setup">
-      <div class="lr-review-heading"><div><h2>Quiz flashcards</h2><p class="muted small">Remember first, then reveal and rate your recall.</p></div><div class="lr-review-count"><div><strong id="lr-count-due">—</strong><span>Due</span></div><div><strong id="lr-count-total">—</strong><span>Total</span></div></div></div>
-      <div id="lr-collection-filter" class="tb-filter" hidden><span>Collection: <strong id="lr-collection-name"></strong></span><button type="button" class="text-button" id="lr-collection-clear">Clear</button></div>
-      <div class="lr-review-controls"><label class="ex-field">Topic<select id="lr-topic" class="ms-input"><option value="all">All topics</option></select></label><label class="ex-field">Batch size<select class="ms-input" id="lr-size"><option>5</option><option selected>10</option><option>20</option></select></label></div>
-      <p id="lr-empty" class="muted small"></p>
-      <div class="pr-action-row"><button type="button" class="ms-button ms-button--primary" id="lr-start" disabled>Review due cards</button><button type="button" class="ms-button" id="lr-starter" disabled>Add starter flashcards</button></div>
-     </div>
-     <div id="lr-session" hidden>
-      <div class="pr-session-top"><strong id="lr-counter"></strong><button type="button" class="text-button" id="lr-stop">Pause review</button></div>
-      <div class="lr-flashcard"><p id="lr-card-topic" class="pr-topic"></p><h2 id="lr-prompt"></h2><p id="lr-context" class="muted small"></p><div id="lr-answer-wrap" class="lr-answer-wrap" hidden><p class="muted small">Answer</p><h3 id="lr-answer" tabindex="-1"></h3><p id="lr-explanation" class="muted small"></p></div></div>
-      <button class="ms-button ms-button--primary lr-reveal" type="button" id="lr-reveal">Reveal answer</button>
-      <div id="lr-ratings" hidden><p class="muted small">How well did you remember? Again = forgot; Hard = struggled; Good = recalled; Easy = immediate.</p><div class="lr-rating-grid">
-       <button type="button" class="ms-button lr-again" id="lr-again"><strong>Again</strong><small></small></button>
-       <button type="button" class="ms-button" id="lr-hard"><strong>Hard</strong><small></small></button>
-       <button type="button" class="ms-button" id="lr-good"><strong>Good</strong><small></small></button>
-       <button type="button" class="ms-button" id="lr-easy"><strong>Easy</strong><small></small></button>
-      </div></div>
-     </div>
-     <p class="muted small lr-status" id="lr-status" role="status"></p>
-    </section></details>
-</div>
     <div id="tb-train">
-     <p id="tb-train-loading" class="muted small tb-status"></p><p id="tb-library-blocked" class="notice" hidden>Finish or end your saved session to launch a different game or exercise.</p>
-     <div data-train-panel="games" hidden>
-      <section class="study-area" aria-label="Teaching games">
-       <div id="study-game-menu"><h2 class="studio-subheading">Learning games</h2><p class="muted">No timer. Learn, practise and recall a small group of facts. Your learning progress is shared with lessons and flashcards.</p><div id="study-games" class="study-games"></div></div>
-       <div id="study-game-run" class="study-run" hidden></div><p id="study-game-status" class="muted small" role="status"></p>
-      </section><details class="study-legacy"><summary>Classic quiz challenges</summary><p class="muted small">Existing scored quiz rounds.</p><div id="tb-games" class="tb-game-grid"></div></details>
-     </div>
-     <div data-train-panel="library" hidden>    <div class="section-title"><h2>My collections</h2></div>
-    <section class="panel tb-library" aria-label="Custom flashcard collections">
-     <p id="tb-collection-loading" class="muted small tb-status"></p>
-     <div class="tb-form-grid"><label class="ex-field">Collection<select class="ms-input" id="tb-collection-select"><option value="">New collection</option></select></label><label class="ex-field">Name<input class="ms-input" id="tb-collection-name" maxlength="60" placeholder="e.g. Tricky notes"></label></div>
-     <div class="tb-actions"><button class="ms-button ms-button--primary" id="tb-collection-save" type="button" disabled>Create collection</button><button class="text-button tb-delete" id="tb-collection-delete" type="button" hidden>Delete collection</button></div>
-     <div id="tb-collection-body" hidden>
-      <div class="tb-collection-top"><strong id="tb-collection-count"></strong><button class="ms-button ms-button--primary" id="tb-collection-review" type="button">Review due cards</button></div>
-      <div class="tb-collection-tools"><label class="ex-field">Search cards<input class="ms-input" id="tb-collection-search" type="search" placeholder="Search prompts or topics"></label><label class="tb-check"><input type="checkbox" id="tb-members-only"> Members only</label></div>
-      <p class="muted small" id="tb-card-empty">No matching flashcards. Practise or add starter cards above.</p><div id="tb-card-list" class="tb-list"></div>
-      <div class="tb-pagination"><button class="ms-button" id="tb-card-prev" type="button">Previous</button><span class="muted small" id="tb-card-page"></span><button class="ms-button" id="tb-card-next" type="button">Next</button></div>
-     </div>
-     <p class="muted small tb-status" id="tb-collection-status" role="status"></p>
-    </section>
-
-     <div class="section-title"><h2>Saved exercises</h2></div>
+     <p id="tb-train-loading" class="muted small tb-status"></p><p id="tb-library-blocked" class="notice" hidden>Finish or end your current quiz before starting a saved one.</p>
+     <div id="tb-run" class="tb-run" hidden><h3 id="tb-run-name"></h3><p class="muted small" id="tb-run-progress"></p><progress id="tb-run-bar" value="0" max="1" aria-label="Routine progress"></progress><p id="tb-run-step"></p><div class="tb-actions"><button class="ms-button ms-button--primary" id="tb-run-next" type="button">Start next step</button><button class="text-button" id="tb-run-stop" type="button">End routine run</button></div></div>
+     <details id="quiz-saved" class="quiz-saved"><summary>Saved quizzes and routines</summary>
+     <div class="section-title"><h2>Saved quizzes</h2></div>
      <section class="panel tb-library">
-      <label class="ex-field">Save your current practice settings<input class="ms-input" id="tb-preset-name" maxlength="60" placeholder="e.g. High strings, frets 0–7"></label>
-      <div class="tb-actions"><button class="ms-button ms-button--primary" id="tb-preset-save" type="button" disabled>Save current exercise</button><button class="text-button" id="tb-preset-cancel" type="button" hidden>Cancel edit</button></div>
-      <p id="tb-preset-empty" class="muted small">No saved exercises yet.</p><div id="tb-presets" class="tb-list"></div>
+      <label class="ex-field">Name the settings above<input class="ms-input" id="tb-preset-name" maxlength="60" placeholder="e.g. High strings, frets 0–7"></label>
+      <div class="tb-actions"><button class="ms-button ms-button--primary" id="tb-preset-save" type="button" disabled>Save quiz</button><button class="text-button" id="tb-preset-cancel" type="button" hidden>Cancel edit</button></div>
+      <p id="tb-preset-empty" class="muted small">No saved quizzes yet.</p><div id="tb-presets" class="tb-list"></div>
      </section>
-     <div class="section-title"><h2>Practice routines</h2></div>
+     <div class="section-title"><h2>Routines</h2></div>
      <section class="panel tb-library">
-      <div id="tb-run" class="tb-run" hidden><h3 id="tb-run-name"></h3><p class="muted small" id="tb-run-progress"></p><progress id="tb-run-bar" value="0" max="1" aria-label="Routine progress"></progress><p id="tb-run-step"></p><div class="tb-actions"><button class="ms-button ms-button--primary" id="tb-run-next" type="button">Start next step</button><button class="text-button" id="tb-run-stop" type="button">End routine run</button></div></div>
-      <p class="muted small">Build an ordered routine from saved exercises. Each completed session advances one step.</p>
+      
+      <p class="muted small">Line up saved quizzes in order. Each finished quiz moves you on a step.</p>
       <label class="ex-field">Routine name<input class="ms-input" id="tb-routine-name" maxlength="60" placeholder="e.g. Train commute"></label>
-      <div class="tb-step-add"><label class="ex-field">Add exercise<select class="ms-input" id="tb-step-preset"><option value="">Choose saved exercise</option></select></label><button class="ms-button" id="tb-step-add" type="button" disabled>Add step</button></div>
+      <div class="tb-step-add"><label class="ex-field">Add a saved quiz<select class="ms-input" id="tb-step-preset"><option value="">Choose a saved quiz</option></select></label><button class="ms-button" id="tb-step-add" type="button" disabled>Add step</button></div>
       <div id="tb-draft-steps" class="tb-list"></div><div class="tb-actions"><button class="ms-button ms-button--primary" id="tb-routine-save" type="button" disabled>Save routine</button><button class="text-button" id="tb-routine-reset" type="button" hidden>Reset draft</button></div>
       <p id="tb-routine-empty" class="muted small">No routines yet.</p><div id="tb-routines" class="tb-list"></div>
-     </section></div><p class="muted small tb-status" id="tb-train-status" role="status"></p>
+     </section>
+     </details>
+     <p class="muted small tb-status" id="tb-train-status" role="status"></p>
     </div>
    </section>
    <section data-page="explore" hidden>
@@ -286,7 +228,7 @@
       <article class="panel gm-stat"><span>Best streak</span><strong id="gm-best-streak">—</strong></article>
       <article class="panel gm-stat"><span>Study time</span><strong id="gm-total-time">—</strong></article>
       <article class="panel gm-stat"><span>Questions answered</span><strong id="gm-total-answers">—</strong></article>
-      <article class="panel gm-stat"><span>Flashcard reviews</span><strong id="gm-total-reviews">—</strong></article>
+      <article class="panel gm-stat"><span>Older card reviews</span><strong id="gm-total-reviews">—</strong></article>
       <article class="panel gm-stat"><span>Completed sessions</span><strong id="gm-total-sessions">—</strong></article>
       <article class="panel gm-stat"><span>Quiz accuracy</span><strong id="gm-accuracy">—</strong></article>
       <article class="panel gm-stat"><span>Challenges completed</span><strong id="gm-challenges">—</strong></article>
@@ -300,17 +242,17 @@
      <div class="section-title"><h2>Achievements</h2><span class="muted small" id="gm-achievement-count"></span></div><div class="gm-badge-grid" id="gm-achievements"></div>
     </div>
     <h2 class="pr-history-title">Quiz recall by topic</h2>
-    <p class="muted small lr-mastery-help">Unaided recall across the most recent 20 attempts per topic. Hints and skips do not count as independent recall. Flashcard self-ratings affect the review schedule, not mastery.</p>
+    <p class="muted small lr-mastery-help">Unaided recall across the most recent 20 attempts per topic. Hints and skips do not count as independent recall. Flashcards are counted under lesson progress above.</p>
     <p class="muted small" id="lr-mastery-status" role="status"></p><div id="lr-skills" class="lr-skill-grid"></div>
-    <h2 class="pr-history-title">Recent sessions</h2><div id="pr-history" class="pr-history"></div>
-    <article class="panel large-panel empty-state" id="pr-history-empty"><span data-icon="progress" class="tile-icon"></span><h2>No practice recorded yet</h2><p>Complete a practice session to see it here.</p><a href="#train" class="ms-button">Start training</a></article>
+    <h2 class="pr-history-title">Recent quizzes</h2><div id="pr-history" class="pr-history"></div>
+    <article class="panel large-panel empty-state" id="pr-history-empty"><span data-icon="progress" class="tile-icon"></span><h2>No quizzes yet</h2><p>Finish a custom quiz to see it here.</p><a href="#train" class="ms-button">Start a quiz</a></article>
    </section>
    <section data-page="settings" class="settings-page settings-body" hidden>
     <a href="#home" class="back-link" id="settings-back">‹ Back</a><div class="page-heading"><h1>Settings</h1></div>
   <section><h2>Practice</h2><label class="field">Daily goal<select id="dailyMinutes" class="ms-input" data-setting="dailyMinutes" disabled><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option></select></label><label class="field">Sound<input type="checkbox" id="silent" data-setting="silent" disabled></label><p class="muted small">Answers play the real note or chord. You can also mute from inside any lesson or game. Nothing needs sound, so silent practice works everywhere.</p></section>
   <section><h2>Guitar</h2><p class="muted small">Standard tuning · E A D G B E</p><label class="field">Fret count<select id="fretCount" class="ms-input" data-setting="fretCount" disabled><option>12</option><option>22</option><option>24</option></select></label><label class="field">Handedness<select id="orientation" class="ms-input" data-setting="orientation" disabled><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label></section>
   <section><h2>Appearance</h2><label class="field">Theme<select id="theme" class="ms-input" data-setting="theme" disabled><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label></section>
-  <section><h2>Backup and recovery</h2><p class="muted small">Full backups contain learning data, practice history, review schedules, custom collections, routines and preferences. Keep these files private.</p><div class="ms-toolbar"><button type="button" class="ms-button ms-button--primary" id="full-export" disabled>Export full backup</button><button type="button" class="ms-button" id="full-import" disabled>Import full backup</button><button type="button" class="ms-button" id="full-recovery" disabled>Recovery copy</button><input type="file" accept=".json,application/json" id="full-file" hidden></div>
+  <section><h2>Backup and recovery</h2><p class="muted small">Full backups contain learning data, practice history, review schedules, saved exercises, routines and preferences. Keep these files private.</p><div class="ms-toolbar"><button type="button" class="ms-button ms-button--primary" id="full-export" disabled>Export full backup</button><button type="button" class="ms-button" id="full-import" disabled>Import full backup</button><button type="button" class="ms-button" id="full-recovery" disabled>Recovery copy</button><input type="file" accept=".json,application/json" id="full-file" hidden></div>
   <div id="full-preview" class="release-preview" hidden><p id="full-preview-text"></p><div class="ms-toolbar"><button type="button" class="ms-button ms-button--primary" id="full-confirm">Replace local data</button><button type="button" class="ms-button" id="full-cancel">Cancel</button></div></div><p id="full-status" class="muted small" role="status"></p>
   <details><summary>Preferences-only backups (legacy)</summary><div class="ms-toolbar"><button type="button" class="ms-button" id="export" disabled>Export JSON</button><button type="button" class="ms-button" id="import" disabled>Preview backup</button><button type="button" class="ms-button" id="recovery" disabled>Preview recovery</button><input type="file" accept=".json,application/json" id="file" hidden></div><div id="preview" hidden><p id="preview-text"></p><div class="ms-toolbar"><button class="ms-button ms-button--primary" id="confirm" type="button">Restore settings</button><button class="ms-button" id="cancel" type="button">Cancel</button></div></div><p id="backup-status" class="muted small" role="status"></p></details></section>
   <details class="settings-more"><summary>MySpace widgets</summary><p class="muted small">Optional private summaries are visible to trusted apps sharing this browser origin. Off by default.</p><label class="field">Daily practice<input type="checkbox" id="widget-daily-practice" disabled></label><label class="field">Flashcards due<input type="checkbox" id="widget-review-queue" disabled></label><p id="widget-status" class="muted small" role="status"></p></details>

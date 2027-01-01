@@ -89,7 +89,7 @@ export function connectPractice(root,progress,{onCommit=()=>{},onScreen=()=>{}}=
  function renderResults(){
   if(!finished)return;
   const m=summarise(finished);
-  $('pr-results-title').textContent=finished.config.game?(finished.phase==='complete'?GAMES[finished.config.game].name+' complete':'Round ended'):(finished.phase==='complete'?'Practice complete':'Session ended');
+  $('pr-results-title').textContent=finished.config.game?(finished.phase==='complete'?GAMES[finished.config.game].name+' complete':'Round ended'):(finished.phase==='complete'?'Quiz complete':'Quiz ended');
   $('pr-game-result').hidden=!finished.config.game;if(finished.config.game){const g=gameScore(finished);$('pr-game-result-score').textContent=g.score.toLocaleString()+' pts';$('pr-game-result-combo').textContent='Best combo '+g.bestCombo+'×';}
   $('pr-accuracy').textContent=m.accuracy===null?'—':m.accuracy+'%';
   $('pr-result-correct').textContent=m.correct;

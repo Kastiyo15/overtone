@@ -1,12 +1,10 @@
 import {fakeDb} from './fake-db.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
 import {ITEMS,LESSONS,lessonById} from '../js/curriculum/catalog.js';
 import {DAY,blankCourse,itemProgress,applyCourse,questionFor,validCourse,COURSE_KEY} from '../js/curriculum/model.js';
 import {GAMES,planRound,reviewQueue,studyQuestion,queueAfter} from '../js/curriculum/study-model.js';
 import {structureDiagram,fretChoices} from '../js/curriculum/visual.js';
-import {connectStudy} from '../js/curriculum/study-controller.js';
 const at=Date.parse('2027-01-01T12:00:00Z');
 function step(s,id,when=at,type=null){
  const q=questionFor(id,itemProgress(s,id),when);assert(q);
@@ -52,23 +50,4 @@ test('visuals conceal independent target and direct fret controls respect orient
   const buttons=all(host).filter(n=>n.tag==='button');assert.equal(buttons.length,13);assert.equal(buttons[0].attrs['aria-label'],'Fret 12');assert.equal(buttons.at(-1).attrs['aria-label'],'Fret 0');buttons[9].click();assert.equal(selected,'3');
  }finally{globalThis.document=old;}
 });
-test('actual study controller: new game introduces before asking, stores answers, then deck resumes same fact',async()=>{
- const oldDoc=globalThis.document,oldWin=globalThis.window,els=new Map(),listeners={};globalThis.document={hidden:false,createElement:fakeEl,getElementById(id){if(!els.has(id))els.set(id,fakeEl());return els.get(id);},addEventListener(k,fn){listeners[k]=fn;}};globalThis.window={addEventListener(){}};
- const id=LESSONS[0].items[0],db=fakeDb(),tick=()=>new Promise(r=>setImmediate(r)),$=id=>document.getElementById(id);
- const find=(host,text)=>all($(host)).find(n=>n.tag==='button'&&n.textContent===text);
- let count=0;
- try{
-  $('study-deck-topic').value='all';const ui=connectStudy({onCommit:()=>count++});ui.setDb(db);ui.setVisible('games');await tick();
-  const tile=$('study-games').children[0];all(tile).find(n=>n.textContent==='Play').click();
-  assert(find('study-game-run','Got it'));find('study-game-run','Got it').click();await tick();assert.equal(itemProgress(db.saved,id).stage,1);find('study-game-run','Continue').click();
-  ui.setVisible('flashcards');await tick();$('study-deck-review').click();
-  assert(find('study-deck-run','Check answer'));const q=questionFor(id,itemProgress(db.saved,id),Date.now());find('study-deck-run',q.answer).click();find('study-deck-run','Check answer').click();await tick();assert.equal(itemProgress(db.saved,id).stage,2);
-  find('study-deck-run','Continue').click();assert(find('study-deck-run','I have an answer'));assert(!find('study-deck-run','Check answer'));
-  find('study-deck-run','Show answer').click();await tick();assert.equal(itemProgress(db.saved,id).stage,1);assert.equal(itemProgress(db.saved,id).misses,1);assert.equal(count,3);
- }finally{document.hidden=true;listeners.visibilitychange?.();globalThis.document=oldDoc;globalThis.window=oldWin;}
-});
-test('new UI handlers and CSS are present in the static shell',async()=>{
- const html=await readFile(new URL('../index.html',import.meta.url),'utf8'),js=await readFile(new URL('../js/curriculum/study-controller.js',import.meta.url),'utf8');
- for(const [,id] of js.matchAll(/\$\('([^']+)'\)/g))assert(html.includes('id="'+id+'"'),id);
- assert(html.includes('id="study-deck-area"'));assert(html.includes('id="study-legacy-cards"'));
-});
+

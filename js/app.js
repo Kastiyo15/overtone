@@ -1,4 +1,3 @@
-import {connectStudy} from './curriculum/study-controller.js';
 import {connectCurriculum} from './curriculum/controller.js';
 import {connectPlayer} from './lessons/player.js';
 import {connectSession} from './session/player.js';
@@ -15,7 +14,7 @@ import {sound,pressKind} from './sound.js';
 import {ITEMS} from './curriculum/catalog.js';
 import {earUnlocked} from './curriculum/availability.js';
 import {connectListening} from './release/listening.js';
-import { connectEar } from './release/ear.js';
+import {readEar,earStats} from './release/ear.js';
 import { connectWidgets } from './release/widgets.js';
 import { connectRelease } from './release/controller.js';
 import { APP } from './config.js';
@@ -42,7 +41,7 @@ $('version').textContent='Overtone v'+APP.version+' · Theory studio';
 fillIcons();
 
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();$('main').focus();});
-const viewer=connectViewer(),ear=connectEar(),widgets=connectWidgets(viewer);
+const viewer=connectViewer(),widgets=connectWidgets(viewer);
 const release=connectRelease({onAccount:()=>widgets.clear(),onRestore:b=>{saveBests(b.stores.settings.find(([key])=>key===REWARDS_KEY)?.[1]?.bests||{});widgets.clear();try{channel?.postMessage('full-restored');}catch{}location.reload();}});
 const explorer=connectExplorer($('explorer'));
 const shapes=connectShapes();
@@ -59,16 +58,16 @@ function openWorkspace(options={}){
 }
 reference=connectReference({openPattern:options=>openWorkspace({...options,tab:'fretboard'})});
 for(const b of document.querySelectorAll('[data-workspace]'))b.addEventListener('click',()=>openWorkspace({tab:b.dataset.workspace}));
-let learning,engagement,toolbox,study,trainTab='exercises',currentRoute='home',practiceState={screen:'setup',active:false,busy:false};
-const changed=()=>{course.refresh();study?.refresh();engagement?.activityChanged();widgets.refresh();};
+let learning,engagement,toolbox;
+const changed=()=>{course.refresh();engagement?.activityChanged();widgets.refresh();};
 // One run at a time: every activity shares this XP counter and finish screen.
 const run=connectRun({
  complete:async step=>{if(!db)return {gain:0};const r=await saveStep(db,step,course.stepIds());changed();return r;},
  next:prefer=>course.next(prefer)
 });
 const gameReward=async reward=>{if(!db)return 0;const {gain}=await saveGameReward(db,reward);if(gain){engagement?.activityChanged();widgets.refresh();}return gain;};
-const player=connectPlayer({run,onCommit:()=>{engagement?.activityChanged();widgets.refresh();},onClose:()=>{course.refresh();study?.refresh();}});
-const session=connectSession({run,openFretboard:(id,options)=>player.open(id,options),onCommit:()=>{course.refresh();study?.refresh();engagement?.activityChanged();widgets.refresh();}});
+const player=connectPlayer({run,onCommit:()=>{engagement?.activityChanged();widgets.refresh();},onClose:()=>course.refresh()});
+const session=connectSession({run,openFretboard:(id,options)=>player.open(id,options),onCommit:()=>{course.refresh();engagement?.activityChanged();widgets.refresh();}});
 // Game XP and bests go through the saved ledger, so full backups carry both.
 async function keepBests(){if(!db)return;try{const r=await syncBests(db,allBests());saveBests(r.bests);}catch{}}
 const learnedSpots=()=>Object.entries(course.state()?.items||{}).filter(([id,p])=>ITEMS[id]?.kind==='fret'&&p.stage>=3).map(([id])=>({string:ITEMS[id].string,fret:ITEMS[id].fret}));
@@ -79,36 +78,21 @@ const guitar=connectGuitar({run,skills:()=>guitarSkills(course.state()),onReward
 const listening=connectListening({run,onReward:gameReward,onCommit:changed,openSilent:()=>games.open('name',true)});
 $('path-ear').addEventListener('click',()=>listening.open());
 const play=connectPlay({openListening:()=>listening.open(),openGuitar:()=>guitar.open(),openCards:group=>cards.open(group),openGame:id=>games.open(id)});
-const course=connectCurriculum({startSession:()=>session.start(),openLesson:id=>session.openLesson(id),openCards:group=>cards.open(group),openGame:(id,now)=>games.open(id,now),openPlay:()=>guitar.open({ask:true}),onState:state=>{play.render(state);const unlocked=earUnlocked(state);document.querySelector('[data-train-tab="listening"]').hidden=!unlocked;if(!unlocked&&trainTab==='listening'){trainTab='exercises';paintTrain();}}});
-study=connectStudy({onCommit:()=>{course.refresh();engagement?.activityChanged();widgets.refresh();}});
-function paintTrain(){
- const focused=practiceState.screen==='session'||practiceState.screen==='results',view=focused?'exercises':trainTab;
- document.querySelector('[data-page="train"]').dataset.practiceView=view;
- $('train-tabs').hidden=focused;
- $('train-active').hidden=focused||!practiceState.active||view==='exercises';
- for(const panel of document.querySelectorAll('[data-train-panel]'))panel.hidden=panel.dataset.trainPanel!==view;
- for(const b of document.querySelectorAll('[data-train-tab]'))b.setAttribute('aria-pressed',String(b.dataset.trainTab===trainTab));
- const legacy=$('study-legacy-cards').open;$('study-deck-area').hidden=legacy;
- learning?.setVisible(currentRoute==='train'&&view==='flashcards'&&legacy);
- study?.setVisible(currentRoute==='train'&&(view==='games'||view==='flashcards'&&!legacy)?view:'');
- ear.route(currentRoute==='train'&&view==='listening'?'train':'home');
+const course=connectCurriculum({startSession:()=>session.start(),openLesson:id=>session.openLesson(id),openCards:group=>cards.open(group),openGame:(id,now)=>games.open(id,now),openPlay:()=>guitar.open({ask:true}),onState:state=>{play.render(state);paintEar();}});
+// Lifetime listening history sits on the Ear training row.
+async function paintEar(){if(!db)return;try{play.setEar(earStats(await readEar(db)));}catch{}}
+// Custom quiz is the one screen outside Play, for choosing exactly what to practise.
+function openQuiz(){
+ if(!practice.showSetup())return;if(location.hash!=='#train')location.hash='#train';
 }
-function openTraining(tab='exercises'){
- if(!['exercises','games','flashcards','library','listening'].includes(tab)||tab==='listening'&&!earUnlocked(course.state()))return;
- if(practiceState.screen!=='setup'&&!practice.showSetup())return;trainTab=tab;paintTrain();if(location.hash!=='#train')location.hash='#train';
-}
-$('study-legacy-cards').addEventListener('toggle',paintTrain);
-for(const b of document.querySelectorAll('[data-train-tab]'))b.addEventListener('click',()=>openTraining(b.dataset.trainTab));
-for(const b of document.querySelectorAll('[data-practice-link]'))b.addEventListener('click',()=>{openTraining(b.dataset.practiceLink);if(b.dataset.practiceLink==='flashcards')$('study-legacy-cards').open=true;});
-$('train-manage').addEventListener('click',()=>{openTraining('exercises');$('pr-resume').focus();});
 $('home-date').textContent=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
-const practice=connectPractice($('practice'),document.querySelector('[data-page="progress"]'),{onCommit:()=>{learning?.practiceChanged();engagement?.activityChanged();toolbox?.practiceChanged();widgets.refresh();},onScreen:info=>{practiceState=info;toolbox?.setPracticeState(info);ear.setPracticeActive(info.active);paintTrain();}});
-const applyPractice=rec=>{practice.recommend(rec);openTraining('exercises');};
+const practice=connectPractice($('practice'),document.querySelector('[data-page="progress"]'),{onCommit:()=>{learning?.practiceChanged();engagement?.activityChanged();toolbox?.practiceChanged();widgets.refresh();},onScreen:info=>{toolbox?.setPracticeState(info);play.setQuiz(info.active);}});
+const applyPractice=rec=>{practice.recommend(rec);openQuiz();};
 const guide=connectGuide({openWorkspace,applyPractice});
 engagement=connectEngagement({applyPractice,onTotals:snapshot=>run.setTotals(snapshot)});
-learning=connectLearning({applyPractice,onCommit:()=>{engagement.activityChanged();widgets.refresh();},onData:(cards,meta)=>{toolbox?.setCards(cards);guide.setLearning(meta);widgets.refresh();}});
-toolbox=connectToolbox({practice,openExercise:()=>openTraining('exercises'),reviewCollection:(id,name,keys)=>{const ok=learning.useCollection(id,name,keys);if(ok){openTraining('flashcards');$('study-legacy-cards').open=true;}return ok;},onCollections:items=>learning.syncCollections(items)});
-connectRouter({onRoute:(route,previous)=>{if(previous){player.close();session.close();games.close();cards.close();guitar.close();listening.close();run.close();}if(previous==='settings'){clearPreview();release.leave();}else if(previous)$('settings-back').href='#'+previous;currentRoute=route;if(route==='play')course.refresh();course.route(route);if(route==='explore'){if(workspace==='fretboard')explorer.refresh();else if(workspace==='shapes')shapes.refresh();}explorer.stopAudio();practice.route(route);learning.route(route);engagement.route(route);toolbox.route(route);paintTrain();$('section-name').textContent=({home:'Today',learn:'Path',explore:'Fretboard',play:'Play',train:'Extra tools',progress:'Progress',settings:'Settings'})[route];if(previous){window.scrollTo(0,0);const heading=document.querySelector('[data-page="'+route+'"] h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}});
+learning=connectLearning({applyPractice,onData:meta=>{guide.setLearning(meta);widgets.refresh();}});
+toolbox=connectToolbox({practice,openExercise:openQuiz});
+connectRouter({onRoute:(route,previous)=>{if(previous){player.close();session.close();games.close();cards.close();guitar.close();listening.close();run.close();}if(previous==='settings'){clearPreview();release.leave();}else if(previous)$('settings-back').href='#'+previous;if(route==='play')course.refresh();course.route(route);if(route==='explore'){if(workspace==='fretboard')explorer.refresh();else if(workspace==='shapes')shapes.refresh();}explorer.stopAudio();practice.route(route);learning.route(route);engagement.route(route);toolbox.route(route);$('section-name').textContent=({home:'Today',learn:'Path',explore:'Fretboard',play:'Play',train:'Custom quiz',progress:'Progress',settings:'Settings'})[route];if(previous){window.scrollTo(0,0);const heading=document.querySelector('[data-page="'+route+'"] h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}});
 function paint(){
  const s=state?.settings||defaults();document.documentElement.dataset.theme=s.theme;
  const light=s.theme==='light'||s.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches;
@@ -116,7 +100,7 @@ function paint(){
  for(const input of inputs){input.disabled=!state||busy;if(input.dataset.setting==='silent')input.checked=!s.silent;else if(input.type==='checkbox')input.checked=s[input.dataset.setting];else input.value=String(s[input.dataset.setting]);}
  for(const id of ['export','import','recovery'])$(id).disabled=!state||busy;
  $('guitar-config').textContent=state?s.fretCount+' frets · '+(s.orientation==='right'?'Right-handed':'Left-handed')+' · Standard tuning ('+STANDARD_TUNING.join(' ')+')':'Settings unavailable · Standard tuning preview';
- player.setGuitar(s);session.setGuitar(s);games.setGuitar(s);cards.setGuitar(s);guitar.setGuitar(s);study.setGuitar(s);paintSound(!!state&&!s.silent);ear.setSilent(!state||s.silent);listening.setSilent(!state||s.silent);explorer.setSilent(!state||s.silent);explorer.setGuitar(s);shapes.setGuitar(s);practice.setGuitar(s);engagement.setGuitar(s);engagement.setGoal(s.dailyMinutes);
+ player.setGuitar(s);session.setGuitar(s);games.setGuitar(s);cards.setGuitar(s);guitar.setGuitar(s);paintSound(!!state&&!s.silent);listening.setSilent(!state||s.silent);explorer.setSilent(!state||s.silent);explorer.setGuitar(s);shapes.setGuitar(s);practice.setGuitar(s);engagement.setGuitar(s);engagement.setGoal(s.dailyMinutes);
 }
 async function load(){
  if(!db)return;if(busy){reloadPending=true;return;}
@@ -153,6 +137,6 @@ $('confirm').addEventListener('click',async()=>{if(!preview||busy)return;const p
 $('cancel').addEventListener('click',clearPreview);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});window.addEventListener('focus',load);
 paint();
-try{db=await openDatabase();practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);player.setDb(db);session.setDb(db);cards.setDb(db);study.setDb(db);ear.setDb(db);listening.setDb(db);widgets.setDb(db);release.setDb(db);keepBests();if('BroadcastChannel' in window){channel=new BroadcastChannel('myspace-app-'+APP.id);channel.onmessage=e=>{if(e.data==='full-restored'){location.reload();return;}load();widgets.refresh();};}await load();await introduceSound();}
-catch(e){status(e.message);practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);player.setDb(db);session.setDb(db);cards.setDb(db);study.setDb(db);ear.setDb(db);listening.setDb(db);widgets.setDb(db);release.setDb(db);paint();}
+try{db=await openDatabase();practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);player.setDb(db);session.setDb(db);cards.setDb(db);listening.setDb(db);widgets.setDb(db);release.setDb(db);keepBests();if('BroadcastChannel' in window){channel=new BroadcastChannel('myspace-app-'+APP.id);channel.onmessage=e=>{if(e.data==='full-restored'){location.reload();return;}load();widgets.refresh();};}await load();await introduceSound();paintEar();}
+catch(e){status(e.message);practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);player.setDb(db);session.setDb(db);cards.setDb(db);listening.setDb(db);widgets.setDb(db);release.setDb(db);paint();}
 watchOffline(location.protocol!=='file:'?navigator.serviceWorker:null,message=>{$('offline').textContent=message;});

@@ -18,7 +18,11 @@ export function bestLine(id,bests){
 export function connectPlay({openCards,openGame,openGuitar=()=>{},openListening=()=>{}}){
  function row(title,detail,side,onClick){const b=el('button',undefined,'play-row'),copy=el('span');b.type='button';copy.append(el('strong',title),el('small',detail));b.append(copy,el('span',side,'play-side'+(side==='Not played'?' play-side--quiet':'')));b.addEventListener('click',onClick);return b;}
  $('play-all').addEventListener('click',()=>openCards('all'));
- return {render(course){
+ let heard='';
+ const earDetail=()=>heard||'Listen and recognise notes, chords and intervals';
+ return {setQuiz(active){$('play-quiz-state').textContent=active?'Resume':'';},
+ setEar({total,correct}){heard=total?correct+' of '+total+' right so far':'';const small=$('play-listening').querySelector?.('small');if(small)small.textContent=earDetail();},
+ render(course){
   const ready=!!course;$('play-all').disabled=!ready;if(!ready)return;
   const all=deckInfo(course),deck=buildDeck(course);
   $('play-prompt').textContent=deck.length?cardPrompt(ITEMS[deck[0]].prompt):'';
@@ -26,7 +30,7 @@ export function connectPlay({openCards,openGame,openGuitar=()=>{},openListening=
   $('play-decks').replaceChildren(...GROUPS.map(g=>{const d=deckInfo(course,g);return row(deckName(g),d.known+' of '+d.total+' learned',d.due?d.due+' due':'',()=>openCards(g));}));
   const bests=allBests(),skills=guitarSkills(course),focus=preferredGuitarFocus(skills),steps=guitarSteps(skills.chords,skills),pair=steps.find(s=>s.kind==='changes')?.pair,changes=pair?bests[changesId(pair)]:undefined;
   $('play-guitar').replaceChildren(row('Guitar time',focus==='solo'?'Play your pentatonic shapes over a beat':focus==='power'?'Move your power chords in time':focus==='c'?'Practise your C major shapes':focus==='g'?'Practise your G major shapes':steps.some(s=>s.id==='progression-g')?'Play G, D, Em and C in time':steps.some(s=>s.id==='progression-a')?'Play your A, D and E progression':'Tune up, play your chords, keep the beat',changes===undefined?'':'Best '+changes+' changes',()=>openGuitar()));
-  const listening=$('play-listening');listening.hidden=!earUnlocked(course);listening.replaceChildren(...(listening.hidden?[]:[row('Ear training','Listen and recognise notes, chords and intervals','5 questions',openListening)]));
+  const listening=$('play-listening');listening.hidden=!earUnlocked(course);listening.replaceChildren(...(listening.hidden?[]:[row('Ear training',earDetail(),'5 questions',openListening)]));
   $('play-games').replaceChildren(...Object.entries(GAMES).map(([id,g])=>row(g.name,g.short,bestLine(id,bests),()=>openGame(id))));
  }};
 }
