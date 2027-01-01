@@ -6,7 +6,7 @@ import { validateManifest } from '../vendor/dashboard-core-1.0.0/js/platform/con
 process.chdir(fileURLToPath(new URL('../',import.meta.url)));
 const check=process.argv.includes('--check'),app=JSON.parse(await readFile('app.json','utf8'));
 if(!validateManifest(app))throw Error('Invalid app.json');
-if(!app.capabilities.embedded||!app.capabilities.viewerProtocol||!app.capabilities.offline||app.capabilities.localWidgets||app.widgets.length!==0)throw Error('Overtone foundation capability flags do not match implemented features.');
+if(!app.capabilities.embedded||!app.capabilities.viewerProtocol||!app.capabilities.offline||!app.capabilities.localWidgets||app.widgets.join(',')!=='daily-practice,review-queue')throw Error('Overtone foundation capability flags do not match implemented features.');
 async function emit(path,data){if(check){if(!Buffer.from(await readFile(path)).equals(Buffer.from(data)))throw Error(path+' is stale; run npm run build');}else await writeFile(path,data);}
 await mkdir('assets',{recursive:true});
 await emit('js/config.js','// Generated from app.json; run npm run build.\nexport const APP = Object.freeze('+JSON.stringify(app,null,2)+');\n');

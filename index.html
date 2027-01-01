@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#211F1D">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Overtone</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/icon-192.png"><link rel="apple-touch-icon" href="./assets/icon-192.png">
-<link rel="stylesheet" href="./vendor/dashboard-core-1.0.0/css/core.css"><link rel="stylesheet" href="./css/app.css"><link rel="stylesheet" href="./css/identity.css"><link rel="stylesheet" href="./css/explorer.css"><link rel="stylesheet" href="./css/practice.css"><link rel="stylesheet" href="./css/learning.css"><link rel="stylesheet" href="./css/engagement.css"><link rel="stylesheet" href="./css/toolbox.css"><link rel="stylesheet" href="./css/workspace.css">
+<link rel="stylesheet" href="./vendor/dashboard-core-1.0.0/css/core.css"><link rel="stylesheet" href="./css/app.css"><link rel="stylesheet" href="./css/identity.css"><link rel="stylesheet" href="./css/explorer.css"><link rel="stylesheet" href="./css/practice.css"><link rel="stylesheet" href="./css/learning.css"><link rel="stylesheet" href="./css/engagement.css"><link rel="stylesheet" href="./css/toolbox.css"><link rel="stylesheet" href="./css/workspace.css"><link rel="stylesheet" href="./css/release.css">
 </head>
 <body class="ms-theme">
 <a class="skip" href="#main">Skip to content</a>
@@ -140,6 +140,13 @@
      </section>
      <p class="muted small" id="pr-status" role="status"></p>
     </div>
+    <details class="panel ear-panel" id="ear-studio"><summary>Ear training <span class="muted small">Listening drills</span></summary>
+      <p class="muted small" id="ear-lock">Silent practice is enabled. <button class="text-button" type="button" data-settings>Enable sound in Settings</button>.</p>
+      <p id="ear-practice-lock" class="muted small" hidden>Finish or end your active fretboard practice session before listening.</p><label class="field">Exercise<select id="ear-mode" class="ms-input"><option value="intervals">Ascending intervals</option><option value="triads">Triad quality</option><option value="match">Pitch comparison</option></select></label>
+      <div class="ms-toolbar"><button id="ear-play" class="ms-button ms-button--primary" type="button">Play sound</button><button id="ear-stop" class="ms-button" type="button">Stop</button><button id="ear-next" class="ms-button" type="button">Next question</button></div>
+      <div id="ear-answers" class="ear-answers"></div><p id="ear-feedback" role="status"></p><p id="ear-stats" class="muted small"></p><p class="muted small" id="ear-status" role="status"></p>
+      <p class="muted small">Listening accuracy is tracked separately from fretboard mastery and XP.</p>
+    </details>
     <div id="tb-train">
      <p id="tb-train-loading" class="muted small tb-status"></p><p id="tb-library-blocked" class="notice" hidden>Resume or end the active practice session before launching a game, saved exercise or routine step.</p>
      <div class="section-title"><h2>Mini-games</h2></div><p class="muted small">Ten questions, no timer or hints. Build a combo with consecutive correct answers.</p>
@@ -191,7 +198,7 @@
      </article>
      <article class="panel ex-selection-panel" aria-label="Selected note">
       <p class="muted" id="ex-selection-empty">Tap a position to inspect its note and highlight matching pitches.</p>
-      <div id="ex-selection" class="ex-selection" role="status" hidden><strong id="ex-selected-name"></strong><div><span id="ex-selected-location"></span><p class="muted small" id="ex-selected-degree"></p><p class="muted small" id="ex-selected-matches"></p></div><button type="button" class="text-button" id="ex-clear">Clear</button></div>
+      <div id="ex-selection" class="ex-selection" role="status" hidden><strong id="ex-selected-name"></strong><div><span id="ex-selected-location"></span><p class="muted small" id="ex-selected-degree"></p><p class="muted small" id="ex-selected-matches"></p></div><div class="ms-toolbar"><button type="button" class="ms-button" id="ex-play-note" disabled>Play note</button><button type="button" class="text-button" id="ex-clear">Clear</button></div></div>
      </article>
     </div>
     <div id="shape-lab" data-workspace-panel="shapes" hidden>
@@ -288,9 +295,20 @@
  <div class="ms-dialog-body settings-body">
   <section><h3>Appearance</h3><label class="field">Theme<select id="theme" class="ms-input" data-setting="theme" disabled><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label></section>
   <section><h3>Guitar</h3><p class="muted small">Standard tuning · E A D G B E</p><label class="field">Fret count<select id="fretCount" class="ms-input" data-setting="fretCount" disabled><option>12</option><option>22</option><option>24</option></select></label><label class="field">Handedness<select id="orientation" class="ms-input" data-setting="orientation" disabled><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label></section>
-  <section><h3>Practice</h3><label class="field">Daily goal<select id="dailyMinutes" class="ms-input" data-setting="dailyMinutes" disabled><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option></select></label><label class="field">Silent practice<input type="checkbox" id="silent" data-setting="silent" disabled></label><p class="muted small">Audio exercises are planned for a later release.</p></section>
-  <section><h3>Backup and recovery</h3><p class="muted small">Export or restore your saved preferences. Practice history, flashcard schedules and custom library items are local and are not included in this backup. No cloud account is connected.</p><div class="ms-toolbar"><button type="button" class="ms-button" id="export" disabled>Export JSON</button><button type="button" class="ms-button" id="import" disabled>Preview backup</button><button type="button" class="ms-button" id="recovery" disabled>Preview recovery</button><input type="file" accept=".json,application/json" id="file" hidden></div><div id="preview" hidden><p id="preview-text"></p><div class="ms-toolbar"><button class="ms-button ms-button--primary" id="confirm" type="button">Restore settings</button><button class="ms-button" id="cancel" type="button">Cancel</button></div></div><p id="backup-status" class="muted small" role="status"></p></section>
-  <section><h3>MySpace</h3><p class="muted small">Standalone and trusted embedded modes are supported. Practice widgets are planned for a later release. No information is being shared.</p></section>
+  <section><h3>Practice</h3><label class="field">Daily goal<select id="dailyMinutes" class="ms-input" data-setting="dailyMinutes" disabled><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option></select></label><label class="field">Silent practice<input type="checkbox" id="silent" data-setting="silent" disabled></label><p class="muted small">Sound plays only when you explicitly tap Play. Silent mode disables listening and note playback.</p></section>
+  <section><h3>Backup and recovery</h3><p class="muted small">Full backups contain learning data, practice history, review schedules, custom collections, routines and preferences. Keep these files private.</p><div class="ms-toolbar"><button type="button" class="ms-button ms-button--primary" id="full-export" disabled>Export full backup</button><button type="button" class="ms-button" id="full-import" disabled>Import full backup</button><button type="button" class="ms-button" id="full-recovery" disabled>Recovery copy</button><input type="file" accept=".json,application/json" id="full-file" hidden></div>
+  <div id="full-preview" class="release-preview" hidden><p id="full-preview-text"></p><div class="ms-toolbar"><button type="button" class="ms-button ms-button--primary" id="full-confirm">Replace local data</button><button type="button" class="ms-button" id="full-cancel">Cancel</button></div></div><p id="full-status" class="muted small" role="status"></p>
+  <details><summary>Preferences-only backups (legacy)</summary><div class="ms-toolbar"><button type="button" class="ms-button" id="export" disabled>Export JSON</button><button type="button" class="ms-button" id="import" disabled>Preview backup</button><button type="button" class="ms-button" id="recovery" disabled>Preview recovery</button><input type="file" accept=".json,application/json" id="file" hidden></div><div id="preview" hidden><p id="preview-text"></p><div class="ms-toolbar"><button class="ms-button ms-button--primary" id="confirm" type="button">Restore settings</button><button class="ms-button" id="cancel" type="button">Cancel</button></div></div><p id="backup-status" class="muted small" role="status"></p></details></section>
+  <section><h3>MySpace widgets</h3><p class="muted small">Optional private summaries are visible to trusted apps sharing this browser origin. Off by default.</p><label class="field">Daily practice<input type="checkbox" id="widget-daily-practice" disabled></label><label class="field">Flashcards due<input type="checkbox" id="widget-review-queue" disabled></label><p id="widget-status" class="muted small" role="status"></p></section>
+  <section><h3>Cloud account <span class="muted small">Preview</span></h3><p class="muted small">Optional manual snapshot sync. Set up the included Supabase SQL first. No automatic upload, merge or background sync; sign-in is held in memory only.</p>
+    <label class="field">Project URL<input class="ms-input" id="cloud-url" type="url" placeholder="https://project.supabase.co" autocomplete="off"></label>
+    <label class="field">Publishable key<input class="ms-input" id="cloud-key" placeholder="sb_publishable_…" autocomplete="off" spellcheck="false"></label>
+    <label class="field">Email<input class="ms-input" id="cloud-email" type="email" autocomplete="username"></label>
+    <label class="field">Password<input class="ms-input" id="cloud-password" type="password" autocomplete="current-password"></label>
+    <div class="ms-toolbar"><button class="ms-button ms-button--primary" type="button" id="cloud-signin">Sign in</button><button class="ms-button" type="button" id="cloud-signup">Create account</button><button class="ms-button" type="button" id="cloud-signout" disabled>Sign out</button></div>
+    <div class="ms-toolbar"><button type="button" id="cloud-check" class="ms-button" disabled>Check cloud</button><button type="button" id="cloud-push" class="ms-button" disabled>Upload device copy</button><button type="button" id="cloud-pull" class="ms-button" disabled>Preview cloud restore</button></div>
+    <div id="cloud-compare" class="release-preview" hidden><p id="cloud-local-info"></p><p id="cloud-remote-info"></p></div><p id="cloud-status" class="muted small" role="status">Not connected. Learning is saved locally.</p>
+  </section>
  </div>
 </dialog>
 <script type="module" src="./js/app.js"></script>

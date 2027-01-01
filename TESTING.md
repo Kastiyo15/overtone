@@ -1,4 +1,4 @@
-# GTR-9/10 acceptance checklist
+# GTR-11–14 acceptance checklist
 ## Automated verification
 - npm run check: deterministic assets, app manifest and offline fingerprint.
 - npm test: manifest, settings defaults/validation, backup privacy and stale restores, route allowlist, viewer validation, transaction doubles, service-worker scope and request allowlist.
@@ -10,7 +10,7 @@
 2. Settings: change theme dark/light/system, fret count, handedness, goal and silent mode. Refresh. Verify persisted values and mobile layout at 320, 390, 768 and desktop widths; no page overflow. Test keyboard focus, modal close/Escape and return focus, reduced motion, safe areas, actual iPhone PWA.
 3. Open two tabs and change different settings; ensure both changes persist, events/focus refresh other tabs. Export settings, edit, preview backup, cancel, preview again and restore. Verify recovery, malformed and wrong-app rejection, stale-preview rejection. Use a disposable profile only.
 4. Wait for offline shell readiness, reload offline, change settings, refresh and check. Reconnect. Build a changed version; close old app documents and reopen. Other app caches must remain unchanged. Verify install on iOS independently.
-5. Serve Dashboard and Overtone under the same origin and register overtone. Open iframe; verify handshake and no duplicate safe-area padding. Standalone unaffected. Try invalid frame/origin/session messages; no widget snapshot should exist. Actual Dashboard tile registration is not performed by this release.
+5. Serve Dashboard and Overtone under the same origin and register overtone. Open iframe; verify handshake and no duplicate safe-area padding. Standalone unaffected. Try invalid frame/origin/session messages; no widget snapshot should exist unless explicitly enabled. Actual Dashboard tile registration is not performed by this release.
 6. Confirm no private exports, tokens or synthetic records inside repo. On a failed screen capture console and reproduce. No production deployment until reviewed.
 
 ## Rollback
@@ -74,3 +74,11 @@ Retain a copy/commit of the full ZIP. Revert source via GitHub when needed, rebu
 - Circle selection updates harmony root and major/natural-minor scale. Change harmony root, seven-note scale/mode, triad/seventh selector; verify C major seventh chords Cmaj7, Dm7, Em7, Fmaj7, G7, Am7, Bm7b5. Check unusual tertian sonorities show notes rather than fabricated chord names. Chord/scale drill-down must open the original fretboard map with the selected root/formula.
 - Secondary dominants for C include A7 → Dm and B7 → Em. Borrowed chords from C minor include Eb, Fm, Ab and Bb. Compare A natural minor v with harmonic-minor V7 in example progressions. Key-extension panels should hide for non-major/natural-minor harmony modes. Formula reference: all supported scale/chord definitions and interval names/codes/semitones/target note; augmented fourth and diminished fifth remain distinct spellings.
 - Revisit Train/Learn/Progress and resume an old practice/game/routine, confirm saved history and card schedules are unchanged, offline shell updates and no other apps' caches are affected. Test standalone, embedded, light/dark/system and reduced motion on a disposable profile.
+
+
+## GTR-11–14 release checks (browser/device pending)
+- Silent default: no sound on page load, fret selection, practice, or navigation. Enable sound, play selected notes (low E open = E2; high E open = E4), intervals, triads, pitch comparisons. Stop/replay, switch tabs, collapse listening panel, background app and toggle silent. Ensure no audio plays automatically. Complete a listening question; reload and verify accuracy persists separately.
+- Full backup: generate a populated disposable profile with attempts, flashcards, review ratings, saved exercises, collections, a routine run, ear attempts. Export; change data; import preview; cancel, then restore. Confirm all data and settings return. Restore recovery copy. Try malformed, oversized, wrong-app and stale previews. Close other tabs before confirmed replacement.
+- Widgets: zero snapshots before opt-in. Individually opt in and verify goal progress and due-card counts with the registered same-origin Dashboard. Disable and confirm snapshot removal; account change also removes opt-in. Check expiry and private viewer controls.
+- Supabase: run SQL against a disposable project. Ensure anon cannot access rows and two authenticated users see only their own row. Confirm email sign-up, sign in, check empty cloud, upload, check, restore into another disposable device, and try stale revision from two devices. Verify no passwords/tokens in browser persistence or backups; disconnect network and continue local practice. Sign-out keeps local data.
+- Check 320/390/768/desktop settings, ear-grid touch targets, keyboard focus, PWA updates and offline audio. Test iOS Safari installed PWA separately. No production data used.

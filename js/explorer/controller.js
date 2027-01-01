@@ -1,3 +1,4 @@
+import {createAudio} from '../release/ear.js';
 import {SCALES,CHORDS} from '../theory/index.js';
 import {ROOTS,STRING_ORDER,defaultExplorer,updateExplorer,buildExplorerView,displaySpelling} from './model.js';
 import {createBoardView} from './board.js';
@@ -18,6 +19,9 @@ export function connectExplorer(root,{compactQuery='(max-width: 760px)'}={}){
   try{state=updateExplorer(state,action,guitar.fretCount,mq.matches);render();}
   catch(e){$('ex-feedback').textContent=e.message||'Could not update the fretboard.';}
  }
+ const audio=createAudio();let silent=true,selectedMidi=null;
+ $('ex-play-note').addEventListener('click',async()=>{if(!silent&&selectedMidi!==null)try{await audio.play([selectedMidi]);}catch(e){$('ex-feedback').textContent=e.message;}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.stop();});
  function render(){
   const v=buildExplorerView(state,{...guitar,compact:mq.matches});
   $('ex-feedback').textContent='';
@@ -49,6 +53,7 @@ export function connectExplorer(root,{compactQuery='(max-width: 760px)'}={}){
   $('ex-legend-outside').hidden=state.mode==='notes'||!state.outside;
   board.render(v,guitar.orientation);
   const p=v.selectedPosition;
+  selectedMidi=p?p.midi:null;$('ex-play-note').disabled=silent||selectedMidi===null;
   $('ex-selection-empty').hidden=!!p;$('ex-selection').hidden=!p;
   if(p){
    $('ex-selected-name').textContent=displaySpelling(p.note.name);
@@ -63,7 +68,7 @@ export function connectExplorer(root,{compactQuery='(max-width: 760px)'}={}){
  $('ex-all').addEventListener('click',()=>dispatch({type:'all-strings'}));$('ex-clear').addEventListener('click',()=>dispatch({type:'clear'}));$('ex-reset').addEventListener('click',()=>dispatch({type:'reset'}));
  mq.addEventListener?.('change',render);
  render();
- return {refresh:render,open(options={}){
+ return {stopAudio:()=>audio.stop(),setSilent(value){silent=value;if(value)audio.stop();$('ex-play-note').disabled=silent||selectedMidi===null;},refresh:render,open(options={}){
   let next={...state,selected:null,strings:[...STRING_ORDER],start:0};
   for(const key of ['mode','root','scale','chord','labels','range'])if(options[key]!==undefined)next=updateExplorer(next,{type:'set',key,value:options[key]},guitar.fretCount,mq.matches);
   state=next;render();

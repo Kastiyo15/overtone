@@ -1,3 +1,6 @@
+import { connectEar } from './release/ear.js';
+import { connectWidgets } from './release/widgets.js';
+import { connectRelease } from './release/controller.js';
 import { APP } from './config.js';
 import { STANDARD_TUNING } from './theory/index.js';
 import { connectShapes } from './workspace/shape-controller.js';
@@ -21,13 +24,14 @@ $('version').textContent='Overtone v'+APP.version+' · Theory studio';
 fillIcons();
 
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();$('main').focus();});
-connectViewer();
+const viewer=connectViewer(),ear=connectEar(),widgets=connectWidgets(viewer);
+const release=connectRelease({onAccount:()=>widgets.clear(),onRestore:()=>{widgets.clear();try{channel?.postMessage('full-restored');}catch{}location.reload();}});
 const explorer=connectExplorer($('explorer'));
 const shapes=connectShapes();
 let workspace='fretboard',reference;
 function openWorkspace(options={}){
  const tab=options.tab||'fretboard';if(!['fretboard','shapes','reference'].includes(tab))return;
- workspace=tab;
+ workspace=tab;explorer.stopAudio();
  for(const panel of document.querySelectorAll('[data-workspace-panel]'))panel.hidden=panel.dataset.workspacePanel!==tab;
  for(const b of document.querySelectorAll('[data-workspace]'))b.setAttribute('aria-pressed',String(b.dataset.workspace===tab));
  if(tab==='fretboard'){if(options.mode)explorer.open(options);else explorer.refresh();}
@@ -38,13 +42,13 @@ function openWorkspace(options={}){
 reference=connectReference({openPattern:options=>openWorkspace({...options,tab:'fretboard'})});
 for(const b of document.querySelectorAll('[data-workspace]'))b.addEventListener('click',()=>openWorkspace({tab:b.dataset.workspace}));
 let learning,engagement,toolbox;
-const practice=connectPractice($('practice'),document.querySelector('[data-page="progress"]'),{onCommit:()=>{learning?.practiceChanged();engagement?.activityChanged();toolbox?.practiceChanged();},onScreen:info=>toolbox?.setPracticeState(info)});
+const practice=connectPractice($('practice'),document.querySelector('[data-page="progress"]'),{onCommit:()=>{learning?.practiceChanged();engagement?.activityChanged();toolbox?.practiceChanged();widgets.refresh();},onScreen:info=>{toolbox?.setPracticeState(info);ear.setPracticeActive(info.active);}});
 const applyPractice=rec=>{practice.recommend(rec);if(location.hash!=='#train')location.hash='#train';};
 const guide=connectGuide({openWorkspace,applyPractice});
 engagement=connectEngagement({applyPractice});
-learning=connectLearning({applyPractice,onCommit:()=>engagement.activityChanged(),onData:(cards,meta)=>{toolbox?.setCards(cards);guide.setLearning(meta);}});
+learning=connectLearning({applyPractice,onCommit:()=>{engagement.activityChanged();widgets.refresh();},onData:(cards,meta)=>{toolbox?.setCards(cards);guide.setLearning(meta);widgets.refresh();}});
 toolbox=connectToolbox({practice,reviewCollection:(id,name,keys)=>learning.useCollection(id,name,keys),onCollections:items=>learning.syncCollections(items)});
-connectRouter({onRoute:(route,previous)=>{if(route==='explore'){if(workspace==='fretboard')explorer.refresh();else if(workspace==='shapes')shapes.refresh();}practice.route(route);learning.route(route);engagement.route(route);toolbox.route(route);$('section-name').textContent=route[0].toUpperCase()+route.slice(1);if(previous){window.scrollTo(0,0);const heading=document.querySelector('[data-page="'+route+'"] h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}});
+connectRouter({onRoute:(route,previous)=>{if(route==='explore'){if(workspace==='fretboard')explorer.refresh();else if(workspace==='shapes')shapes.refresh();}ear.route(route);explorer.stopAudio();practice.route(route);learning.route(route);engagement.route(route);toolbox.route(route);$('section-name').textContent=route[0].toUpperCase()+route.slice(1);if(previous){window.scrollTo(0,0);const heading=document.querySelector('[data-page="'+route+'"] h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}});
 function paint(){
  const s=state?.settings||defaults();document.documentElement.dataset.theme=s.theme;
  const light=s.theme==='light'||s.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches;
@@ -55,7 +59,7 @@ function paint(){
  $('home-guitar').textContent=state?s.fretCount+' frets · Standard':'—';
  $('home-mode').textContent=state?(s.silent?'Silent':'Sound permitted'):'—';
  $('guitar-config').textContent=state?s.fretCount+' frets · '+(s.orientation==='right'?'Right-handed':'Left-handed')+' · Standard tuning ('+STANDARD_TUNING.join(' ')+')':'Settings unavailable · Standard tuning preview';
- explorer.setGuitar(s);shapes.setGuitar(s);practice.setGuitar(s);engagement.setGoal(s.dailyMinutes);
+ ear.setSilent(!state||s.silent);explorer.setSilent(!state||s.silent);explorer.setGuitar(s);shapes.setGuitar(s);practice.setGuitar(s);engagement.setGoal(s.dailyMinutes);
 }
 async function load(){
  if(!db)return;if(busy){reloadPending=true;return;}
@@ -65,7 +69,7 @@ async function load(){
 }
 async function edit(action){
  if(!db||!state||busy)return false;busy=true;++sequence;paint();status('Saving…');
- try{state=await commit(db,action);status('Saved locally');try{channel?.postMessage('committed');}catch{}return true;}
+ try{state=await commit(db,action);status('Saved locally');widgets.refresh();try{channel?.postMessage('committed');}catch{}return true;}
  catch(e){status(e.message||'Save failed. Previous settings kept.');$('backup-status').textContent=e.message;return false;}
  finally{busy=false;paint();if(reloadPending){reloadPending=false;load();}}
 }
@@ -82,8 +86,8 @@ $('confirm').addEventListener('click',async()=>{if(!preview||busy)return;const p
 $('cancel').addEventListener('click',clearPreview);$('settings').addEventListener('close',clearPreview);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});window.addEventListener('focus',load);
 paint();
-try{db=await openDatabase();practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);if('BroadcastChannel' in window){channel=new BroadcastChannel('myspace-app-'+APP.id);channel.onmessage=load;}await load();}
-catch(e){status(e.message);practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);paint();}
+try{db=await openDatabase();practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);ear.setDb(db);widgets.setDb(db);release.setDb(db);if('BroadcastChannel' in window){channel=new BroadcastChannel('myspace-app-'+APP.id);channel.onmessage=e=>{if(e.data==='full-restored'){location.reload();return;}load();widgets.refresh();};}await load();}
+catch(e){status(e.message);practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);ear.setDb(db);widgets.setDb(db);release.setDb(db);paint();}
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
  navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent='Offline shell ready · Data stays on this device';}).catch(()=>{$('offline').textContent='Offline installation unavailable. Use HTTPS or localhost.';});
 }else $('offline').textContent='Offline installation unavailable in this browser.';

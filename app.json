@@ -3,11 +3,19 @@
   "id": "overtone",
   "name": "Overtone",
   "description": "Personal guitar fluency and music theory trainer",
-  "version": "0.10.0",
+  "version": "1.0.0",
   "entry": "./",
   "icon": "music",
   "category": "education",
   "accent": "#DF926D",
-  "capabilities": {"embedded": true, "viewerProtocol": true, "offline": true, "localWidgets": false},
-  "widgets": []
+  "capabilities": {
+    "embedded": true,
+    "viewerProtocol": true,
+    "offline": true,
+    "localWidgets": true
+  },
+  "widgets": [
+    "daily-practice",
+    "review-queue"
+  ]
 }

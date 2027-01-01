@@ -1,0 +1,8 @@
+.ear-panel{margin-block:1.2rem;padding:1.25rem;}
+.ear-panel summary,.settings-body details summary{cursor:pointer;font-weight:650;min-height:44px;align-content:center}
+.ear-panel summary span{font-weight:400;margin-inline-start:.6rem}
+.ear-answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:.5rem;margin-block:1rem}
+.ear-panel .field{max-width:330px}.ear-panel .ms-toolbar,.settings-body .ms-toolbar,.ex-selection .ms-toolbar{flex-wrap:wrap;gap:.5rem}
+.release-preview{border:1px solid var(--ms-border);border-radius:var(--ms-radius);padding:.75rem;margin-block:.75rem;overflow-wrap:anywhere}
+.settings-body input{min-width:0;max-width:100%;}.settings-body .field:has(input:not([type=checkbox])){display:grid;gap:.4rem}.settings-body .field input:not([type=checkbox]){width:100%}
+@media(max-width:600px){.ear-panel{padding:1rem}.ear-panel .ms-button,.settings-body .ms-button{min-height:44px}.settings-body .ms-toolbar>button{flex:1 1 auto}}
