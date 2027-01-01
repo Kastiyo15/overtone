@@ -75,5 +75,8 @@ Apply the REF-3/4 changes-only ZIP over GTR-11–14 v1.0.0, retaining folder str
 
 REF-5/6 will expand guided exercises and replace the fixed quiz-style mini-games with true teaching games. REF-7 will integrate curriculum facts into visual flashcards; REF-8 will align XP, challenges and mastery across activities. The current curriculum already schedules its own fact-level reviews and includes lesson time in the daily study goal. Existing quiz/flashcard XP and streak semantics remain unchanged.
 
+## v1.19.0: make it stick
+Lessons now ask three older questions before "from memory", and missed questions come back later. See docs/MAKE-IT-STICK.md. Applies over v1.16.0 or later.
+
 ## v1.18.0: one practice home
 Play now holds everything: Guitar time, flashcards, the four neck games, ear training and Custom quiz. The old Extra tools page and its second sets of flashcards, games and listening drills are gone. See docs/ONE-PRACTICE-HOME.md.

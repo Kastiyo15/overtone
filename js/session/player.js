@@ -4,6 +4,7 @@ import {ITEMS,lessonById,showNote} from '../curriculum/catalog.js';
 import {itemProgress} from '../curriculum/model.js';
 import {readCourse,saveCourse} from '../curriculum/store.js';
 import {queueAfter} from '../curriculum/study-model.js';
+import {olderFacts} from '../curriculum/older.js';
 import {structureDiagram} from '../curriculum/visual.js';
 import {lockPage,unlockPage} from '../lessons/screen.js';
 import {sound,midiAt} from '../sound.js';
@@ -12,7 +13,7 @@ import {hasPlayer} from '../lessons/player.js';
 import {cardFor,gradeChoice,gradeTap} from './card.js';
 import {planSession,mixItems,stepsLeft,returning,fullName,lessonName} from './plan.js';
 const $=id=>document.getElementById(id);
-const NAMES={warm:'Warm up',mix:'Quick mix'},STEP_LIMIT=60;
+const NAMES={warm:'Warm up',mix:'Quick mix'},STEP_LIMIT=60,LOOK_BACK=3,RETRY_GAP=2;
 const plural=(n,one,many=one+'s')=>n+' '+(n===1?one:many);
 export function connectSession({run:xp,openFretboard=async()=>false,onCommit=()=>{}}={}){
  const dialog=$('session-player'),neck=createNeck($('session-neck'),{onTap:(s,f)=>answerTap(s,f)});
@@ -22,7 +23,7 @@ export function connectSession({run:xp,openFretboard=async()=>false,onCommit=()=
  function progress(){const gone=1-remaining()/run.total;run.shown=Math.max(run.shown,Math.min(1,gone));$('session-bar').value=run.shown;}
  async function begin(parts,name,prefer=''){
   if(!parts.length)return false;
-  run={parts,name,prefer,combo:0,total:1,shown:0,steps:0,reviewed:new Set(),learned:new Set(),mixRight:0,mixTotal:0,board:[]};run.total=Math.max(1,remaining());
+  run={parts,name,prefer,combo:0,total:1,shown:0,steps:0,reviewed:new Set(),learned:new Set(),mixRight:0,mixTotal:0,board:[],asked:new Set(),fresh:[],last:null};run.total=Math.max(1,remaining());
   if(!dialog.open){run.opener=document.activeElement;dialog.showModal();lockPage();}
   xp.begin();await step();return true;
  }
@@ -39,19 +40,26 @@ export function connectSession({run:xp,openFretboard=async()=>false,onCommit=()=
    const p=part();
    if(p.kind==='board'){
     progress();blank(fullName(p.lesson));
-    const opened=await openFretboard(p.lesson.id,{exitLabel:run.parts.length>1?'Continue':'Done',nested:true,onExit:async done=>{if(mine!==token||!dialog.open)return;if(!done){dialog.close();return;}lockPage();run.board.push(fullName(p.lesson));run.parts.shift();try{await load();}catch{}await step();}});
+    const opened=await openFretboard(p.lesson.id,{exitLabel:run.parts.length>1?'Continue':'Done',nested:true,onExit:async (done,asked=[])=>{if(mine!==token||!dialog.open)return;if(!done){dialog.close();return;}lockPage();run.board.push(fullName(p.lesson));run.fresh.push(...p.lesson.items);asked.forEach(id=>run.asked.add(id));run.parts.shift();try{await load();}catch{}await step();}});
     if(!opened)dialog.close();return;
    }
-   if(p.kind==='mix'&&!p.queue)p.queue=mixItems(course);
+   if(p.kind==='mix'&&!p.queue)p.queue=mixItems(course,Date.now(),{fresh:run.fresh,skip:run.asked});
    if(!p.queue.length||run.steps>=STEP_LIMIT){run.parts.shift();continue;}
-   card=cardFor(course,p.queue[0]);since=performance.now();render(true);return;
+   leaveGap(p);card=cardFor(course,p.queue[0]);since=performance.now();render(true);return;
   }
   progress();finish();
+ }
+ // Puts older questions before a recall that would otherwise follow straight after its own answer.
+ function leaveGap(p){
+  const id=p.queue[0];if(p.kind==='mix'||itemProgress(course,id).stage!==2)return;
+  const count=run.last===id?RETRY_GAP:p.kind==='learn'&&!p.gap?LOOK_BACK:0;if(!count)return;p.gap=true;
+  const back=olderFacts(course,{exclude:[...p.queue,...run.asked,...(p.lesson?.items||[])]}).slice(0,count);
+  p.back=new Set([...(p.back||[]),...back]);p.queue=[...back,...p.queue];
  }
  function blank(title){$('session-work').hidden=$('session-foot').hidden=true;$('session-part').textContent=title;}
  function render(focus=false){
   if(!card)return;$('session-work').hidden=$('session-foot').hidden=false;progress();
-  const p=part();$('session-part').textContent=NAMES[p.kind]||lessonName(p.lesson).title;$('session-title').textContent=card.title;$('session-text').textContent=card.text;$('session-text').hidden=!card.text;
+  const p=part();$('session-part').textContent=p.back?.has(card.id)?'Look back':NAMES[p.kind]||lessonName(p.lesson).title;$('session-title').textContent=card.title;$('session-text').textContent=card.text;$('session-text').hidden=!card.text;
   const visual=$('session-visual'),item=ITEMS[card.id];$('session-neck').hidden=!card.neck;$('session-legend').hidden=!card.legend;
   visual.hidden=!!card.neck&&!item.tab||!structureDiagram(visual,item,{reveal:card.teach||!!verdict,selected:null});
   if(card.neck){
@@ -75,7 +83,7 @@ export function connectSession({run:xp,openFretboard=async()=>false,onCommit=()=
   if(busy||verdict||!card)return;busy=true;const mine=token,p=part(),current=card,was=itemProgress(course,card.id).stage;
   try{
    if(!current.q.practice)await save(type,answer);if(mine!==token)return;
-   run.steps++;const now=itemProgress(course,current.id).stage;
+   run.steps++;run.last=current.id;run.asked.add(current.id);const now=itemProgress(course,current.id).stage;
    if(p.kind==='mix'){run.mixTotal++;if(outcome.right)run.mixRight++;}
    else if(p.kind==='warm')run.reviewed.add(current.id);
    if(was<3&&now>=3)run.learned.add(current.id);

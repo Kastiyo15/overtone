@@ -3,11 +3,19 @@
 import {createFretboard,positionAt,pitchClassName} from '../theory/index.js';
 import {showNote} from '../curriculum/catalog.js';
 export const STRINGS=Object.freeze([1,2,3,4,5,6]);
-export const MAX_ROUNDS=3;
+export const MAX_ROUNDS=3,RETRY_GAP=2;
 const board=createFretboard({fretCount:12});
 const here=(a,s,f)=>a.string===s&&a.fret===f;
-// Reviews skip the teaching and practice, and start from recall.
-export const startLesson=(lesson,review=false)=>({id:lesson.id,review,steps:review?lesson.steps.filter(s=>s.recall||s.use):lesson.steps,index:0,placed:[],missed:[],rounds:1});
+const factsOf=step=>step.kind==='choose'?[step.fact]:(step.targets||[]).map(t=>t.fact);
+// Older questions go between the last practice and the first recall. The fact practised last is never recalled first.
+function withGap(steps,back){
+ const at=steps.findIndex(s=>s.recall);if(at<0)return steps;
+ const last=steps.slice(0,at).findLast(s=>s.practice),rest=steps.slice(at);
+ if(last&&rest[1]?.recall&&factsOf(rest[0]).some(f=>f&&factsOf(last).includes(f)))rest.splice(0,2,rest[1],rest[0]);
+ return [...steps.slice(0,at),...back,...rest];
+}
+// Reviews skip the teaching and practice, and start from recall. Spare older questions fill the gap before a retry.
+export const startLesson=(lesson,review=false,{back=[],spare=[]}={})=>({id:lesson.id,review,steps:review?lesson.steps.filter(s=>s.recall||s.use):withGap(lesson.steps,back),spare:review?[...back,...spare]:spare,index:0,placed:[],missed:[],rounds:1});
 export const currentStep=s=>s.steps[s.index]||null;
 export const isDone=s=>!currentStep(s);
 const count=step=>step.kind==='choose'?1:step.kind==='place'?step.targets.length:0;
@@ -50,11 +58,18 @@ export function reveal(s){
  if(step.kind==='choose')return {...put(s,0,step.fact,true),role:'answer'};
  const i=pending(s)[0];return {...put(s,i,step.targets[i].fact,true),role:step.targets[i].role};
 }
-const repeats=s=>!!currentStep(s)?.recall&&s.missed.length>0&&s.rounds<MAX_ROUNDS;
-// A missed recall is asked again, up to MAX_ROUNDS.
+const repeats=s=>!!currentStep(s)?.recall&&!currentStep(s).back&&s.missed.length>0&&s.rounds<MAX_ROUNDS;
+// A missed recall is asked again, up to MAX_ROUNDS, after RETRY_GAP other questions where there are any.
+// A step that only shows something could give the answer away, so the retry comes before it.
+function requeue(s){
+ const rest=s.steps.slice(s.index+1);let n=0;while(n<RETRY_GAP&&rest[n]&&rest[n].kind!=='show')n++;
+ const fill=s.spare.slice(0,RETRY_GAP-n);
+ return {...s,spare:s.spare.slice(fill.length),steps:[...s.steps.slice(0,s.index+1),...rest.slice(0,n),...fill,{...currentStep(s),round:s.rounds+1},...rest.slice(n)]};
+}
 export function next(s){
  const step=currentStep(s);if(!step||step.kind!=='show'&&!stepComplete(s))return s;
- return repeats(s)?{...s,placed:[],missed:[],rounds:s.rounds+1}:{...s,index:s.index+1,placed:[],missed:[],rounds:1};
+ const from=repeats(s)?requeue(s):s;
+ return {...from,index:s.index+1,placed:[],missed:[],rounds:from.steps[s.index+1]?.round||1};
 }
 export const willRepeat=s=>stepComplete(s)&&repeats(s);
 export const seenFacts=s=>{const step=currentStep(s);return step?.kind==='show'?(step.teaches||[]).map(id=>({id,type:'seen'})):[];};

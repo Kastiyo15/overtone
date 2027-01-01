@@ -43,7 +43,7 @@ test('a missed recall is recorded once, repeated from empty, and never credited 
 test('show me counts as help; right notes elsewhere do not count as misses',()=>{
  let s=startLesson(true);const other=tap(s,5,3);assert.equal(other.result,'elsewhere');assert.deepEqual(other.events,[]);assert.deepEqual(other.state,s);
  for(let i=0;i<3;i++)s=reveal(s).state;assert(stepComplete(s));assert(willRepeat(s));assert.equal(tap(s,1,3).result,'ignored');
- s=next(s);assert.equal(s.rounds,2);assert.deepEqual(s.placed,[]);assert.equal(next(s),s);assert.equal(tap(s,9,5).result,'ignored');
+ s=next(s);assert(currentStep(s).use);assert.equal(s.steps.at(-1).round,2);assert.equal(s.steps.length,C.steps.filter(x=>x.recall||x.use).length+1);assert.deepEqual(s.placed,[]);assert.equal(next(s),s);assert.equal(tap(s,9,5).result,'ignored');
 });
 test('spaced reviews only count from an empty neck, and early replays leave the schedule alone',()=>{
  const learned=play(blankCourse());assert.deepEqual(play(learned,{when:at+1000}),learned);assert.deepEqual(play(learned,{when:at+DAY}),learned);
@@ -97,5 +97,5 @@ test('neck-tap facts stay out of the older text-answer games and cards',()=>{
 });
 test('a wrong choice in recall is recorded and asked again',()=>{
  const lesson=buildLesson('open-low');let s=start(lesson,true);const step=currentStep(s),wrong=choose(s,step.choices.find(v=>v!==step.answer));
- assert.equal(wrong.events[0].type,'missed');s=choose(wrong.state,step.answer).state;assert(willRepeat(s));assert.equal(next(s).rounds,2);
+ assert.equal(wrong.events[0].type,'missed');s=choose(wrong.state,step.answer).state;assert(willRepeat(s));const later=next(s);assert.notEqual(currentStep(later),step);assert.equal(later.steps[3].round,2);assert.equal(later.steps[3].title+later.steps[3].answer,step.title+step.answer);
 });

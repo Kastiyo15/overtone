@@ -11,6 +11,7 @@ html.lesson-open{overflow:hidden}
 .lesson-top progress{flex:1;height:6px;border:0;border-radius:3px;overflow:hidden;appearance:none;background:var(--ms-border)}.lesson-top progress::-webkit-progress-bar{background:var(--ms-border)}.lesson-top progress::-webkit-progress-value{background:var(--ms-accent);transition:width 220ms ease-out}.lesson-top progress::-moz-progress-bar{background:var(--ms-accent)}
 .lesson-work{flex:1;min-height:0;overflow-y:auto;padding:clamp(8px,2.4dvh,26px) 16px 16px}
 .lesson h2{margin:0 0 8px;font-size:clamp(26px,7.4vw,34px);line-height:1.12;letter-spacing:-.035em;font-weight:700;text-wrap:balance}.lesson h2:focus{outline:0}
+.lesson-part{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--ot-accent-text)}
 .lesson-text{margin:0;font-size:17px;line-height:1.45;color:var(--ms-muted);min-height:2.9em;text-wrap:pretty}
 .neck{margin-top:clamp(8px,2.2dvh,24px);--row:clamp(36px,6.1dvh,50px)}
 .neck-grid{display:grid;grid-template-columns:22px repeat(var(--neck-cols,5),minmax(0,1fr));align-items:center}
@@ -85,3 +86,4 @@ html.lesson-open{overflow:hidden}
 /* Two or three short answers fill the row. */
 .session-choices:not([data-long=true]):has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
 .session-choices:not([data-long=true]):has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.lesson-part:not([hidden])~.lesson-text{min-height:0}

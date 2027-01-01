@@ -158,3 +158,8 @@ These are manual acceptance checks, not reported as passed by automated tests.
 - Answer a multiple-choice question one-handed. The buttons should be within thumb reach and should not move when the result appears.
 - In Guitar time, First solo: speed buttons before the start, and beat dots during it, should be visible without scrolling.
 - Open the F barre lesson and check the chord box and its bar, right- and left-handed.
+
+## v1.19.0 look-back checks
+- After a few lessons, start the next one. Confirm three "Look back" questions appear before the first "from memory" question, each naming its lesson.
+- Tap Show me on a "from memory" question. Confirm other questions come first and it then returns with "Once more from memory."
+- Close a lesson during a look-back question and reopen it. Confirm earlier answers are kept.
