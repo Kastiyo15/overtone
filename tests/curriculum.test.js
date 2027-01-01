@@ -69,7 +69,7 @@ test('curriculum and practice navigation are wired without duplicate IDs',async(
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
  for(const [,id] of (js+app).matchAll(/\$\('([^']+)'\)/g))assert(ids.includes(id),id);
  for(const tab of ['exercises','games','flashcards','library','listening']){assert(html.includes('data-train-tab="'+tab+'"'));assert(html.includes('data-train-panel="'+tab+'"'));}
- assert.equal((html.match(/data-route="/g)||[]).length,3);for(const route of ['progress','train'])assert(html.includes('href="#'+route+'"'));assert(html.includes('data-train-panel="flashcards" hidden>'));
+ assert.equal((html.match(/data-route="/g)||[]).length,4);for(const route of ['progress','train'])assert(html.includes('href="#'+route+'"'));assert(html.includes('data-train-panel="flashcards" hidden>'));
 });
 
 test('Today and Path render the plan from saved progress and open the chosen lesson',async()=>{
@@ -81,8 +81,8 @@ test('Today and Path render the plan from saved progress and open the chosen les
  const tick=()=>new Promise(r=>setImmediate(r)),$=id=>doc.getElementById(id);let started=0;const opened=[];
  try{
   const ui=connectCurriculum({startSession:()=>started++,openLesson:id=>opened.push(id)});ui.setDb(fakeDb());await tick();
-  assert.equal($('today-title').textContent,'Open strings');assert.match($('today-copy').textContent,/^About \d+ minutes, silent\.$/);assert(!$('today-start').disabled);$('today-start').click();assert.equal(started,1);
-  const groups=$('course-path').children;assert.equal(groups.length,7);assert.deepEqual(groups.map(g=>g.open),[true,false,false,false,false,false,false]);
+  assert.equal($('today-title').textContent,'Today');assert.match($('today-copy').textContent,/^About \d+ minutes\.$/);assert.deepEqual($('today-plan').children.map(li=>li.children[0].dataset.state),['next','later','later']);assert(!$('today-start').disabled);$('today-start').click();assert.equal(started,1);
+  const groups=$('course-path').children;assert.equal(groups.length,8);assert.deepEqual(groups.map(g=>g.open),[true,false,false,false,false,false,false,false]);
   const first=groups[0].children.find(c=>c.tag==='button');assert.equal(first.dataset.state,'next');first.click();assert.deepEqual(opened,['open-low']);
   const bad=connectCurriculum();bad.setDb(null);assert($('today-start').disabled);
  }finally{globalThis.document=oldDoc;globalThis.window=oldWin;}

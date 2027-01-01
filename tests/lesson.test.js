@@ -63,7 +63,7 @@ test('open string and fret 12 are both right, and wrong-spelling twins are not o
 });
 test('lesson markup has every control the player uses, without inline styles',async()=>{
  const html=await readFile(new URL('../index.html',import.meta.url),'utf8'),js=await readFile(new URL('../js/lessons/player.js',import.meta.url),'utf8');
- for(const [,id] of js.matchAll(/\$\('([^']+)'\)/g))assert(html.includes('id="'+id+'"'),id);assert(html.includes('id="lesson-close"')&&html.includes('id="lesson-exit"'));assert(!/style=/.test(html.slice(html.indexOf('id="lesson-player"'),html.indexOf('id="settings"'))));
+ for(const [,id] of js.matchAll(/\$\('([^']+)'\)/g))assert(html.includes('id="'+id+'"'),id);assert(html.includes('id="lesson-close"')&&html.includes('id="finish-done"'));assert(!/style=/.test(html.slice(html.indexOf('id="session-player"'))));
 });
 
 // Answers every step of a lesson correctly, using only what the engine accepts.

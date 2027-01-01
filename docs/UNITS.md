@@ -9,3 +9,8 @@ Units: 1 Find your way (notes and octave shapes), 2 Distances (intervals as shap
 ## Compatibility
 - Existing fact IDs and saved progress are unchanged. 25 facts were appended (204 in total).
 - Once a new fact is saved, v1.4.0 and earlier reject the saved course as "from a newer version". Do not roll back after using a new lesson without restoring a backup.
+
+## Unit 4: Inside a key (v1.8.0)
+- Eight lessons: C major scale (two), C chords (two), then the same for G. One movable three-string scale shape (frets 2 to 6) and every chord on the top three strings (frets 3 to 7).
+- Uses the existing scale and key fact IDs, so there is no new saved data and earlier progress carries over.
+- Content and rules are in `js/lessons/key-lessons.js`.

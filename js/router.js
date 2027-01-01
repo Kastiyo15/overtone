@@ -1,6 +1,6 @@
-export const ROUTES=Object.freeze(['home','learn','train','explore','progress']);
-// Progress and More practice are reached from Path, so Path stays marked.
-const PARENT={progress:'learn',train:'learn'};
+export const ROUTES=Object.freeze(['home','learn','play','train','explore','progress','settings']);
+// Extra tools are reached from Play, so Play stays marked.
+const PARENT={train:'play'};
 export const routeFromHash=hash=>ROUTES.includes(hash.slice(1))?hash.slice(1):'home';
 export function connectRouter({win=window,doc=document,onRoute=()=>{}}={}){
  let active=null;

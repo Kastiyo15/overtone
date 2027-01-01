@@ -1,3 +1,4 @@
+import {sound} from '../sound.js';
 import {TOPICS,defaultConfig,validConfig} from './questions.js';
 import {createSession,questionsFor,summarise} from './session.js';
 import {readActive,readRecent,startSession,commitSession} from './store.js';
@@ -134,6 +135,7 @@ export function connectPractice(root,progress,{onCommit=()=>{},onScreen=()=>{}}=
    try{channel?.postMessage('practice-committed');}catch{}
    report('Saved on this device.');
    if(result.results.length>(previous?.id===result.id?previous.results.length:0)||result.phase==='complete'||result.phase==='ended')try{onCommit();}catch{}
+   const last=result.results.at(-1);if(result.phase==='feedback'&&previous?.phase!=='feedback')(last?.outcome==='correct'?sound.right:last?.outcome==='incorrect'?sound.wrong:()=>{})();
    return true;
   }catch(e){report(e.message||'Practice could not be saved.');return false;}
   finally{busy=false;render();await refresh();}

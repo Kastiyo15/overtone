@@ -9,12 +9,12 @@ export function planAction(course,event,{review=false,at=Date.now()}={}){
  const type=event.type==='seen'?q.stage==='discover'&&'introduce':event.type==='guided'?q.stage==='guided'&&'answer':event.type==='recalled'?unaided&&'answer':event.type==='missed'?unaided&&'hint':null;
  return type?{type,id:event.id,at:Math.max(at,p.lastAt),expectedRevision:course.revision,...(type==='answer'?{answer:q.answer}:{})}:null;
 }
-export function createRecorder({onCommit=()=>{}}={}){
+export function createRecorder({onCommit=()=>{},onXP=()=>{}}={}){
  let db=null,tail=Promise.resolve(),xp=0;
  async function write(event,options,elapsedMs){
   for(let attempt=0;;attempt++){
    const action=planAction(await readCourse(db),event,options);if(!action)return 0;
-   try{await saveCourse(db,{...action,elapsedMs},{onXP:n=>{xp+=n;}});return elapsedMs;}catch(e){if(attempt||!/another tab/.test(e.message))throw e;}
+   try{await saveCourse(db,{...action,elapsedMs},{onXP:n=>{xp+=n;onXP(n);}});return elapsedMs;}catch(e){if(attempt||!/another tab/.test(e.message))throw e;}
   }
  }
  return {

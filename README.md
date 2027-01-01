@@ -1,10 +1,14 @@
-# Overtone — XP and streaks (v1.7.0)
+# Overtone — One clear path (v1.9.0)
+
+Today is three steps (lesson, flashcards, Name That Note), every activity shares one XP counter and finish screen, answers make sound, and Settings is a page. See docs/PLAY.md. Applies over v1.2.0 or later.
+
+Unit 4 (v1.8.0) teaches the major scale in one shape and the chords in C and G. See docs/UNITS.md. Applies over v1.2.0 or later.
 
 Lessons and games now earn XP and count towards streaks. See docs/REWARDS.md. Applies over v1.2.0 or later.
 
 v1.4.0 cuts five tabs to three (Today, Path, Fretboard), adds a daily session with one Start button, and runs every lesson full screen. See docs/SESSION.md. v1.3.0 added the C major fretboard lesson; see docs/LESSON-1.md. This release includes v1.3.0 and applies over v1.2.0 or v1.3.0. No saved data format changes.
 
-Personal guitar fluency trainer for Max's MySpace ecosystem. REF-5/6/7 expands the Studio Modern curriculum to 57 micro-lessons and 179 individual facts, introduces interactive fret and theory diagrams, five teaching games, and adaptive curriculum flashcards with a shared saved schedule. Existing theory, exploration, practice, games, reviews, library, backup, ear training and optional manual cloud features remain. Default standard 24-fret guitar, ten-minute goal and silent mode are unchanged.
+Personal guitar fluency trainer for Max's MySpace ecosystem. REF-5/6/7 expands the Studio Modern curriculum to 57 micro-lessons and 179 individual facts, introduces interactive fret and theory diagrams, five teaching games, and adaptive curriculum flashcards with a shared saved schedule. Existing theory, exploration, practice, games, reviews, library, backup, ear training and optional manual cloud features remain. Default standard 24-fret guitar, and ten-minute goal are unchanged; sound is on from v1.9.0.
 
 ## Install on GitHub Pages
 1. For this changes-only release, extract the ZIP into your existing Overtone repository (REF-3/4 v1.1.0) and replace the included files. For a fresh install use the full base repository plus all incremental releases in order.

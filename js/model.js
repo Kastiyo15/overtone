@@ -1,7 +1,7 @@
 // Application-owned settings schema. No fake lesson, session or progress data.
 import { shape } from '../vendor/dashboard-core-1.0.0/js/platform/contracts.js';
 export const DATA_VERSION=1;
-export const defaults=()=>({theme:'dark',fretCount:24,orientation:'right',dailyMinutes:10,silent:true});
+export const defaults=()=>({theme:'dark',fretCount:24,orientation:'right',dailyMinutes:10,silent:false});
 export const blank=()=>({schemaVersion:DATA_VERSION,revision:0,settings:defaults()});
 export function validSettings(v){
  return shape(v,['theme','fretCount','orientation','dailyMinutes','silent'])&&

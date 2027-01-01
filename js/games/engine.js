@@ -34,6 +34,40 @@ export function huntTap(s,string,fret){
 }
 export const huntReveal=s=>({...s,found:[...s.targets],helped:true});
 
+// ---- Name That Note: a dot lights up on the neck, and you name it.
+export const NAME_ROUNDS=10,NAME_SECONDS=60,NAME_MIN=6;
+const SHARPS=Object.freeze(['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']);
+const noteName=(string,fret)=>pitchClassName(at(string,fret).pitchClass);
+export const NAME_AREAS=Object.freeze({learned:'What I’ve learned',low:'Frets 0 to 5',full:'Frets 0 to 12'});
+// `learned` is a list of {string,fret} already recalled in lessons.
+export function namePool(area,sharps,learned=[]){
+ if(area==='learned')return [...new Map(learned.map(p=>[keyOf(p),{string:p.string,fret:p.fret}])).values()];
+ return fretboardPositions(board,{minFret:0,maxFret:area==='low'?5:12}).map(p=>({string:p.string,fret:p.fret})).filter(p=>sharps||noteName(p.string,p.fret).length===1);
+}
+function drawFrom(s,random){
+ // A missed note comes back after two others; otherwise every spot is used before any repeats.
+ const again=s.again.find(a=>a.after<=s.asked);
+ if(again)return {...s,spot:again.spot,again:s.again.filter(a=>a!==again)};
+ const last=s.spot&&keyOf(s.spot);let bag=s.bag.length?s.bag:s.pool;
+ const choices=bag.filter(p=>keyOf(p)!==last),spot=(choices.length?choices:bag)[Math.floor(random()*(choices.length||bag.length))];
+ return {...s,spot,bag:bag.filter(p=>p!==spot)};
+}
+export function startName(pool,{timed=false,random=Math.random}={}){
+ if(!pool.length)throw new RangeError('No notes to ask');
+ const options=pool.some(p=>noteName(p.string,p.fret).length>1)?SHARPS:HUNT_NOTES;
+ return drawFrom({pool,bag:pool,options,timed,spot:null,again:[],asked:0,right:0,combo:0,bestCombo:0,missed:[],answer:null,over:false},random);
+}
+export const nameOf=s=>noteName(s.spot.string,s.spot.fret);
+export function nameAnswer(s,value){
+ if(s.answer||s.over||!s.options.includes(value))return {state:s,result:'ignored'};
+ const right=value===nameOf(s),combo=right?s.combo+1:0;
+ return {state:{...s,answer:{value,right},asked:s.asked+1,right:s.right+(right?1:0),combo,bestCombo:Math.max(s.bestCombo,combo),missed:right?s.missed:[...s.missed,s.spot],again:right?s.again:[...s.again,{spot:s.spot,after:s.asked+3}]},result:right?'right':'wrong'};
+}
+export function nameNext(s,random=Math.random){
+ if(!s.answer||s.over)return s;
+ return !s.timed&&s.asked>=NAME_ROUNDS?{...s,over:true}:drawFrom({...s,answer:null},random);
+}
+
 // ---- Shape Builder: a playable three-note shape of the named chord.
 export const BUILD_FRETS=Object.freeze(range(0,7));
 export const BUILD_ROUNDS=5;

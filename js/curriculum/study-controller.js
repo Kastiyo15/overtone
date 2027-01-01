@@ -1,3 +1,4 @@
+import {sound} from '../sound.js';
 import {ITEMS,LESSONS,GROUPS,lessonById,showNote,noteAt,STRING_NAMES} from './catalog.js';
 import {itemProgress,dueItems,isRight} from './model.js';
 import {readCourse,saveCourse} from './store.js';
@@ -99,6 +100,7 @@ export function connectStudy({onCommit=()=>{}}={}){
    const correct=type==='introduce'||type==='answer'&&isRight(q,answer);run.steps++;
    if(type!=='introduce'&&!correct){run.misses++;run.combo=0;}
    else if(correct&&['recall','review','practice'].includes(q.stage)){run.hits++;run.combo++;run.best=Math.max(run.best,run.combo);}
+   if(type!=='introduce')(correct?()=>sound.right({combo:Math.max(1,run.combo)}):sound.wrong)();
    run.feedback={id,q,correct};run.selected=null;
    status(q.practice?'Early replay · schedule unchanged.':'Progress saved.');
   }catch(e){status(e.message||'Could not save learning progress.');pending=true;}

@@ -1,6 +1,6 @@
 import {transact} from '../storage.js';
 import {COURSE_KEY,validCourse} from '../curriculum/model.js';
-import {REWARDS_KEY,validRewards,seedRewards,rewardGame,mergeBests} from './model.js';
+import {REWARDS_KEY,validRewards,seedRewards,rewardGame,rewardStep,mergeBests} from './model.js';
 // Reads the ledger (or starts one) inside a settings transaction. An unreadable or newer
 // ledger is left untouched and simply earns nothing; learning progress still saves.
 export function withRewards(store,course,at,work,fail){
@@ -17,10 +17,12 @@ function update(db,at,change){
    if(!rewards)return done({gain:0,bests:{}});
    const next=change(rewards);
    if(!validRewards(next.rewards))throw Error('Reward could not be saved.');
-   store.put(next.rewards,REWARDS_KEY);done({gain:next.gain,bests:next.rewards.bests});
+   store.put(next.rewards,REWARDS_KEY);done({gain:next.gain,bests:next.rewards.bests,dayDone:!!next.dayDone});
   },fail);
  });
 }
 export const saveGameReward=(db,reward,at=Date.now())=>update(db,at,r=>rewardGame(r,{...reward,at}));
+export const saveStep=(db,step,needed,at=Date.now())=>update(db,at,r=>rewardStep(r,{step,needed,at}));
+export const readRewards=db=>transact(db,['settings'],'readonly',(tx,done)=>{const r=tx.objectStore('settings').get(REWARDS_KEY);r.onsuccess=()=>done(validRewards(r.result)?r.result:null);});
 // Keeps game bests in the ledger so full backups carry them.
 export const syncBests=(db,bests,at=Date.now())=>update(db,at,r=>({rewards:{...r,bests:mergeBests(r.bests,bests)},gain:0}));

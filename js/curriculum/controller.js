@@ -4,19 +4,31 @@ import {UNITS} from './units.js';
 import {courseSummary,lessonProgress,recommend,itemProgress} from './model.js';
 import {readCourse} from './store.js';
 import {planSession,lessonName,fullName} from '../session/plan.js';
+import {readRewards} from '../rewards/store.js';
+import {stepsDone} from '../rewards/model.js';
+import {deckInfo} from '../cards/deck.js';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const facts=n=>n+(n===1?' fact':' facts');
-export function connectCurriculum({startSession=()=>{},openLesson=()=>{}}={}){
- let db=null,state=null,failed=false,loading=false,pending=false,timer=null,channel=null;
+export function connectCurriculum({startSession=()=>{},openLesson=()=>{},openCards=()=>{},openGame=()=>{},onState=()=>{}}={}){
+ let db=null,state=null,rewards=null,failed=false,loading=false,pending=false,timer=null,channel=null;
+ // Today is always the same three steps, in the same order.
+ function steps(){
+  const plan=planSession(state),done=stepsDone(rewards,Date.now()),due=deckInfo(state).due,list=[];
+  if(plan.warm.length||plan.lesson||done.includes('learn'))list.push({id:'learn',name:plan.lesson?lessonName(plan.lesson).title:'Warm up',title:plan.lesson?'Learn something new':'Warm up',detail:plan.lesson?fullName(plan.lesson):facts(plan.warm.length)+' to revisit',minutes:plan.minutes,run:startSession});
+  list.push({id:'cards',name:'Flashcards',title:'Flip your flashcards',detail:due?due+(due===1?' card due':' cards due'):'Remember what you’ve learned',minutes:2,run:()=>openCards('all')});
+  list.push({id:'game',name:'Name That Note',title:'Name That Note',detail:'One quick round on the neck',minutes:1,run:()=>openGame('name',true)});
+  return list.map(s=>({...s,done:done.includes(s.id)}));
+ }
  function renderToday(){
-  const plan=planSession(state),name=plan.lesson&&lessonName(plan.lesson),idle=!plan.warm.length&&!plan.lesson;
-  $('today-title').textContent=plan.lesson?name.title:plan.warm.length?'Keep it fresh':'All caught up';
-  $('today-copy').textContent=idle?'You know every lesson so far. Facts come back here when they’re due.':'About '+plan.minutes+' minutes, silent.';
-  const rows=[];if(plan.warm.length)rows.push(['Warm up',facts(plan.warm.length)+' to revisit']);
-  if(plan.lesson)rows.push(['Learn',fullName(plan.lesson)]);if(plan.mix&&!idle)rows.push(['Quick mix','From what you know']);
-  $('today-plan').replaceChildren(...rows.map(([a,b])=>{const li=el('li');li.append(el('strong',a),el('span',b));return li;}));
-  $('today-start').disabled=idle;$('today-start').hidden=idle;
+  const list=steps(),open=list.filter(s=>!s.done),now=open[0];
+  $('today-title').textContent=!now?'Done for today':open.length===list.length?'Today':open.length===1?'One step left':'Two steps left';
+  $('today-copy').textContent=now?'About '+open.reduce((n,s)=>n+s.minutes,0)+' minutes.':'Everything from here is extra.';
+  $('today-plan').replaceChildren(...list.map((s,i)=>{
+   const li=el('li'),b=el('button',undefined,'today-step'),mark=el('span',s.done?'✓':String(i+1),'today-mark'),copy=el('span',undefined,'today-what');b.type='button';
+   b.dataset.state=s.done?'done':s===now?'next':'later';if(s===now)b.setAttribute('aria-current','step');mark.setAttribute('aria-hidden','true');
+   copy.append(el('strong',s.title),el('small',s.done?'Done':s.detail));b.append(mark,copy);b.addEventListener('click',()=>s.run());li.append(b);return li;}));
+  $('today-start').textContent=!now?'Keep going':open.length===list.length?'Start':'Continue';$('today-start').disabled=false;
  }
  function renderPath(){
   const host=$('course-path'),next=recommend(state),seen=new Set([...host.querySelectorAll('details')].map(d=>d.dataset.group)),open=new Set([...host.querySelectorAll('details[open]')].map(d=>d.dataset.group)),sum=courseSummary(state);
@@ -27,9 +39,10 @@ export function connectCurriculum({startSession=()=>{},openLesson=()=>{}}={}){
    const details=el('details',undefined,'path-group');details.dataset.group=id;details.open=seen.size?open.has(id):rows.some(l=>l.id===next?.id);
    const summary=el('summary'),done=rows.filter(l=>lessonProgress(state,l).complete).length,bar=el('progress');bar.max=rows.length;bar.value=done;bar.setAttribute('aria-label',name+' lessons learned');
    summary.append(el('strong',name),el('span',done+' of '+rows.length),bar);details.append(summary);if(goal)details.append(el('p','Goal: '+goal+'.','path-goal'));
-   for(const lesson of rows){
+   for(const [i,lesson] of rows.entries()){
     const p=lessonProgress(state,lesson),isNext=lesson.id===next?.id,b=el('button',undefined,'path-lesson');b.type='button';b.dataset.state=p.complete?'done':isNext?'next':p.started?'started':'new';
-    b.append(el('span',fullName(lesson)),el('small',p.complete?'Learned':isNext?'Next':p.started?p.recalled+' of '+p.total:''));b.addEventListener('click',()=>openLesson(lesson.id));details.append(b);
+const mark=el('span',p.complete?'✓':String(i+1),'path-node'),copy=el('span',undefined,'path-what');mark.setAttribute('aria-hidden','true');b.dataset.bend=String(i%8);
+    copy.append(el('strong',fullName(lesson)),el('small',p.complete?'Learned':isNext?'Start here':p.started?p.recalled+' of '+p.total+' learned':''));b.append(mark,copy);b.addEventListener('click',()=>openLesson(lesson.id));details.append(b);
    }
    host.append(details);
   }
@@ -43,14 +56,18 @@ export function connectCurriculum({startSession=()=>{},openLesson=()=>{}}={}){
  function render(){
   $('today-start').disabled=!state||failed;
   if(!state||failed){$('today-title').textContent='Today';$('today-copy').textContent=failed?'Your learning progress could not be opened. Nothing has been changed.':'Opening your progress…';$('today-plan').replaceChildren();return;}
-  renderToday();renderPath();renderSummary();schedule();
+  renderToday();renderPath();renderSummary();onState(state);schedule();
  }
  async function refresh(){
   if(!db)return;if(loading){pending=true;return;}loading=true;
-  try{const old=state?.revision;state=await readCourse(db);const changed=failed||old!==state.revision;failed=false;if(changed)$('course-status').textContent='';render();}catch(e){failed=true;$('course-status').textContent=e.message;render();}
+  try{const old=state?.revision;[state,rewards]=await Promise.all([readCourse(db),readRewards(db)]);const changed=failed||old!==state.revision;failed=false;if(changed)$('course-status').textContent='';render();}catch(e){failed=true;$('course-status').textContent=e.message;render();}
   finally{loading=false;if(pending){pending=false;refresh();}}
  }
- $('today-start').addEventListener('click',()=>startSession());
+ $('today-start').addEventListener('click',()=>(steps().find(s=>!s.done)||{run:startSession}).run());
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else refresh();});window.addEventListener('focus',refresh);
- return {refresh,setDb(v){db=v;if(db&&'BroadcastChannel'in window&&!channel){channel=new BroadcastChannel('myspace-app-overtone-curriculum');channel.onmessage=refresh;}if(db)refresh();else{failed=true;$('course-status').textContent='Local learning storage is unavailable.';render();}},route(route){if(['home','learn','progress'].includes(route))refresh();}};
+ return {refresh,state:()=>state,stepIds:()=>steps().map(s=>s.id),
+  // What the finish screen offers next: the rest of today, or the next lesson when working along the path.
+  async next(prefer){if(!db)return null;[state,rewards]=await Promise.all([readCourse(db),readRewards(db)]);const open=steps().find(s=>!s.done),lesson=recommend(state);
+   if(lesson&&(prefer==='lesson'||!open))return {label:'Next: '+fullName(lesson),run:()=>openLesson(lesson.id)};
+   return open?{label:'Next: '+open.name,run:open.run}:null;},setDb(v){db=v;if(db&&'BroadcastChannel'in window&&!channel){channel=new BroadcastChannel('myspace-app-overtone-curriculum');channel.onmessage=refresh;}if(db)refresh();else{failed=true;$('course-status').textContent='Local learning storage is unavailable.';render();}},route(route){if(['home','learn','progress'].includes(route))refresh();}};
 }

@@ -2,7 +2,7 @@
 // Quizzes and quiz cards are still counted from their own history (js/engagement/model.js).
 import {courseDay} from '../curriculum/model.js';
 export const REWARDS_KEY='rewards:v1';
-export const XP=Object.freeze({guided:2,recall:10,recallShown:4,comeback:5,review:15,reviewStep:5,hunt:10,huntClean:5,shape:3,best:5});
+export const XP=Object.freeze({guided:2,recall:10,recallShown:4,comeback:5,review:15,reviewStep:5,hunt:10,huntClean:5,shape:3,best:5,name:2,card:2,day:20});
 export const GAME_DAY_CAP=60,HUNT_MAX_MISSES=5,PAST_DAY_ACTIONS=10;
 const isInt=v=>Number.isSafeInteger(v)&&v>=0;
 const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -47,8 +47,17 @@ export function rewardGame(r,{item,amount,at}){
  return {rewards:withDay(r,key,{...day,xp:day.xp+gain,games:day.games+gain,done:[...day.done,mark]}),gain};
 }
 export const huntReward=(note,misses)=>misses>HUNT_MAX_MISSES?null:{item:'hunt:'+note,amount:XP.hunt+(misses?0:XP.huntClean)};
+// Today's steps (learn, cards, game). The last one pays a bonus, once a day, outside the game cap.
+export const STEPS=Object.freeze(['learn','cards','game']);
+const stepMark=id=>'p:step:'+id;
+export const stepsDone=(r,at)=>{const day=r?rewardDay(r,courseDay(at)):null;return STEPS.filter(id=>day?.done.includes(stepMark(id)));};
+export function rewardStep(r,{step,needed=STEPS,at}){
+ if(!STEPS.includes(step))throw Error('Unknown step.');
+ const key=courseDay(at),day=rewardDay(r,key),done=add(day.done,stepMark(step)),all=needed.every(id=>done.includes(stepMark(id))),paid=done.includes(stepMark('bonus')),gain=all&&!paid?XP.day:0;
+ return {rewards:withDay(r,key,{...day,xp:day.xp+gain,done:all?add(done,stepMark('bonus')):done}),gain,dayDone:all};
+}
 // Guided taps are practice with the answer in view, so they never count towards a streak.
-export const recalledToday=day=>day.done.filter(m=>!m.startsWith('g:')&&!m.startsWith('p:best:'));
+export const recalledToday=day=>day.done.filter(m=>!m.startsWith('g:')&&!m.startsWith('p:best:')&&!m.startsWith('p:step:'));
 export const higherIsBetter=id=>!id.startsWith('hunt:');
 export function mergeBests(a,b){
  const out={...a};

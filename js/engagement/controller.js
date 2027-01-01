@@ -6,12 +6,14 @@ import {neckMastery} from '../rewards/model.js';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const number=n=>n.toLocaleString();
-export function connectEngagement({applyPractice}){
+export function connectEngagement({applyPractice,onTotals=()=>{}}){
  let db=null,goal=10,activity=null,snapshot=null,busy=false,pending=false,failed=false,route='',announce=false,midnight=null,toast=null,left=false;
  const cache=new Map();
  function set(id,text){$(id).textContent=text;}
  function bar(id,value,max){const b=$(id);b.max=Math.max(1,max);b.value=Math.min(value,max);}
  function announceXP(msg){
+  // Full-screen activities show their own XP.
+  if(document.querySelector('dialog.lesson[open]'))return;
   const n=$('gm-notice');n.textContent=msg;n.classList.remove('gm-show');n.hidden=false;
   // Deliberate reflow only for reward feedback, no layout shift.
   void n.offsetWidth;n.classList.add('gm-show');clearTimeout(toast);toast=setTimeout(()=>{n.hidden=true;},4200);
@@ -63,9 +65,11 @@ export function connectEngagement({applyPractice}){
   set('gm-level','Level '+level.level);set('gm-xp',number(level.xp)+' XP');
   set('gm-next-level',number(level.next-level.xp)+' XP to level '+(level.level+1));
   bar('gm-level-bar',level.progress,level.span);
-  set('gm-home-streak',(streak.current?streak.current+'-day streak':'No streak yet')+' · '+(today.qualified?'today counted':(STREAK_TARGET-today.engaged)+' more to count today')+' · '+number(today.xp)+' XP today');
-  set('gm-goal-time',goalMet?'Daily goal reached':Math.floor(today.ms/60000)+' of '+goal+' minutes today');
-  bar('gm-goal-bar',today.ms,goalMs);
+  set('gm-home-level','Level '+level.level);set('gm-home-xp',number(level.progress)+' / '+number(level.span)+' XP');bar('gm-home-bar',level.progress,level.span);
+  set('gm-home-streak',streak.current?streak.current+'-day streak'+(today.qualified?'':', '+(STREAK_TARGET-today.engaged)+' answers to keep it'):today.engaged?(STREAK_TARGET-today.engaged)+' answers to start a streak':'Five answers start a streak');
+  set('gm-goal-time',goalMet?'Daily goal reached':Math.floor(today.ms/60000)+' of '+goal+' min');
+  set('gm-chip-level','Level '+level.level);set('gm-chip-xp',number(level.xp)+' XP');bar('gm-chip-bar',level.progress,level.span);$('gm-chip').hidden=false;
+  onTotals(snapshot);
   set('gm-streak',streak.current+' '+(streak.current===1?'day':'days'));
   set('gm-streak-detail',today.qualified?'Today counted':Math.min(today.engaged,STREAK_TARGET)+' / '+STREAK_TARGET+' recalls today');
   set('gm-challenge-topic',TOPICS[today.topic]);set('gm-challenge-description','Recall '+CHALLENGE_TARGET+' different questions in this topic without hints.');
