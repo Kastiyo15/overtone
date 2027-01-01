@@ -1,4 +1,4 @@
-# GTR-5 acceptance checklist
+# GTR-6 acceptance checklist
 ## Automated verification
 - npm run check: deterministic assets, app manifest and offline fingerprint.
 - npm test: manifest, settings defaults/validation, backup privacy and stale restores, route allowlist, viewer validation, transaction doubles, service-worker scope and request allowlist.
@@ -32,3 +32,12 @@ Retain a copy/commit of the full ZIP. Revert source via GitHub when needed, rebu
 - Open two tabs and attempt to answer the same question; ensure only one write succeeds, the other tab refreshes and the stored count remains correct.
 - With a disposable profile, test offline practice after shell install and reload, storage failure, navigation away from Train and resume. Validate at 320/390px, keyboard and screen-reader behavior. Practice timer is elapsed visible question time, not session wall-clock time, and unsubmitted time may be lost on reload.
 - Confirm preferences-only backup never claims to contain attempts. No XP, mastery, daily goal enforcement, review scheduling or cloud sync is implemented by this batch.
+
+
+## GTR-6 learning acceptance (browser pending)
+- On a profile with prior GTR-5 practice, compare history before and after upgrading. Confirm that due cards and seven topic mastery rows populate once (refresh, pause/resume, end and archive). On a fresh profile, accuracy remains unmeasured; add starter cards once and confirm 14 cards, no fabricated attempts.
+- Open Learn, filter topic, choose 5/10/20 cards, reveal each answer, rate Again/Hard/Good/Easy, and verify the displayed next interval and immediate due-count changes. Pause, reload, resume the remaining due cards. Check no answer text is in the visible/accessible DOM before reveal.
+- Rate the same due card in two tabs. Only the first grade should commit; the other tab should refresh and not duplicate the event. Complete interactive practice and verify new cards and unaided mastery update. Hints, skips and incorrect responses lower unaided recall; self-ratings do not change mastery.
+- Test recommendations from Home, Train and Progress. They configure topic and difficulty, not auto-start. A saved active practice session is never discarded.
+- Check the 320/390px mobile layout, dark/light/system, keyboard and screen reader, reduced motion, PWA offline review and persistence after reconnect. With synthetic corrupt data or storage failure, confirm no prior records are overwritten and errors are visible.
+- Preferences export still excludes practice and review data. Keep the existing local storage and close older tabs when updating.

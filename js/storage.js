@@ -1,6 +1,6 @@
 import { APP } from './config.js';
 import { blank,validState,apply } from './model.js';
-// Separate record stores for future features. Settings, recovery, sessions and attempts are written; reviews are reserved.
+// Separate record stores for future features. Settings, recovery, sessions, attempts and reviews are written in the version-1 database.
 export const STORES=['settings','sessions','attempts','reviews','recovery'];
 export function openDatabase(indexedDB=globalThis.indexedDB,appId=APP.id){
  return new Promise((resolve,reject)=>{

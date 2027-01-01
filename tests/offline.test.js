@@ -42,3 +42,9 @@ test('GTR-5 practice code and styling are cached offline',async()=>{
   const url=f.scope+path;assert(f.added.includes(url),path+' not cached');assert.equal((await f.fetch(url)).cached,true);
  }
 });
+test('GTR-6 learning assets are cached under the app scope',async()=>{
+ const f=fixture();await f.lifecycle('install');
+ for(const path of ['js/learning/model.js','js/learning/store.js','js/learning/controller.js','css/learning.css']){
+  const url=f.scope+path;assert(f.added.includes(url),path+' not cached');assert.equal((await f.fetch(url)).cached,true);
+ }
+});

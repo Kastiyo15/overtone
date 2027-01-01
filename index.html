@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Overtone</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/icon-192.png"><link rel="apple-touch-icon" href="./assets/icon-192.png">
-<link rel="stylesheet" href="./vendor/dashboard-core-1.0.0/css/core.css"><link rel="stylesheet" href="./css/app.css"><link rel="stylesheet" href="./css/identity.css"><link rel="stylesheet" href="./css/explorer.css"><link rel="stylesheet" href="./css/practice.css">
+<link rel="stylesheet" href="./vendor/dashboard-core-1.0.0/css/core.css"><link rel="stylesheet" href="./css/app.css"><link rel="stylesheet" href="./css/identity.css"><link rel="stylesheet" href="./css/explorer.css"><link rel="stylesheet" href="./css/practice.css"><link rel="stylesheet" href="./css/learning.css">
 </head>
 <body class="ms-theme">
 <a class="skip" href="#main">Skip to content</a>
@@ -33,6 +33,11 @@
      <article class="panel setup"><span data-icon="explore" class="tile-icon"></span><div><p class="muted small">Guitar</p><strong id="home-guitar">—</strong></div></article>
      <article class="panel setup"><span data-icon="sound" class="tile-icon"></span><div><p class="muted small">Practice mode</p><strong id="home-mode">—</strong></div></article>
     </div>
+    <div class="section-title"><h2>Your next practice</h2></div>
+    <div class="lr-home-grid">
+     <article class="panel lr-home-card"><p class="muted small">Flashcards due</p><strong class="lr-big" id="lr-home-due">—</strong><p id="lr-home-detail" class="muted small">Loading review schedule…</p><a class="ms-button ms-button--primary" href="#learn">Review flashcards</a></article>
+     <article class="panel lr-home-card"><p class="muted small">Recommended practice</p><h3 id="lr-recommend-title">—</h3><p id="lr-recommend-reason" class="muted small">Loading learning history…</p><button type="button" class="ms-button" id="lr-recommend-button" disabled>Use recommendation</button></article>
+    </div>
     <div class="section-title"><h2>Find your focus</h2></div>
     <div class="feature-grid">
      <a class="panel feature" href="#learn"><span data-icon="learn" class="tile-icon"></span><h3>Learn the theory</h3><p>Notes, intervals, keys and chord construction.</p><span class="feature-link">Learning paths ↗</span></a>
@@ -42,8 +47,29 @@
    </section>
    <section data-page="learn" hidden>
     <div class="page-heading"><h1>Learn</h1><p>Flexible learning paths, organised by musical concept.</p></div>
+    <section class="panel lr-review" aria-label="Spaced repetition flashcards">
+     <div id="lr-setup">
+      <div class="lr-review-heading"><div><h2>Flashcards</h2><p class="muted small">Remember first, then reveal and rate your recall.</p></div><div class="lr-review-count"><div><strong id="lr-count-due">—</strong><span>Due</span></div><div><strong id="lr-count-total">—</strong><span>Total</span></div></div></div>
+      <div class="lr-review-controls"><label class="ex-field">Topic<select id="lr-topic" class="ms-input"><option value="all">All topics</option></select></label><label class="ex-field">Batch size<select class="ms-input" id="lr-size"><option>5</option><option selected>10</option><option>20</option></select></label></div>
+      <p id="lr-empty" class="muted small"></p>
+      <div class="pr-action-row"><button type="button" class="ms-button ms-button--primary" id="lr-start" disabled>Review due cards</button><button type="button" class="ms-button" id="lr-starter" disabled>Add starter flashcards</button></div>
+     </div>
+     <div id="lr-session" hidden>
+      <div class="pr-session-top"><strong id="lr-counter"></strong><button type="button" class="text-button" id="lr-stop">Pause review</button></div>
+      <div class="lr-flashcard"><p id="lr-card-topic" class="pr-topic"></p><h2 id="lr-prompt"></h2><p id="lr-context" class="muted small"></p><div id="lr-answer-wrap" class="lr-answer-wrap" hidden><p class="muted small">Answer</p><h3 id="lr-answer" tabindex="-1"></h3><p id="lr-explanation" class="muted small"></p></div></div>
+      <button class="ms-button ms-button--primary lr-reveal" type="button" id="lr-reveal">Reveal answer</button>
+      <div id="lr-ratings" hidden><p class="muted small">How well did you remember? Again = forgot; Hard = struggled; Good = recalled; Easy = immediate.</p><div class="lr-rating-grid">
+       <button type="button" class="ms-button lr-again" id="lr-again"><strong>Again</strong><small></small></button>
+       <button type="button" class="ms-button" id="lr-hard"><strong>Hard</strong><small></small></button>
+       <button type="button" class="ms-button" id="lr-good"><strong>Good</strong><small></small></button>
+       <button type="button" class="ms-button" id="lr-easy"><strong>Easy</strong><small></small></button>
+      </div></div>
+     </div>
+     <p class="muted small lr-status" id="lr-status" role="status"></p>
+    </section>
+    <div class="section-title"><h2>Learning topics</h2></div>
     <div id="curriculum" class="feature-grid"></div>
-    <p class="notice">The learning paths and interactive lessons will become available as the theory and practice engines are implemented.</p>
+    <p class="notice">Guided lessons and connected skill paths are planned. In the meantime, build recall through practice and review.</p>
    </section>
    <section data-page="train" hidden>
     <div class="page-heading"><h1>Train</h1><p>Recall notes and theory through short practice sessions.</p></div>
@@ -52,6 +78,7 @@
       <h2>Practice session</h2>
       <div id="pr-resume-box" hidden><p id="pr-resume-detail" class="muted"></p><button class="ms-button ms-button--primary" type="button" id="pr-resume">Resume session</button></div>
       <div id="pr-config">
+       <div class="lr-train-rec"><div><strong>Recommended for you</strong><p class="muted small" id="lr-train-reason">Loading learning history…</p></div><button class="ms-button" type="button" id="lr-train-recommend" disabled>Apply</button></div>
        <div class="pr-config-grid">
         <label class="ex-field">Exercise<select class="ms-input" id="pr-topic"></select></label>
         <label class="ex-field">Difficulty<select class="ms-input" id="pr-difficulty"><option value="foundation">Foundation</option><option value="developing">Developing</option><option value="advanced">Advanced</option></select></label>
@@ -118,7 +145,10 @@
     </div>
    </section>
    <section data-page="progress" hidden>
-    <div class="page-heading"><h1>Progress</h1><p>Your recent practice activity.</p></div>
+    <div class="page-heading"><h1>Progress</h1><p>Track your independent recall and recent practice activity.</p></div>
+    <h2 class="pr-history-title">Knowledge mastery</h2>
+    <p class="muted small lr-mastery-help">Unaided recall across the most recent 20 attempts per topic. Hints and skips do not count as independent recall. Flashcard self-ratings affect the review schedule, not mastery.</p>
+    <p class="muted small" id="lr-mastery-status" role="status"></p><div id="lr-skills" class="lr-skill-grid"></div>
     <h2 class="pr-history-title">Recent sessions</h2><div id="pr-history" class="pr-history"></div>
     <article class="panel large-panel empty-state" id="pr-history-empty"><span data-icon="progress" class="tile-icon"></span><h2>No practice recorded yet</h2><p>Complete a practice session to see it here.</p><a href="#train" class="ms-button">Start training</a></article>
    </section>
@@ -132,7 +162,7 @@
   <section><h3>Appearance</h3><label class="field">Theme<select id="theme" class="ms-input" data-setting="theme" disabled><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label></section>
   <section><h3>Guitar</h3><p class="muted small">Standard tuning · E A D G B E</p><label class="field">Fret count<select id="fretCount" class="ms-input" data-setting="fretCount" disabled><option>12</option><option>22</option><option>24</option></select></label><label class="field">Handedness<select id="orientation" class="ms-input" data-setting="orientation" disabled><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label></section>
   <section><h3>Practice</h3><label class="field">Daily goal<select id="dailyMinutes" class="ms-input" data-setting="dailyMinutes" disabled><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option></select></label><label class="field">Silent practice<input type="checkbox" id="silent" data-setting="silent" disabled></label><p class="muted small">Audio exercises are planned for a later release.</p></section>
-  <section><h3>Backup and recovery</h3><p class="muted small">Export or restore your saved preferences. Practice history is local and is not included in this backup. No cloud account is connected.</p><div class="ms-toolbar"><button type="button" class="ms-button" id="export" disabled>Export JSON</button><button type="button" class="ms-button" id="import" disabled>Preview backup</button><button type="button" class="ms-button" id="recovery" disabled>Preview recovery</button><input type="file" accept=".json,application/json" id="file" hidden></div><div id="preview" hidden><p id="preview-text"></p><div class="ms-toolbar"><button class="ms-button ms-button--primary" id="confirm" type="button">Restore settings</button><button class="ms-button" id="cancel" type="button">Cancel</button></div></div><p id="backup-status" class="muted small" role="status"></p></section>
+  <section><h3>Backup and recovery</h3><p class="muted small">Export or restore your saved preferences. Practice history and flashcard schedules are local and are not included in this backup. No cloud account is connected.</p><div class="ms-toolbar"><button type="button" class="ms-button" id="export" disabled>Export JSON</button><button type="button" class="ms-button" id="import" disabled>Preview backup</button><button type="button" class="ms-button" id="recovery" disabled>Preview recovery</button><input type="file" accept=".json,application/json" id="file" hidden></div><div id="preview" hidden><p id="preview-text"></p><div class="ms-toolbar"><button class="ms-button ms-button--primary" id="confirm" type="button">Restore settings</button><button class="ms-button" id="cancel" type="button">Cancel</button></div></div><p id="backup-status" class="muted small" role="status"></p></section>
   <section><h3>MySpace</h3><p class="muted small">Standalone and trusted embedded modes are supported. Practice widgets are planned for a later release. No information is being shared.</p></section>
  </div>
 </dialog>
