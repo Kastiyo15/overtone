@@ -51,7 +51,7 @@ export function connectLearning({applyPractice,onCommit=()=>{},onData=()=>{}}){
   clearTimeout(timer);if(!data||document.hidden)return;
   const now=Date.now(),next=data.cards.reduce((min,c)=>c.dueAt>now?Math.min(min,c.dueAt):min,Infinity);
   // Recalculate labels when the next card becomes due, even without navigation.
-  if(Number.isFinite(next))timer=setTimeout(()=>{render();try{onData(data.cards);}catch{}},Math.min(2147483647,Math.max(50,next-now+20)));
+  if(Number.isFinite(next))timer=setTimeout(()=>{render();try{onData(data.cards,data.meta);}catch{}},Math.min(2147483647,Math.max(50,next-now+20)));
  }
  function render(){
   const {all,filtered}=reviewCounts(),loaded=!!data&&!failed;
@@ -84,13 +84,13 @@ export function connectLearning({applyPractice,onCommit=()=>{},onData=()=>{}}){
   if(busy||refreshing){pending=true;return;}
   refreshing=true;render();
   try{
-   const wasFailed=failed;const next=await syncLearning(db,{starter});data=next;failed=false;try{onData(data.cards);}catch{}if(wasFailed)report('Learning data is available again.');
+   const wasFailed=failed;const next=await syncLearning(db,{starter});data=next;failed=false;try{onData(data.cards,data.meta);}catch{}if(wasFailed)report('Learning data is available again.');
    if(current){
     const updated=data.cards.find(c=>c.key===current.key);
     if(!updated||updated.revision!==current.revision){revealed=false;if(updated&&updated.dueAt<=Date.now()){current=updated;report('Card updated. Reveal the answer again before rating.');}else{advance();report('A card changed in another tab. Remaining cards are up to date.');}}
    }
    if(starter){report('Starter flashcards added.');try{channel?.postMessage('learning-changed');}catch{}}
-  }catch(e){failed=true;try{onData([]);}catch{}report(e.message||'Learning data could not be read.');}
+  }catch(e){failed=true;try{onData([],null);}catch{}report(e.message||'Learning data could not be read.');}
   finally{refreshing=false;render();if(pending){pending=false;refresh();}}
  }
  async function rate(rating){
@@ -98,7 +98,7 @@ export function connectLearning({applyPractice,onCommit=()=>{},onData=()=>{}}){
   const snapshot=current,measured=elapsedNow();busy=true;render();report('Saving review…');
   try{
    const next=await saveRating(db,snapshot.key,rating,Date.now(),snapshot.revision,measured);
-   data={...data,cards:data.cards.map(c=>c.key===next.key?next:c)};try{onData(data.cards);}catch{}
+   data={...data,cards:data.cards.map(c=>c.key===next.key?next:c)};try{onData(data.cards,data.meta);}catch{}
    reviewed++;try{onCommit();}catch{}report('Saved · next review in '+intervalLabel(next.intervalMs)+'.');
    try{channel?.postMessage('learning-changed');}catch{}
    advance();

@@ -63,5 +63,9 @@ export function connectExplorer(root,{compactQuery='(max-width: 760px)'}={}){
  $('ex-all').addEventListener('click',()=>dispatch({type:'all-strings'}));$('ex-clear').addEventListener('click',()=>dispatch({type:'clear'}));$('ex-reset').addEventListener('click',()=>dispatch({type:'reset'}));
  mq.addEventListener?.('change',render);
  render();
- return {refresh:render,setGuitar(settings){const next={fretCount:settings.fretCount,orientation:settings.orientation};if(guitar.fretCount===next.fretCount&&guitar.orientation===next.orientation)return;guitar=next;if(state.selected?.fret>guitar.fretCount)state={...state,selected:null};render();}};
+ return {refresh:render,open(options={}){
+  let next={...state,selected:null,strings:[...STRING_ORDER],start:0};
+  for(const key of ['mode','root','scale','chord','labels','range'])if(options[key]!==undefined)next=updateExplorer(next,{type:'set',key,value:options[key]},guitar.fretCount,mq.matches);
+  state=next;render();
+ },setGuitar(settings){const next={fretCount:settings.fretCount,orientation:settings.orientation};if(guitar.fretCount===next.fretCount&&guitar.orientation===next.orientation)return;guitar=next;if(state.selected?.fret>guitar.fretCount)state={...state,selected:null};render();}};
 }

@@ -6,3 +6,5 @@ export * from './chords.js';
 export * from './harmony.js';
 export * from './fretboard.js';
 export const THEORY_VERSION=1;
+export * from './shapes.js';
+export * from './reference.js';

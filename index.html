@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Overtone</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/icon-192.png"><link rel="apple-touch-icon" href="./assets/icon-192.png">
-<link rel="stylesheet" href="./vendor/dashboard-core-1.0.0/css/core.css"><link rel="stylesheet" href="./css/app.css"><link rel="stylesheet" href="./css/identity.css"><link rel="stylesheet" href="./css/explorer.css"><link rel="stylesheet" href="./css/practice.css"><link rel="stylesheet" href="./css/learning.css"><link rel="stylesheet" href="./css/engagement.css"><link rel="stylesheet" href="./css/toolbox.css">
+<link rel="stylesheet" href="./vendor/dashboard-core-1.0.0/css/core.css"><link rel="stylesheet" href="./css/app.css"><link rel="stylesheet" href="./css/identity.css"><link rel="stylesheet" href="./css/explorer.css"><link rel="stylesheet" href="./css/practice.css"><link rel="stylesheet" href="./css/learning.css"><link rel="stylesheet" href="./css/engagement.css"><link rel="stylesheet" href="./css/toolbox.css"><link rel="stylesheet" href="./css/workspace.css">
 </head>
 <body class="ms-theme">
 <a class="skip" href="#main">Skip to content</a>
@@ -95,9 +95,9 @@
      </div>
      <p class="muted small tb-status" id="tb-collection-status" role="status"></p>
     </section>
-    <div class="section-title"><h2>Learning topics</h2></div>
-    <div id="curriculum" class="feature-grid"></div>
-    <p class="notice">Guided lessons and connected skill paths are planned. In the meantime, build recall through practice and review.</p>
+    <div class="section-title"><h2>Guided learning</h2></div>
+    <p class="muted small ws-guide-help">Choose any topic or follow the suggested order. The status reflects related quiz recall, not physical playing proficiency.</p>
+    <div id="curriculum" class="ws-guide-grid"></div>
    </section>
    <section data-page="train" hidden>
     <div class="page-heading"><h1>Train</h1><p>Recall notes and theory through short practice sessions.</p></div>
@@ -163,7 +163,8 @@
    </section>
    <section data-page="explore" hidden>
     <div class="page-heading"><h1>Explore</h1><p id="guitar-config">Loading settings…</p></div>
-    <div class="explorer" id="explorer">
+    <div class="ws-tabs" role="group" aria-label="Explore workspace"><button class="ms-button" type="button" data-workspace="fretboard" aria-pressed="true">Fretboard</button><button class="ms-button" type="button" data-workspace="shapes" aria-pressed="false">Shapes</button><button class="ms-button" type="button" data-workspace="reference" aria-pressed="false">Theory</button></div>
+    <div class="explorer" id="explorer" data-workspace-panel="fretboard">
      <article class="panel ex-controls" aria-label="Fretboard controls">
       <div class="ex-control-grid">
        <label class="ex-field">Mode<select class="ms-input" id="ex-mode" data-explore="mode"><option value="notes">Notes</option><option value="scale">Scales</option><option value="chord">Chords</option><option value="arpeggio">Arpeggios</option></select></label>
@@ -191,6 +192,67 @@
      <article class="panel ex-selection-panel" aria-label="Selected note">
       <p class="muted" id="ex-selection-empty">Tap a position to inspect its note and highlight matching pitches.</p>
       <div id="ex-selection" class="ex-selection" role="status" hidden><strong id="ex-selected-name"></strong><div><span id="ex-selected-location"></span><p class="muted small" id="ex-selected-degree"></p><p class="muted small" id="ex-selected-matches"></p></div><button type="button" class="text-button" id="ex-clear">Clear</button></div>
+     </article>
+    </div>
+    <div id="shape-lab" data-workspace-panel="shapes" hidden>
+     <article class="panel ws-panel">
+      <h2>Shape Lab</h2>
+      <div class="ws-controls">
+       <label class="ex-field">Pattern<select class="ms-input" id="sh-type" data-shape="type"></select></label>
+       <label class="ex-field">Root<select class="ms-input" id="sh-root" data-shape="root"></select></label>
+       <label class="ex-field" data-shape-field="pentatonic" hidden>Scale<select class="ms-input" id="sh-pentatonic" data-shape="pentatonic"><option value="minor-pentatonic">Minor pentatonic</option><option value="major-pentatonic">Major pentatonic</option></select></label>
+       <label class="ex-field" data-shape-field="three" hidden>Scale / mode<select class="ms-input" id="sh-scale" data-shape="scale"></select></label>
+       <label class="ex-field" data-shape-field="triads" hidden>Quality<select class="ms-input" id="sh-triad" data-shape="triad"></select></label>
+       <label class="ex-field" data-shape-field="triads" hidden>Inversion<select class="ms-input" id="sh-inversion" data-shape="inversion"><option value="0">Root position</option><option value="1">First inversion</option><option value="2">Second inversion</option></select></label>
+       <label class="ex-field" data-shape-field="triads" hidden>String group<select class="ms-input" id="sh-group" data-shape="group"><option value="0">6–5–4</option><option value="1">5–4–3</option><option value="2">4–3–2</option><option value="3">3–2–1</option></select></label>
+       <label class="ex-field" data-shape-field="arpeggio" hidden>Chord quality<select class="ms-input" id="sh-arpeggio" data-shape="arpeggio"></select></label>
+       <label class="ex-field" data-shape-field="arpeggio" hidden>Range<select class="ms-input" id="sh-octaves" data-shape="octaves"><option value="1">One octave</option><option value="2">Two octaves</option></select></label>
+       <label class="ex-field">Markers<select class="ms-input" id="sh-labels" data-shape="labels"><option value="notes">Notes</option><option value="degrees">Degrees</option><option value="order">Sequence numbers</option></select></label>
+      </div>
+      <div class="ws-toggle-row"><label class="ex-toggle"><input type="checkbox" data-shape="context"> Surrounding tones</label><label class="ex-toggle"><input type="checkbox" data-shape="connect" checked> Show shared notes</label></div>
+      <p id="sh-description" class="muted small"></p>
+     </article>
+     <article class="panel ws-panel">
+      <div class="ws-position-row"><button type="button" class="ms-button" id="sh-prev" aria-label="Previous shape">‹</button><label class="ex-field">Position<select class="ms-input" id="sh-position"></select></label><button type="button" class="ms-button" id="sh-next" aria-label="Next shape">›</button><span class="muted small" id="sh-count"></span></div>
+      <p id="sh-empty" class="muted" hidden>No complete position fits this guitar and selection. Try a different group, range or fret count.</p>
+      <div id="sh-content">
+       <div class="ex-title-row"><h2 id="sh-title"></h2><span class="muted small" id="sh-range"></span></div>
+       <p id="sh-voicing" class="muted small"></p><p id="sh-connection" class="muted small"></p>
+       <div id="sh-board"></div>
+       <div class="ex-legend"><span><i class="ex-legend-root"></i>Shape root</span><span><i class="ex-legend-chord"></i>Shape note</span><span><i class="ex-legend-tone"></i>Surrounding tone</span><span><i class="ws-shared-dot"></i>Shared note</span></div>
+       <p class="muted small" id="sh-note-detail" role="status"></p>
+       <h3 id="sh-sequence-title" class="ws-small-heading"></h3><div id="sh-sequence" class="ws-sequence"></div>
+      </div>
+     </article>
+    </div>
+    <div id="theory-workspace" data-workspace-panel="reference" hidden>
+     <article class="panel ws-panel">
+      <div class="ws-title-row"><div><h2>Circle of fifths</h2><p class="muted small">Select a key to inspect its signature and related harmony.</p></div><label class="ex-field">Key mode<select class="ms-input" id="rf-key-mode"><option value="major">Major</option><option value="minor">Minor</option></select></label></div>
+      <div class="rf-circle-layout">
+       <div class="rf-wheel" id="rf-wheel" role="group" aria-label="Circle of fifths keys"><div class="rf-wheel-inner" aria-hidden="true"></div><div class="rf-center"><strong id="rf-center-key"></strong><span class="muted small" id="rf-center-mode"></span></div></div>
+       <div class="rf-key-details"><h3 id="rf-key-title"></h3><p id="rf-signature" class="rf-signature"></p><p class="muted small" id="rf-key-notes"></p><dl><div><dt>Relative key</dt><dd id="rf-relative"></dd></div><div><dt>Parallel key</dt><dd id="rf-parallel"></dd></div><div><dt>Adjacent keys</dt><dd id="rf-neighbors"></dd></div></dl><button class="ms-button" type="button" id="rf-enharmonic" hidden>Use alternate spelling</button></div>
+      </div>
+     </article>
+     <article class="panel ws-panel">
+      <h2>Diatonic harmony</h2>
+      <div class="ws-controls">
+       <label class="ex-field">Root<select class="ms-input" id="rf-harmony-root"></select></label>
+       <label class="ex-field">Scale / mode<select class="ms-input" id="rf-harmony-scale"></select></label>
+       <label class="ex-field">Voices<select class="ms-input" id="rf-voices"><option value="3">Triads</option><option value="4">Seventh chords</option></select></label>
+      </div>
+      <div class="ws-title-row"><div><h3 id="rf-harmony-title"></h3><p class="muted small" id="rf-harmony-notes"></p></div><button class="ms-button" id="rf-harmony-explore" type="button">Show scale on fretboard</button></div>
+      <div class="rf-chord-grid" id="rf-diatonic"></div>
+     </article>
+     <div id="rf-key-extensions">
+      <article class="panel ws-panel"><h2>Secondary dominants</h2><p class="muted small">V7 chords that temporarily point to another available major or minor chord in the selected key.</p><div class="rf-chord-grid" id="rf-secondary"></div></article>
+      <article class="panel ws-panel"><h2>Borrowed chords</h2><p class="muted small">Additional triads from the parallel major or natural minor scale.</p><div class="rf-chord-grid" id="rf-borrowed"></div></article>
+      <article class="panel ws-panel"><h2>Progression examples</h2><div id="rf-progressions" class="rf-progression-grid"></div></article>
+     </div>
+     <article class="panel ws-panel">
+      <h2>Formula reference</h2>
+      <div class="ws-controls"><label class="ex-field">Root<select class="ms-input" id="rf-root"></select></label><label class="ex-field">Type<select class="ms-input" id="rf-family"><option value="scale">Scales & modes</option><option value="chord">Chords</option><option value="intervals">Intervals</option></select></label><label class="ex-field" id="rf-definition-field">Formula<select class="ms-input" id="rf-definition"></select></label></div>
+      <div id="rf-pattern"><div class="ws-title-row"><div><h3 id="rf-formula-name"></h3><p class="muted small" id="rf-formula-steps"></p></div><button type="button" class="ms-button" id="rf-formula-explore">Show on fretboard</button></div><div class="ex-formula" id="rf-formula-tones"></div></div>
+      <div id="rf-interval-table" class="rf-table-wrap" hidden><table class="rf-table"><thead><tr><th>Interval</th><th>Code</th><th>Semitones</th><th>Note</th></tr></thead><tbody id="rf-interval-body"></tbody></table></div>
      </article>
     </div>
    </section>

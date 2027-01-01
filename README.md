@@ -1,6 +1,6 @@
-# Overtone — GTR-8 (v0.8.0)
+# Overtone — GTR-9/10 (v0.10.0)
 
-Personal guitar fluency trainer for Max's MySpace ecosystem. This release adds four silent mini-games, saved exercise configurations, ordered practice routines and custom flashcard collections. Mini-games and completed routine steps are ordinary practice sessions with optional metadata, so existing XP, mastery and review history remain authoritative. Overtone uses the approved Analog Studio dark clay/cream palette, connected-notes identity, a 24-fret standard-tuning default, daily goal of 10 minutes, silent practice, and local-first architecture with cloud deferred.
+Personal guitar fluency trainer for Max's MySpace ecosystem. This combined release adds Shape Lab (movable CAGED major forms, connected pentatonic and three-note-per-string positions, triad inversions and ascending arpeggio routes), eight guided learning lessons, and an interactive theory workspace with circle of fifths, diatonic harmony, secondary dominants, borrowed chords, progressions and formula reference. Overtone uses the approved Analog Studio dark clay/cream palette, connected-notes identity, a 24-fret standard-tuning default, daily goal of 10 minutes, silent practice, and local-first architecture with cloud deferred.
 
 ## Install on GitHub Pages
 1. Create a new, empty GitHub repository named overtone (do not use an existing app repository). Extract this full ZIP and copy the contents of its overtone/ folder into the repository root, including hidden .github/ files.
@@ -22,6 +22,8 @@ Open http://localhost:8000/. To simulate the deployed subpath, serve the parent 
 - index.html, css/app.css: responsive home and five navigable destinations, semantic tokens, settings dialog, light/dark/system, abstract CSS artwork (not final photographic art). System fonts for this foundation, no external dependencies.
 - js/router.js: allowlisted hash routing; js/ui.js: safe DOM creation and icons; js/app.js: controller.
 - js/explorer/: pure explorer view model, reusable accessible fretboard renderer and UI controller. See docs/GTR-4.md.
+- js/workspace/: Shape Lab board model/controller, interactive theory reference, and guided lessons. See docs/GTR-9.md and docs/GTR-10.md.
+- js/theory/shapes.js, js/theory/reference.js: pure location and written-harmony calculations, exposed through the theory barrel.
 - js/toolbox/: versioned presets, collections, routine definitions/runs, and UI. See docs/GTR-8.md.
 - js/practice/game.js: mini-game rules, fixed configurations and derived scores.
 - js/engagement/: read-only activity aggregation, deterministic reward rules, local-calendar challenges, goals and progress UI. See docs/GTR-7.md.
@@ -35,6 +37,6 @@ Open http://localhost:8000/. To simulate the deployed subpath, serve the parent 
 - STANDARDS.md and AGENTS.md: inherited MySpace platform requirements. Never rename the live app ID casually.
 
 ## Data and limitations
-This release records preferences, practice sessions, attempts, flashcard schedules, immutable self-rating events and versioned personal library items locally. Mini-game scores and routine step progress derive from committed sessions. Export/import currently covers preferences only; it does not back up practice, review or library data. Clearing browser data may erase all local data. No accounts, automatic cloud backup, guided lessons or widgets yet.
+This release reads existing preferences and topic mastery, but adds no new saved-data schema or new quiz generator version. Existing practice sessions, game records, flashcards, reviews, collections, presets and routine history are preserved. Export/import still covers preferences only; it does not back up practice, review or library data. Clearing browser data may erase all local data. Guided lessons do not independently mark mastery; their related-practice buttons use the existing exercises. Shape diagrams are verified note locations, not imposed physical fingerings. Audio, cloud sync and live widgets remain deferred.
 
-The automated checks passed, including GTR-5/6/7 compatibility, game rules, routine step validation and source data protection, library CRUD and stale revision checks, and offline shell allowlist. Real-device testing, visual inspection, embed and actual offline reload remain pending because the Chromium executable was unavailable. No database version migration is needed: toolbox uses a separate versioned record in the existing settings store, and old session metadata is unchanged. Apply the GTR-8 changes-only ZIP over your GTR-7 repository, retaining folder structure. Close older app tabs before reopening after publishing.
+All automated checks passed, including existing practice/storage behavior, 12-pitch-class shape coverage, exact pitch/interval sequences, fret bounds, enharmonic signatures, advanced harmony fixtures and offline shell allowlist. Real-device testing, visual inspection, embed and actual offline reload remain pending because the Chromium executable was unavailable. No migration is needed. Apply the combined GTR-9/10 changes-only ZIP over your GTR-8 repository, retaining folder structure. Close older app tabs before reopening after publishing.

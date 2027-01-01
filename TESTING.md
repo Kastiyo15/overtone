@@ -1,4 +1,4 @@
-# GTR-8 acceptance checklist
+# GTR-9/10 acceptance checklist
 ## Automated verification
 - npm run check: deterministic assets, app manifest and offline fingerprint.
 - npm test: manifest, settings defaults/validation, backup privacy and stale restores, route allowlist, viewer validation, transaction doubles, service-worker scope and request allowlist.
@@ -60,3 +60,17 @@ Retain a copy/commit of the full ZIP. Revert source via GitHub when needed, rebu
 - Build routines from saved exercises, reorder/remove steps, save, then start a run. Complete a step and advance; end a step early and retry. Refresh and check the run index derives from completed sessions. Edit/delete a saved routine or preset while a run exists; the run snapshot remains intact. Try stale step start in two tabs; it must refuse to repeat a completed step. End/finish the run without deleting practice history.
 - On Learn, create/rename a collection, search/filter existing cards and toggle membership. Review due cards for that collection; clearing the filter restores the normal due queue. Inspect answers in the library without changing schedules. Removing/deleting a collection never deletes the underlying cards or their review history. Active queue remains a snapshot when membership changes.
 - Test library stale-revision and quota failures (synthetic disposable profile), 320/390px, dark/light/system, reduced motion, offline reload and MySpace embed. Preferences-only backup does not include personal library items.
+
+
+## GTR-9 Shape Lab and guided learning browser acceptance (pending)
+- Explore → Shapes: choose CAGED, C major, open C form. Check strings 6→1 are × 3 2 0 1 0 and only sounding chord notes initially appear. Change root and position; context switch adds surrounding major-scale tones, not extra simultaneous chord notes. Toggle shared notes and inspect adjacent positions. Check G and C forms as stretches, not mandatory fingers.
+- Select A minor pentatonic and compare all five boxes, then C major pentatonic (relative same pitch classes). Change roots, positions and markers (notes/degrees/sequence). Select three-note-per-string major and modes; inspect chronological pitch sequence and 3 locations per string.
+- For triads select each of four qualities, four adjacent string groups and three inversions; verify lowest note is the intended inversion. Try one/two-octave major/seventh arpeggio routes and inspect exact ascending order. Short neck may have fewer complete routes; empty state must be usable.
+- Change guitar to 12, 22 and 24 frets and left-handed orientation. Verify fret bounds, visual mirroring, arrows/Home/End/Enter behavior, note inspection and scrolling at 320/390 px. Shape and context markers have distinct text legend and screen reader annotations.
+- Learn → Guided learning: open each of eight lessons. Explore concept must select the appropriate workspace/configuration and display the correct board/harmony; related practice must configure a normal topic without destroying active sessions. Mastery status is existing topic evidence only.
+  
+## GTR-10 theory browser acceptance (pending)
+- Explore → Theory: circle major/minor selector, clockwise/counterclockwise keys, alternate spellings at B/Cb, F#/Gb, Db/C#. Check C and A minor have no accidentals, F# has 6 sharps, Gb has 6 flats. Confirm keyboard arrow selection and focus, adjacent/parallel/relative names and no overlap at phone widths.
+- Circle selection updates harmony root and major/natural-minor scale. Change harmony root, seven-note scale/mode, triad/seventh selector; verify C major seventh chords Cmaj7, Dm7, Em7, Fmaj7, G7, Am7, Bm7b5. Check unusual tertian sonorities show notes rather than fabricated chord names. Chord/scale drill-down must open the original fretboard map with the selected root/formula.
+- Secondary dominants for C include A7 → Dm and B7 → Em. Borrowed chords from C minor include Eb, Fm, Ab and Bb. Compare A natural minor v with harmonic-minor V7 in example progressions. Key-extension panels should hide for non-major/natural-minor harmony modes. Formula reference: all supported scale/chord definitions and interval names/codes/semitones/target note; augmented fourth and diminished fifth remain distinct spellings.
+- Revisit Train/Learn/Progress and resume an old practice/game/routine, confirm saved history and card schedules are unchanged, offline shell updates and no other apps' caches are affected. Test standalone, embedded, light/dark/system and reduced motion on a disposable profile.

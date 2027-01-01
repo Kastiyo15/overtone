@@ -27,7 +27,7 @@ export function createBoardView(host,{onSelect=()=>{}}={}){
     const td=el('td','fret-cell');if(cell.fret===0)td.classList.add('fret-nut');
     const button=el(interactive?'button':'span','fret-hit');if(interactive)button.type='button';button.dataset.string=String(cell.string);button.dataset.fret=String(cell.fret);
     button.dataset.role=cell.role;button.dataset.visible=String(cell.visible);button.dataset.match=String(cell.match);button.dataset.selected=String(cell.selected);
-    button.setAttribute('aria-label','String '+cell.string+', '+(cell.fret===0?'open':'fret '+cell.fret)+(concealPitches?(cell.selected?', marked':''): ', '+displaySpelling(cell.note.name)+(cell.inPattern?', in pattern':', outside pattern')));
+    button.setAttribute('aria-label','String '+cell.string+', '+(cell.fret===0?'open':'fret '+cell.fret)+(concealPitches?(cell.selected?', marked':''): ', '+displaySpelling(cell.note.name)+(cell.annotation?', '+cell.annotation:cell.inPattern?', in pattern':', outside pattern')));
     if(interactive){button.setAttribute('aria-pressed',String(cell.selected));button.tabIndex=-1;}
     const chip=el('span','fret-chip',cell.label);chip.setAttribute('aria-hidden','true');button.append(chip);
     if(interactive){button.addEventListener('focus',()=>{setFocus(cell);});

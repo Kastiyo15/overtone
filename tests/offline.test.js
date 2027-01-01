@@ -60,3 +60,9 @@ test('GTR-8 game and toolbox assets are cached offline',async()=>{
   const url=f.scope+path;assert(f.added.includes(url),path+' not cached');assert.equal((await f.fetch(url)).cached,true);
  }
 });
+test('GTR-9/10 shape, theory and guided learning assets are cached offline',async()=>{
+ const f=fixture();await f.lifecycle('install');
+ for(const path of ['js/theory/shapes.js','js/theory/reference.js','js/workspace/shape-model.js','js/workspace/shape-controller.js','js/workspace/reference-controller.js','js/workspace/guide.js','css/workspace.css']){
+  const url=f.scope+path;assert(f.added.includes(url),path+' not cached');assert.equal((await f.fetch(url)).cached,true);
+ }
+});
