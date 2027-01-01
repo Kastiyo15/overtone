@@ -70,6 +70,7 @@ export function summarizeActivity(activity,now=Date.now(),goalMinutes=10){
  for(const r of activity.reviews){
   if(r.at>now)continue;const d=get(dayKey(r.at)),spent=Math.min(MAX_ITEM,Math.max(0,r.elapsedMs));ms+=spent;d.ms+=spent;reviewed++;d.reviewed++;d.engaged.add(r.key);d.reviewXP.add(r.key);uniqueReviewed.add(r.key);
  }
+ for(const [key,v] of Object.entries(activity.courseDays||{})){if(key>today||!Number.isFinite(v.ms)||v.ms<0)continue;get(key).ms+=v.ms;ms+=v.ms;}
  const days=[...map.values()].map(summarizeDay).sort((a,b)=>a.key.localeCompare(b.key));
  const current=days.find(d=>d.key===today)||summarizeDay(makeDay(today));
  const xp=days.reduce((sum,d)=>sum+d.xp,0),streak=streaks(days,today),challenges=days.filter(d=>d.challengeDone).length;

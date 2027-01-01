@@ -1,5 +1,6 @@
 import {createWidgetPublisher} from '../../vendor/dashboard-core-1.0.0/js/widgets/widgets.js';
 import {capture} from './backup.js';
+import {COURSE_KEY} from '../curriculum/model.js';
 import {collectActivity,summarizeActivity} from '../engagement/model.js';
 export const WIDGETS=['daily-practice','review-queue'];
 const key='myspace.app.overtone.widgets.v1';
@@ -10,7 +11,7 @@ export function connectWidgets(viewer){
  function remove(id){try{publisher(id).remove();viewer.widgetChanged(id);}catch{}}
  function paint(){for(const id of WIDGETS){$('widget-'+id).checked=enabled(id);$('widget-'+id).disabled=!db;}}
  async function publish(){const stamp=++epoch;for(const id of WIDGETS)if(!enabled(id))remove(id);if(!db||!WIDGETS.some(enabled)){$('widget-status').textContent='No widget summaries enabled.';return;}
-  try{const b=await capture(db);if(stamp!==epoch)return;const now=Date.now(),profile=b.stores.settings.find(([k])=>k==='profile')?.[1],sessions=b.stores.sessions.map(r=>r[1]),ratings=b.stores.reviews.filter(r=>r[0].startsWith('rating:')).map(r=>r[1]);const s=summarizeActivity(collectActivity(sessions,ratings),now,profile?.settings.dailyMinutes??10);const due=b.stores.reviews.filter(([k,v])=>k.startsWith('card:')&&v.dueAt<=now).length;
+  try{const b=await capture(db);if(stamp!==epoch)return;const now=Date.now(),profile=b.stores.settings.find(([k])=>k==='profile')?.[1],sessions=b.stores.sessions.map(r=>r[1]),ratings=b.stores.reviews.filter(r=>r[0].startsWith('rating:')).map(r=>r[1]);const s=summarizeActivity({...collectActivity(sessions,ratings),courseDays:b.stores.settings.find(([k])=>k===COURSE_KEY)?.[1].days||{}},now,profile?.settings.dailyMinutes??10);const due=b.stores.reviews.filter(([k,v])=>k.startsWith('card:')&&v.dueAt<=now).length;
    const content={'daily-practice':{headline:{label:'Today’s practice',value:Math.floor(s.today.ms/60000)+' min'},progress:{label:'Daily goal',percent:Math.min(100,100*s.today.ms/s.goalMs)},stats:[{label:'Streak',value:String(s.streak.current)+' days'}]},'review-queue':{headline:{label:'Flashcards due',value:String(due)}}};
    for(const id of WIDGETS){if(!enabled(id)){remove(id);continue;}const r=publisher(id).publish({contractVersion:1,appId:'overtone',widgetId:id,privacy:'private',updatedAt:new Date(now).toISOString(),expiresAt:new Date(now+3600000).toISOString(),content:content[id]},{enabled:true,allowPrivate:true,now});if(!r.ok&&r.reason!=='older-or-conflict')throw Error('Widget publication failed.');viewer.widgetChanged(id);}$('widget-status').textContent='Enabled summaries are shared on this browser only.';
   }catch(e){for(const id of WIDGETS)remove(id);$('widget-status').textContent='Widget unavailable: '+e.message;}

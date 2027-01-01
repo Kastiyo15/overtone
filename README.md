@@ -1,9 +1,9 @@
-# Overtone — GTR-11–14 (v1.0.0)
+# Overtone — REF-3/4 (v1.1.0)
 
-Personal guitar fluency trainer for Max's MySpace ecosystem. This combined release adds listening drills, opt-in MySpace summaries, full-data backups and optional manual cloud snapshot synchronisation to the existing Shape Lab, theory workspace, learning, practice and gamification features. Overtone uses the approved Analog Studio dark clay/cream palette, connected-notes identity, a 24-fret standard-tuning default, daily goal of 10 minutes, silent practice, and local-first architecture with optional cloud preview.
+Personal guitar fluency trainer for Max's MySpace ecosystem. REF-3/4 introduces the approved Studio Modern Graphite & Citron design, lesson-first Today and Learn screens, dedicated Practice activities, and a versioned progressive curriculum with 31 initial micro-lessons and 101 individual facts. Existing theory, exploration, practice, games, reviews, library, backup, ear training and optional manual cloud features remain. Default standard 24-fret guitar, ten-minute goal and silent mode are unchanged.
 
 ## Install on GitHub Pages
-1. Create a new, empty GitHub repository named overtone (do not use an existing app repository). Extract this full ZIP and copy the contents of its overtone/ folder into the repository root, including hidden .github/ files.
+1. For this changes-only release, extract the ZIP into your existing Overtone repository (GTR-11–14 v1.0.0) and replace the included files. For a fresh install use the full base repository plus all incremental releases in order.
 2. Commit/push. Enable Pages for the root of the intended branch (e.g. main). This code has no data, tokens or dependencies to configure.
 3. Open the published Pages URL, wait for “Offline shell ready”, open Settings, adjust a preference and refresh. Check it persists. Install on iPhone from Safari Share → Add to Home Screen. Follow TESTING.md before treating the build as verified.
 4. In MySpace Settings → General → Registered apps, register ID overtone and the actual HTTPS base URL of your deployed repo, then select it for an app tile. Use a trusted same-origin GitHub Pages site for embedded mode.
@@ -19,7 +19,7 @@ Open http://localhost:8000/. To simulate the deployed subpath, serve the parent 
 
 ## Architecture
 - app.json: stable app ID, identity and manifest capabilities; generated js/config.js and css/identity.css.
-- index.html, css/app.css: responsive home and five navigable destinations, semantic tokens, settings dialog, light/dark/system, abstract CSS artwork (not final photographic art). System fonts for this foundation, no external dependencies.
+- index.html, css/app.css, css/studio.css: Studio Modern layout, Today, Learn, Practice (five dedicated activity views), Explore and Progress, semantic dark/light/system tokens, quiet surfaces, lesson diagrams. Uses system fonts to keep the PWA self-contained; no external font downloads.
 - js/router.js: allowlisted hash routing; js/ui.js: safe DOM creation and icons; js/app.js: controller.
 - js/explorer/: pure explorer view model, reusable accessible fretboard renderer and UI controller. See docs/GTR-4.md.
 - js/workspace/: Shape Lab board model/controller, interactive theory reference, and guided lessons. See docs/GTR-9.md and docs/GTR-10.md.
@@ -36,11 +36,15 @@ Open http://localhost:8000/. To simulate the deployed subpath, serve the parent 
 - tests/: settings, adapter doubles, backup and viewer tests plus service-worker doubles. GitHub Actions checks generated assets and Node tests.
 - STANDARDS.md and AGENTS.md: inherited MySpace platform requirements. Never rename the live app ID casually.
 
+- js/curriculum/: stable theory-derived starter facts, progressive stages, per-item spaced retention, local study time and transactional persistence. See docs/REF-3-4.md.
 - js/release/: isolated educational audio, ear history, full backup validation, private widget publisher and authenticated manual snapshot transfers.
 
 ## Data and limitations
-Existing settings, sessions, attempts, reviews and custom library data retain their formats. The additive listening history record lives in the settings store. No database version migration is required. Full backup export/restore includes these authoritative records; recovery copies are retained locally, while credentials, device-only widget choices and disposable caches are not exported. Legacy preferences-only backups still work. Clearing browser data can erase all local data.
+Existing settings, sessions, attempts, reviews and custom library data retain their formats. The additive listening and curriculum records live in the settings store. No database version migration is required. Full backup export/restore includes these authoritative records and all curriculum progress; recovery copies are retained locally, while credentials, device-only widget choices and disposable caches are not exported. Legacy preferences-only backups still work. Clearing browser data can erase all local data.
 
 Cloud is an opt-in preview: authenticated, manually compared and transferred snapshots, not automatic background sync or record-level merging. The project owner must run supabase/overtone.sql and configure Supabase Auth before connecting. See docs/GTR-11-14.md. Sign-in is memory only; reload requires signing in again. Do not share devices across accounts without exporting and intentionally managing their local data.
 
-Apply the GTR-11–14 changes-only ZIP over the GTR-9/10 release, retaining folder structure. Automated checks passed; browser/iPhone, real sound playback, Dashboard integration and live Supabase testing remain pending because the environment lacks a working Chromium executable and no cloud project was configured. Close old tabs before updating or restoring. No live data or deployment was changed.
+Apply the REF-3/4 changes-only ZIP over GTR-11–14 v1.0.0, retaining folder structure. Automated checks passed; browser/iPhone, real sound playback, Dashboard integration and live Supabase testing remain pending because the environment lacks a working Chromium executable and no cloud project was configured. Close old tabs before updating or restoring. No live data or deployment was changed.
+
+
+REF-5/6 will expand guided exercises and replace the fixed quiz-style mini-games with true teaching games. REF-7 will integrate curriculum facts into visual flashcards; REF-8 will align XP, challenges and mastery across activities. The current curriculum already schedules its own fact-level reviews and includes lesson time in the daily study goal. Existing quiz/flashcard XP and streak semantics remain unchanged.

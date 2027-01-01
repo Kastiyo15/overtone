@@ -62,12 +62,12 @@ test('read-only snapshot filters review records and refuses malformed event keys
  const spec=starterSpecs()[0],c=freshCard(spec,now-1000),n=gradeCard(c,'good',now-900,c.revision),r=reviewEvent(c,n,'good',now-900);
  const eventKey='rating:'+JSON.stringify([r.cardKey,r.cardRevision]);
  function fake(key){
-  const db={transaction(stores,mode){assert.deepEqual(stores,['sessions','reviews']);assert.equal(mode,'readonly');let pending=0;
+  const db={transaction(stores,mode){assert.deepEqual(stores,['sessions','reviews','settings']);assert.equal(mode,'readonly');let pending=0;
    const req=v=>{const r={};pending++;queueMicrotask(()=>{r.result=v;r.onsuccess?.();if(--pending===0&&!tx.stopped)tx.oncomplete?.();});return r;};
-   const tx={abort(){tx.stopped=true;queueMicrotask(()=>tx.onabort?.());},objectStore(name){return {getAll:()=>req(name==='sessions'?[]:[c,r]),getAllKeys:()=>req(['card:'+c.key,key])};}};return tx;
+   const tx={abort(){tx.stopped=true;queueMicrotask(()=>tx.onabort?.());},objectStore(name){return {getAll:()=>req(name==='sessions'?[]:[c,r]),getAllKeys:()=>req(['card:'+c.key,key]),get:()=>req(undefined)};}};return tx;
   }};return db;
  }
- assert.deepEqual(await readActivity(fake(eventKey)),{sessions:[],ratings:[r]});
+ assert.deepEqual(await readActivity(fake(eventKey)),{sessions:[],ratings:[r],courseDays:{}});
  await assert.rejects(readActivity(fake('rating:wrong')),/unreadable/);
 });
 test('engagement UI wired with unique identifiers',async()=>{

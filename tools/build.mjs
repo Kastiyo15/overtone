@@ -11,18 +11,18 @@ async function emit(path,data){if(check){if(!Buffer.from(await readFile(path)).e
 await mkdir('assets',{recursive:true});
 await emit('js/config.js','// Generated from app.json; run npm run build.\nexport const APP = Object.freeze('+JSON.stringify(app,null,2)+');\n');
 await emit('css/identity.css','.ms-theme { --ot-brand-accent: '+app.accent+'; }\n');
-const manifest={id:'./',name:app.name,short_name:app.name.slice(0,24),description:app.description,start_url:'./',scope:'./',display:'standalone',background_color:'#211F1D',theme_color:'#211F1D',icons:[{src:'./assets/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:'./assets/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+const manifest={id:'./',name:app.name,short_name:app.name.slice(0,24),description:app.description,start_url:'./',scope:'./',display:'standalone',background_color:'#151719',theme_color:'#151719',icons:[{src:'./assets/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:'./assets/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
 await emit('manifest.webmanifest',JSON.stringify(manifest,null,2)+'\n');
 // Dependency-free, deterministic raster icon: connected-note mark with a mask-safe motif.
 const crc32=buf=>{let c=0xffffffff;for(const b of buf){c^=b;for(let n=0;n<8;n++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;};
 function chunk(name,data){const type=Buffer.from(name),n=Buffer.alloc(4),crc=Buffer.alloc(4);n.writeUInt32BE(data.length);crc.writeUInt32BE(crc32(Buffer.concat([type,data])));return Buffer.concat([n,type,data,crc]);}
 function icon(size){
-  const accent=[223,146,109], bg=[33,31,29], raw=Buffer.alloc(size*(1+3*size));
+  const accent=app.accent.slice(1).match(/../g).map(v=>parseInt(v,16)), bg=[21,23,25], raw=Buffer.alloc(size*(1+3*size));
   const points=[[.28,.64],[.43,.50],[.57,.50],[.72,.36]];
   const dist=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);};
   function pixel(u,v){
     if(points.some(p=>Math.hypot(u-p[0],v-p[1])<.034)||points.slice(1).some((p,i)=>dist(u,v,points[i],p)<.012))return accent;
-    if(u>.23&&u<.77&&[.36,.50,.64].some(y=>Math.abs(v-y)<.006))return [118,95,82];
+    if(u>.23&&u<.77&&[.36,.50,.64].some(y=>Math.abs(v-y)<.006))return [63,70,72];
     return bg;
   }
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){

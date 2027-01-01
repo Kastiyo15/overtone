@@ -16,7 +16,7 @@ export function connectPractice(root,progress,{onCommit=()=>{},onScreen=()=>{}}=
  let db=null,active=null,recent=[],guitar={fretCount:24,orientation:'right'},screen='setup',currentRoute='',busy=false,selected=[],finished=null,readSeq=0,channel=null,confirmEnd=false;
  let timerKey='',elapsed=0,since=null;
  const board=createBoardView($('pr-board'),{onSelect:p=>{if(!busy&&active?.phase==='question'&&question()?.kind==='position'){selected=[p.string+':'+p.fret];if(active.config.game)action('answer',{response:[...selected]});else renderQuestion();}}});
- setOptions($('pr-topic'),Object.entries(TOPICS));
+ setOptions($('pr-topic'),Object.entries(TOPICS));$('pr-topic').value='notes';$('pr-strings').value='6';$('pr-count').value='5';
  function question(){return active?questionsFor(active)[active.index]:null;}
  function syncClock(){
   if(since!==null){elapsed+=Math.max(0,clock()-since);since=null;}
@@ -108,7 +108,7 @@ export function connectPractice(root,progress,{onCommit=()=>{},onScreen=()=>{}}=
   $('pr-resume-box').hidden=!active;
   $('pr-resume-detail').textContent=active?(active.config.game?GAMES[active.config.game].name:TOPICS[active.config.topic])+' · '+active.results.length+'/'+active.config.count+' recorded':'';
   $('pr-config').hidden=!!active;
-  $('pr-start').disabled=busy||!db||!!active;$('pr-resume').disabled=busy||!db;
+  $('pr-start').disabled=busy||!db||!!active;$('pr-resume').disabled=busy||!db;$('pr-end-saved').disabled=busy||!db;
   if(screen==='session')renderQuestion();else if(screen==='results')renderResults();
   renderHistory();syncClock();try{onScreen({screen,active:!!active,busy});}catch{}
  }
@@ -151,6 +151,7 @@ export function connectPractice(root,progress,{onCommit=()=>{},onScreen=()=>{}}=
   }catch(e){report(e.message);}
  });
  $('pr-resume').addEventListener('click',()=>{if(active&&!busy){screen='session';selected=[];render();}});
+ $('pr-end-saved').addEventListener('click',()=>{if(active&&!busy){screen='session';selected=[];confirmEnd=true;render();$('pr-end-yes').focus({preventScroll:true});$('pr-end-confirm').scrollIntoView({block:'nearest'});}});
  $('pr-submit').addEventListener('click',()=>{if(selected.length)action('answer',{response:[...selected]});});
  $('pr-skip').addEventListener('click',()=>action('skip'));
  $('pr-hint').addEventListener('click',()=>action('hint'));
@@ -175,7 +176,7 @@ export function connectPractice(root,progress,{onCommit=()=>{},onScreen=()=>{}}=
    return await run(()=>startSession(db,session));
   }catch(e){report(e.message);return false;}
  }
- return {getConfig:config,applyConfig,launch,getState:()=>({screen,active:!!active,busy}),recommend({topic,difficulty,challenge=false}){
+ return {showSetup(){if(busy)return false;if(screen!=='setup'){screen='setup';selected=[];confirmEnd=false;finished=null;render();}return true;},getConfig:config,applyConfig,launch,getState:()=>({screen,active:!!active,busy}),recommend({topic,difficulty,challenge=false}){
   if(!Object.hasOwn(TOPICS,topic)||!['foundation','developing','advanced'].includes(difficulty))return;
   if(active){report('Resume or end your current session before starting a new recommendation.');return;}
   screen='setup';finished=null;$('pr-topic').value=topic;$('pr-difficulty').value=difficulty;if(challenge){$('pr-count').value='10';$('pr-strings').value='all';$('pr-min').value='0';$('pr-max').value=String(Math.min(12,guitar.fretCount));}render();report(challenge?'Daily challenge selected. Complete five distinct questions without hints.':'Recommended practice selected. Adjust the settings or start.');

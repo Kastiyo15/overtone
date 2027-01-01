@@ -1,3 +1,4 @@
+import {connectCurriculum} from './curriculum/controller.js';
 import { connectEar } from './release/ear.js';
 import { connectWidgets } from './release/widgets.js';
 import { connectRelease } from './release/controller.js';
@@ -41,25 +42,44 @@ function openWorkspace(options={}){
 }
 reference=connectReference({openPattern:options=>openWorkspace({...options,tab:'fretboard'})});
 for(const b of document.querySelectorAll('[data-workspace]'))b.addEventListener('click',()=>openWorkspace({tab:b.dataset.workspace}));
-let learning,engagement,toolbox;
-const practice=connectPractice($('practice'),document.querySelector('[data-page="progress"]'),{onCommit:()=>{learning?.practiceChanged();engagement?.activityChanged();toolbox?.practiceChanged();widgets.refresh();},onScreen:info=>{toolbox?.setPracticeState(info);ear.setPracticeActive(info.active);}});
-const applyPractice=rec=>{practice.recommend(rec);if(location.hash!=='#train')location.hash='#train';};
+let learning,engagement,toolbox,trainTab='exercises',currentRoute='home',practiceState={screen:'setup',active:false,busy:false};
+const course=connectCurriculum({openLearn:()=>{if(location.hash!=='#learn')location.hash='#learn';},onCommit:()=>{engagement?.activityChanged();widgets.refresh();}});
+function paintTrain(){
+ const focused=practiceState.screen==='session'||practiceState.screen==='results',view=focused?'exercises':trainTab;
+ document.querySelector('[data-page="train"]').dataset.practiceView=view;
+ $('train-tabs').hidden=focused;
+ $('train-active').hidden=focused||!practiceState.active||view==='exercises';
+ for(const panel of document.querySelectorAll('[data-train-panel]'))panel.hidden=panel.dataset.trainPanel!==view;
+ for(const b of document.querySelectorAll('[data-train-tab]'))b.setAttribute('aria-pressed',String(b.dataset.trainTab===trainTab));
+ learning?.setVisible(currentRoute==='train'&&view==='flashcards');
+ ear.route(currentRoute==='train'&&view==='listening'?'train':'home');
+}
+function openTraining(tab='exercises'){
+ if(!['exercises','games','flashcards','library','listening'].includes(tab))return;
+ if(practiceState.screen!=='setup'&&!practice.showSetup())return;trainTab=tab;paintTrain();if(location.hash!=='#train')location.hash='#train';
+}
+for(const b of document.querySelectorAll('[data-train-tab]'))b.addEventListener('click',()=>openTraining(b.dataset.trainTab));
+for(const b of document.querySelectorAll('[data-practice-link]'))b.addEventListener('click',()=>openTraining(b.dataset.practiceLink));
+$('train-manage').addEventListener('click',()=>{openTraining('exercises');$('pr-resume').focus();});
+$('home-date').textContent=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
+const practice=connectPractice($('practice'),document.querySelector('[data-page="progress"]'),{onCommit:()=>{learning?.practiceChanged();engagement?.activityChanged();toolbox?.practiceChanged();widgets.refresh();},onScreen:info=>{practiceState=info;toolbox?.setPracticeState(info);ear.setPracticeActive(info.active);paintTrain();}});
+const applyPractice=rec=>{practice.recommend(rec);openTraining('exercises');};
 const guide=connectGuide({openWorkspace,applyPractice});
 engagement=connectEngagement({applyPractice});
 learning=connectLearning({applyPractice,onCommit:()=>{engagement.activityChanged();widgets.refresh();},onData:(cards,meta)=>{toolbox?.setCards(cards);guide.setLearning(meta);widgets.refresh();}});
-toolbox=connectToolbox({practice,reviewCollection:(id,name,keys)=>learning.useCollection(id,name,keys),onCollections:items=>learning.syncCollections(items)});
-connectRouter({onRoute:(route,previous)=>{if(route==='explore'){if(workspace==='fretboard')explorer.refresh();else if(workspace==='shapes')shapes.refresh();}ear.route(route);explorer.stopAudio();practice.route(route);learning.route(route);engagement.route(route);toolbox.route(route);$('section-name').textContent=route[0].toUpperCase()+route.slice(1);if(previous){window.scrollTo(0,0);const heading=document.querySelector('[data-page="'+route+'"] h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}});
+toolbox=connectToolbox({practice,openExercise:()=>openTraining('exercises'),reviewCollection:(id,name,keys)=>{const ok=learning.useCollection(id,name,keys);if(ok)openTraining('flashcards');return ok;},onCollections:items=>learning.syncCollections(items)});
+connectRouter({onRoute:(route,previous)=>{currentRoute=route;course.route(route);if(route==='explore'){if(workspace==='fretboard')explorer.refresh();else if(workspace==='shapes')shapes.refresh();}explorer.stopAudio();practice.route(route);learning.route(route);engagement.route(route);toolbox.route(route);paintTrain();$('section-name').textContent=({home:'Today',train:'Practice'})[route]||route[0].toUpperCase()+route.slice(1);if(previous){window.scrollTo(0,0);const heading=document.querySelector('[data-page="'+route+'"] h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}});
 function paint(){
  const s=state?.settings||defaults();document.documentElement.dataset.theme=s.theme;
  const light=s.theme==='light'||s.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches;
- document.querySelector('meta[name="theme-color"]').content=light?'#F3EDE4':'#211F1D';
+ document.querySelector('meta[name="theme-color"]').content=light?'#F3F4EF':'#151719';
  for(const input of inputs){input.disabled=!state||busy;if(input.type==='checkbox')input.checked=s[input.dataset.setting];else input.value=String(s[input.dataset.setting]);}
  for(const id of ['export','import','recovery'])$(id).disabled=!state||busy;
  $('home-goal').textContent=state?s.dailyMinutes+' minutes':'—';
  $('home-guitar').textContent=state?s.fretCount+' frets · Standard':'—';
  $('home-mode').textContent=state?(s.silent?'Silent':'Sound permitted'):'—';
  $('guitar-config').textContent=state?s.fretCount+' frets · '+(s.orientation==='right'?'Right-handed':'Left-handed')+' · Standard tuning ('+STANDARD_TUNING.join(' ')+')':'Settings unavailable · Standard tuning preview';
- ear.setSilent(!state||s.silent);explorer.setSilent(!state||s.silent);explorer.setGuitar(s);shapes.setGuitar(s);practice.setGuitar(s);engagement.setGoal(s.dailyMinutes);
+ course.setGuitar(s);ear.setSilent(!state||s.silent);explorer.setSilent(!state||s.silent);explorer.setGuitar(s);shapes.setGuitar(s);practice.setGuitar(s);engagement.setGoal(s.dailyMinutes);
 }
 async function load(){
  if(!db)return;if(busy){reloadPending=true;return;}
@@ -86,8 +106,8 @@ $('confirm').addEventListener('click',async()=>{if(!preview||busy)return;const p
 $('cancel').addEventListener('click',clearPreview);$('settings').addEventListener('close',clearPreview);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});window.addEventListener('focus',load);
 paint();
-try{db=await openDatabase();practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);ear.setDb(db);widgets.setDb(db);release.setDb(db);if('BroadcastChannel' in window){channel=new BroadcastChannel('myspace-app-'+APP.id);channel.onmessage=e=>{if(e.data==='full-restored'){location.reload();return;}load();widgets.refresh();};}await load();}
-catch(e){status(e.message);practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);ear.setDb(db);widgets.setDb(db);release.setDb(db);paint();}
+try{db=await openDatabase();practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);ear.setDb(db);widgets.setDb(db);release.setDb(db);if('BroadcastChannel' in window){channel=new BroadcastChannel('myspace-app-'+APP.id);channel.onmessage=e=>{if(e.data==='full-restored'){location.reload();return;}load();widgets.refresh();};}await load();}
+catch(e){status(e.message);practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);ear.setDb(db);widgets.setDb(db);release.setDb(db);paint();}
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
  navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent='Offline shell ready · Data stays on this device';}).catch(()=>{$('offline').textContent='Offline installation unavailable. Use HTTPS or localhost.';});
 }else $('offline').textContent='Offline installation unavailable in this browser.';

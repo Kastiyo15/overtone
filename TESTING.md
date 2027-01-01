@@ -1,4 +1,4 @@
-# GTR-11–14 acceptance checklist
+# REF-3/4 acceptance checklist
 ## Automated verification
 - npm run check: deterministic assets, app manifest and offline fingerprint.
 - npm test: manifest, settings defaults/validation, backup privacy and stale restores, route allowlist, viewer validation, transaction doubles, service-worker scope and request allowlist.
@@ -82,3 +82,12 @@ Retain a copy/commit of the full ZIP. Revert source via GitHub when needed, rebu
 - Widgets: zero snapshots before opt-in. Individually opt in and verify goal progress and due-card counts with the registered same-origin Dashboard. Disable and confirm snapshot removal; account change also removes opt-in. Check expiry and private viewer controls.
 - Supabase: run SQL against a disposable project. Ensure anon cannot access rows and two authenticated users see only their own row. Confirm email sign-up, sign in, check empty cloud, upload, check, restore into another disposable device, and try stale revision from two devices. Verify no passwords/tokens in browser persistence or backups; disconnect network and continue local practice. Sign-out keeps local data.
 - Check 320/390/768/desktop settings, ear-grid touch targets, keyboard focus, PWA updates and offline audio. Test iOS Safari installed PWA separately. No production data used.
+
+
+## REF-3/4 acceptance (real browser checks pending)
+- Open a fresh, disposable profile on GitHub Pages or localhost: Today recommends Open strings · low three, not an unfamiliar mixed quiz. Check three introduction steps, three guided choices with reference visible, independent steps with reference hidden. Incorrect answers return to guided learning. Reload after every phase; saved facts resume.
+- Choose a different lesson freely; check a low E landmark and its inverse fret task, C major triad E/G, G major F♯ and C major I/IV/V. Verify physical string numbering and left-handed display. Complete a lesson and see the next recommendation; lesson progress is not permanent mastery. Check scheduled one-day review after time advances; correct due review advances retention, incorrect due review returns to guidance.
+- Active lesson learning time updates the daily study goal only on saved steps, with two-minute cap and hidden-tab pause. Existing quiz XP/streak counts do not inflate from lessons. Check full backup preview includes learned facts, restore old v1.0 backup safely (with recovery), and new backup restores lesson progress and study time. Never run restore on production data during testing.
+- Open Practice → Games directly from Today; Play each of the four existing games when no saved quiz is active. Pause, switch activities, resume or explicitly end the saved session; game launch must not silently discard progress. Check result screen, New practice, saved exercise Load and routine launch, flashcard review across tabs, collections → Review due cards, audio stop on switching tabs. 
+- At 320/390/768/1280 widths check Graphite & Citron light/dark/system, navigation, course controls, paths, diagram labels, game grid, modal layout, keyboard focus, no unexpected page overflow, PWA safe areas. Re-test standalone/embedded and offline reload after new shell activates.
+- Automated tests include engine correctness, stale-revision refusal, backup compatibility, timing integration, course-controller adapter interaction, and prior game/question/storage tests. Browser executables were unavailable; actual DOM rendering, iOS, native IndexedDB and live cloud remain to be verified.

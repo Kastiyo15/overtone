@@ -78,7 +78,7 @@ export function connectEngagement({applyPractice}){
   busy=true;const notify=announce;announce=false;
   try{
    const raw=await readActivity(db),before=snapshot;
-   activity=collectActivity(raw.sessions,raw.ratings,cache);failed=false;render();
+   activity={...collectActivity(raw.sessions,raw.ratings,cache),courseDays:raw.courseDays};failed=false;render();
    if(notify&&before&&snapshot.level.xp>before.level.xp){
     const gain=snapshot.level.xp-before.level.xp,unlocked=snapshot.achievements.filter(a=>a.unlocked&&!before.achievements.find(b=>b.id===a.id)?.unlocked);
     announceXP('+'+number(gain)+' XP'+(snapshot.level.level>before.level.level?' · Level '+snapshot.level.level:unlocked.length?' · '+unlocked[0].name+' unlocked':''));

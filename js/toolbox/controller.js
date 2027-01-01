@@ -7,7 +7,7 @@ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefine
 const button=(text,fn,disabled=false,cls='ms-button')=>{const b=el('button',text,cls);b.type='button';b.disabled=disabled;b.addEventListener('click',fn);return b;};
 const opt=(value,label)=>{const o=el('option',label);o.value=value;return o;};
 const detail=c=>TOPICS[c.topic]+' · '+c.difficulty+' · '+c.count+' questions · frets '+c.minFret+'–'+c.maxFret+' · strings '+c.strings.join(', ');
-export function connectToolbox({practice,reviewCollection,onCollections=()=>{}}){
+export function connectToolbox({practice,reviewCollection,openExercise=()=>{},onCollections=()=>{}}){
  let db=null,state=null,sessions=[],cards=[],busy=false,reading=false,pending=false,failed=false,channel=null;
  let ps=practice.getState(),editingPreset=null,editingRoutine=null,draft=[],selectedCollection='',search='',membersOnly=false,page=0,confirmKey='';
  const report=(s,area='train')=>{$(area==='learn'?'tb-collection-status':'tb-train-status').textContent=s;};
@@ -40,7 +40,7 @@ export function connectToolbox({practice,reviewCollection,onCollections=()=>{}})
   for(const p of state?.presets||[]){
    const row=el('article',undefined,'tb-item'),copy=el('div');copy.append(el('strong',p.name),el('p',detail(p.config),'muted small'));
    const actions=el('div',undefined,'tb-actions');
-   actions.append(button('Load',()=>{if(practice.applyConfig(p.config)){report('Loaded '+p.name+'.');$('pr-setup').scrollIntoView({block:'start',behavior:'auto'});}},unavailable()),button('Edit',()=>{if(practice.applyConfig(p.config)){editingPreset=p.id;$('tb-preset-name').value=p.name;render();}},unavailable(),'text-button'),confirmButton('presets',p.id,'train'));
+   actions.append(button('Load',()=>{if(practice.applyConfig(p.config)){report('Loaded '+p.name+'.');openExercise();$('pr-setup').scrollIntoView({block:'start',behavior:'auto'});}},unavailable()),button('Edit',()=>{if(practice.applyConfig(p.config)){editingPreset=p.id;$('tb-preset-name').value=p.name;render();}},unavailable(),'text-button'),confirmButton('presets',p.id,'train'));
    row.append(copy,actions);host.append(row);
   }
   const select=$('tb-step-preset'),old=select.value;select.replaceChildren(opt('','Choose saved exercise'),...(state?.presets||[]).map(p=>opt(p.id,p.name)));

@@ -5,14 +5,14 @@ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefine
 const $=id=>document.getElementById(id);
 const title=s=>s[0].toUpperCase()+s.slice(1);
 export function connectLearning({applyPractice,onCommit=()=>{},onData=()=>{}}){
- let db=null,data=null,busy=false,refreshing=false,pending=false,queue=[],current=null,revealed=false,reviewed=0,initial=0,channel=null,timer=null,route='',failed=false;
+ let db=null,data=null,busy=false,refreshing=false,pending=false,queue=[],current=null,revealed=false,reviewed=0,initial=0,channel=null,timer=null,route='',failed=false,visible=false;
  for(const topic of TOPIC_IDS){const o=el('option',TOPICS[topic]);o.value=topic;$('lr-topic').append(o);}
  let clockKey='',elapsed=0,since=null,collection=null;
  function syncClock(){
   if(since!==null){elapsed+=Math.max(0,performance.now()-since);since=null;}
   const key=current?current.key+':'+current.revision:'';
   if(key!==clockKey){clockKey=key;elapsed=0;}
-  if(key&&route==='learn'&&!document.hidden&&!busy&&!refreshing&&!failed)since=performance.now();
+  if(key&&route==='train'&&visible&&!document.hidden&&!busy&&!refreshing&&!failed)since=performance.now();
  }
  function elapsedNow(){return Math.round(Math.min(86400000,elapsed+(since===null?0:Math.max(0,performance.now()-since))));}
  const report=s=>{$('lr-status').textContent=s;};
@@ -67,17 +67,17 @@ export function connectLearning({applyPractice,onCommit=()=>{},onData=()=>{}}){
    const rec=recommendation(data.meta),summaries=mastery(data.meta);
    $('lr-recommend-title').textContent=TOPICS[rec.topic]+' · '+title(rec.difficulty);
    $('lr-recommend-reason').textContent=rec.reason;
-   $('lr-recommend-button').disabled=!loaded||busy||refreshing;
-   $('lr-train-reason').textContent=rec.reason;$('lr-train-recommend').disabled=!loaded||busy||refreshing;
+   
+   $('lr-train-recommend').disabled=!loaded||busy||refreshing;
    skillList($('lr-skills'),summaries);
-  }else{$('lr-recommend-title').textContent='—';$('lr-recommend-reason').textContent='Learning data unavailable.';$('lr-recommend-button').disabled=true;$('lr-train-reason').textContent='Learning data unavailable.';$('lr-train-recommend').disabled=true;$('lr-skills').replaceChildren();}
+  }else{$('lr-recommend-title').textContent='—';$('lr-recommend-reason').textContent='Learning data unavailable.';$('lr-train-recommend').disabled=true;$('lr-skills').replaceChildren();}
   renderCard();scheduleRefresh();syncClock();
  }
  function advance(focus=false){
   current=null;revealed=false;
   while(queue.length){const key=queue.shift(),c=data?.cards.find(c=>c.key===key);if(c&&c.dueAt<=Date.now()){current=c;break;}}
   if(!current){initial=reviewed;report(reviewed?reviewed+' '+(reviewed===1?'card':'cards')+' reviewed. Your schedule is saved.':'No cards remaining in this review.');}
-  render();if(focus&&current&&!document.querySelector('[data-page="learn"]').hidden)$('lr-reveal').focus({preventScroll:true});
+  render();if(focus&&visible&&current&&!document.querySelector('[data-page="train"]').hidden)$('lr-reveal').focus({preventScroll:true});
  }
  async function refresh({starter=false}={}){
   if(!db)return;
@@ -103,7 +103,7 @@ export function connectLearning({applyPractice,onCommit=()=>{},onData=()=>{}}){
    try{channel?.postMessage('learning-changed');}catch{}
    advance();
   }catch(e){report(e.message||'Review could not be saved.');revealed=false;}
-  finally{busy=false;render();await refresh();if(current&&route==='learn')$('lr-reveal').focus({preventScroll:true});}
+  finally{busy=false;render();await refresh();if(current&&route==='train'&&visible)$('lr-reveal').focus({preventScroll:true});}
  }
  $('lr-start').addEventListener('click',()=>{
   if(!data||busy||refreshing||failed)return;
@@ -115,12 +115,12 @@ export function connectLearning({applyPractice,onCommit=()=>{},onData=()=>{}}){
  for(const rating of RATINGS)$('lr-'+rating).addEventListener('click',()=>rate(rating));
  $('lr-topic').addEventListener('change',render);$('lr-starter').addEventListener('click',()=>refresh({starter:true}));
  const useRec=()=>{if(data&&!failed)applyPractice(recommendation(data.meta));};
- $('lr-recommend-button').addEventListener('click',useRec);$('lr-train-recommend').addEventListener('click',useRec);
+ $('lr-train-recommend').addEventListener('click',useRec);
  $('lr-collection-clear').addEventListener('click',()=>{if(!current&&!busy){collection=null;render();}});
  document.addEventListener('visibilitychange',()=>{syncClock();if(!document.hidden)refresh();else clearTimeout(timer);});
  window.addEventListener('focus',()=>refresh());
  render();
- return {syncCollections(collections){
+ return {setVisible(v){if(visible!==v){visible=v;syncClock();}},syncCollections(collections){
   if(!collection)return;const c=collections.find(c=>c.id===collection.id);collection=c?{id:c.id,name:c.name,keys:new Set(c.keys)}:null;render();
  },useCollection(id,name,keys){
   if(current||busy){report('Pause the current review before changing collections.');return false;}

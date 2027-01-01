@@ -83,7 +83,7 @@ export function topicSummary(topic,state){
 export function mastery(meta){return TOPIC_IDS.map(t=>topicSummary(t,meta.topics[t]));}
 export function recommendation(meta){
  const rows=mastery(meta);
- if(!rows.some(r=>r.total))return {topic:'mixed',difficulty:'foundation',reason:'Begin with mixed practice to establish a baseline.'};
+ if(!rows.some(r=>r.total))return {topic:'notes',difficulty:'foundation',reason:'Start with note identification when you are ready, or use the guided lessons first.'};
  const weak=rows.filter(r=>r.attempts>=3&&r.accuracy<70).sort((a,b)=>a.accuracy-b.accuracy||b.attempts-a.attempts);
  const unstarted=rows.find(r=>r.total===0);
  const r=weak[0]||unstarted||[...rows].sort((a,b)=>(a.accuracy??0)-(b.accuracy??0)||a.attempts-b.attempts)[0];

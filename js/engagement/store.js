@@ -1,13 +1,14 @@
+import {COURSE_KEY,validCourse} from '../curriculum/model.js';
 import {transact} from '../storage.js';
 import {validReviewEvent} from '../learning/model.js';
 // Snapshot both source stores in one read-only transaction; no reward state to overwrite.
 export function readActivity(db){
- return transact(db,['sessions','reviews'],'readonly',(tx,done,fail)=>{
+ return transact(db,['sessions','reviews','settings'],'readonly',(tx,done,fail)=>{
   const ss=tx.objectStore('sessions'),rr=tx.objectStore('reviews');
   const range=globalThis.IDBKeyRange?.bound('rating:','rating;',false,true);
-  const s=ss.getAll(),r=rr.getAll(range),k=rr.getAllKeys(range);let ready=0;
+  const s=ss.getAll(),r=rr.getAll(range),k=rr.getAllKeys(range);const course=tx.objectStore('settings').get(COURSE_KEY);let ready=0;
   function finish(){
-   if(++ready!==3)return;
+   if(++ready!==4)return;
    try{
     const ratings=[];
     for(let i=0;i<k.result.length;i++){
@@ -16,9 +17,10 @@ export function readActivity(db){
      if(!validReviewEvent(event)||key!=='rating:'+JSON.stringify([event.cardKey,event.cardRevision]))throw Error('Review history is unreadable. Nothing was overwritten.');
      ratings.push(event);
     }
-    done({sessions:s.result,ratings});
+    if(course.result!==undefined&&!validCourse(course.result))throw Error('Curriculum activity is unreadable.');
+    done({sessions:s.result,ratings,courseDays:course.result?.days||{}});
    }catch(e){fail(e);}
   }
-  s.onsuccess=r.onsuccess=k.onsuccess=finish;
+  s.onsuccess=r.onsuccess=k.onsuccess=course.onsuccess=finish;
  });
 }

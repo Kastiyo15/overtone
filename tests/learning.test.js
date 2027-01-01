@@ -32,7 +32,7 @@ test('practice evidence deduplicates randomized options, preserves newer schedul
 });
 test('starter deck covers all seven topics without fabricating mastery',()=>{
  const specs=starterSpecs();assert.equal(specs.length,14);assert.equal(new Set(specs.map(s=>s.key)).size,14);assert.deepEqual([...new Set(specs.map(s=>s.topic))],TOPIC_IDS);
- assert(specs.every(s=>validCard(freshCard(s,at))));const m=blankLearning();assert(validLearning(m));assert(mastery(m).every(t=>t.accuracy===null));assert.equal(recommendation(m).topic,'mixed');
+ assert(specs.every(s=>validCard(freshCard(s,at))));const m=blankLearning();assert(validLearning(m));assert(mastery(m).every(t=>t.accuracy===null));assert.equal(recommendation(m).topic,'notes');
 });
 test('mastery needs unaided, varied repeated evidence across days; adaptation prioritises weakness',()=>{
  const m=blankLearning();
