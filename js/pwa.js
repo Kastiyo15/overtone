@@ -1,7 +1,7 @@
 // Keep the old complete shell until all open tabs close; never reload mid-lesson.
 export async function watchOffline(serviceWorker,report){
  if(!serviceWorker){report('Offline installation unavailable. Use HTTPS or localhost.');return false;}
- const ready='Offline shell ready · Data stays on this device',update='Update ready. Close all Overtone tabs, then reopen.';
+ const ready='Ready to use offline',update='Update ready. Close all Overtone tabs, then reopen.';
  try{
   const registration=await serviceWorker.register('./sw.js',{scope:'./'});
   let installedUpdate=false;

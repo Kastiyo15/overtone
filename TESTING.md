@@ -80,7 +80,7 @@ Retain a copy/commit of the full ZIP. Revert source via GitHub when needed, rebu
 - Silent default: no sound on page load, fret selection, practice, or navigation. Enable sound, play selected notes (low E open = E2; high E open = E4), intervals, triads, pitch comparisons. Stop/replay, switch tabs, collapse listening panel, background app and toggle silent. Ensure no audio plays automatically. Complete a listening question; reload and verify accuracy persists separately.
 - Full backup: generate a populated disposable profile with attempts, flashcards, review ratings, saved exercises, collections, a routine run, ear attempts. Export; change data; import preview; cancel, then restore. Confirm all data and settings return. Restore recovery copy. Try malformed, oversized, wrong-app and stale previews. Close other tabs before confirmed replacement.
 - Widgets: zero snapshots before opt-in. Individually opt in and verify goal progress and due-card counts with the registered same-origin Dashboard. Disable and confirm snapshot removal; account change also removes opt-in. Check expiry and private viewer controls.
-- Supabase: run SQL against a disposable project. Ensure anon cannot access rows and two authenticated users see only their own row. Confirm email sign-up, sign in, check empty cloud, upload, check, restore into another disposable device, and try stale revision from two devices. Verify no passwords/tokens in browser persistence or backups; disconnect network and continue local practice. Sign-out keeps local data.
+- Sync replaced the manual cloud copy in v1.22.0; see the last section.
 - Check 320/390/768/desktop settings, ear-grid touch targets, keyboard focus, PWA updates and offline audio. Test iOS Safari installed PWA separately. No production data used.
 
 
@@ -176,3 +176,9 @@ These are manual acceptance checks, not reported as passed by automated tests.
 - Fretboard: hide and show a string, step the frets, Whole neck, each tab, tap a chord in Keys.
 - Custom quiz: pick several strings, save the quiz, load it again.
 - On the iPhone: safe areas, the bottom bar, swiping the whole neck.
+
+## v1.22.0 phone and PC sync
+- Export a full backup on both devices first. Sign in on the phone, then the PC; both should show the same level, XP and lessons.
+- Turn on aeroplane mode on the phone, finish a lesson, and do a different lesson on the PC. Reconnect, reopen both and check that both lessons and their XP are on each.
+- Keep a lesson open on the PC while practising on the phone: the lesson is not interrupted, and the phone's progress appears after closing it.
+- Close and reopen the app: it is still signed in. Turn off on this device: progress stays. Theme and sound stay separate.

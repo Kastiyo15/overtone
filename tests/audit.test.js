@@ -65,7 +65,7 @@ test('dismissing finish cannot cancel step saving or leak delayed XP into a new 
 test('offline registration reports waiting update without activating or reloading',async()=>{
  const messages=[],listeners={},reg={waiting:{},addEventListener(k,fn){listeners[k]=fn;},installing:null};
  const sw={controller:{},register:async(url,opts)=>{assert.equal(url,'./sw.js');assert.equal(opts.scope,'./');return reg;},ready:Promise.resolve(reg)};
- assert(await watchOffline(sw,m=>messages.push(m)));assert.match(messages[0],/Offline shell ready/);assert.match(messages.at(-1),/Update ready/);
+ assert(await watchOffline(sw,m=>messages.push(m)));assert.match(messages[0],/Ready to use offline/);assert.match(messages.at(-1),/Update ready/);
  reg.waiting=null;let change;reg.installing={state:'installing',addEventListener(k,f){change=f;}};listeners.updatefound();reg.installing.state='installed';change();assert.match(messages.at(-1),/Update ready/);
  assert.equal(await watchOffline(null,m=>messages.push(m)),false);
 });

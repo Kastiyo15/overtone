@@ -1,27 +1,18 @@
 import {capture,parseBundle,summary,fingerprint,restore,recovery,LIMIT} from './backup.js';
-import {configuration,createCloud} from './cloud.js';
-export function connectRelease({onRestore,onAccount}){
- const $=id=>document.getElementById(id),status=text=>$('full-status').textContent=text,cloudStatus=text=>$('cloud-status').textContent=text;
- let db=null,client=null,busy=false,preview=null,remote=null,local=null,checked=false;
- const ids=['full-export','full-import','full-recovery','cloud-signin','cloud-signup','cloud-check','cloud-push','cloud-pull','cloud-signout','full-confirm','full-cancel'];
- function paint(){for(const id of ids)$(id).disabled=!db||busy;$('full-preview').hidden=!preview;for(const id of ['cloud-check','cloud-signout'])$(id).disabled=!db||busy||!client?.signedIn();$('cloud-push').disabled=!db||busy||!checked||!client?.signedIn();$('cloud-pull').disabled=$('cloud-push').disabled||!remote;for(const id of ['cloud-url','cloud-key','cloud-email','cloud-password','cloud-signin','cloud-signup'])$(id).disabled=busy||!!client?.signedIn();$('cloud-compare').hidden=!checked;}
+export function connectRelease({onRestore,syncing=()=>false}){
+ const $=id=>document.getElementById(id),status=text=>$('full-status').textContent=text;
+ let db=null,busy=false,preview=null;
+ const ids=['full-export','full-import','full-recovery','full-confirm','full-cancel'];
+ function paint(){for(const id of ids)$(id).disabled=!db||busy;$('full-preview').hidden=!preview;}
  function clear(){preview=null;paint();}
- function invalidate(){checked=false;remote=local=null;paint();}
  async function run(fn,report=status){if(!db||busy)return;busy=true;paint();try{await fn();}catch(e){report(e.message||'Operation failed.');}finally{busy=false;paint();}}
- async function show(b,source,expected){preview={b,source,expected:expected??fingerprint(await capture(db))};$('full-preview-text').textContent='Replace all local learning data and settings with '+source+'? '+summary(b)+'. Close any other Overtone tabs before restoring. Current local data will be kept as a recovery copy.';paint();}
+ async function show(b,source,expected){preview={b,source,expected:expected??fingerprint(await capture(db))};$('full-preview-text').textContent='Replace all local learning data and settings with '+source+'? '+summary(b)+'. '+(syncing()?'Sync is on, so it will then be combined with your synced progress. ':'')+'Close any other Overtone tabs before restoring. Current local data will be kept as a recovery copy.';paint();}
  function download(b){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(b)],{type:'application/json'}));a.href=url;a.download='overtone-full-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
  $('full-export').addEventListener('click',()=>run(async()=>{download(await capture(db));status('Full backup exported. Keep this private.');}));
  $('full-import').addEventListener('click',()=>$('full-file').click());
  $('full-file').addEventListener('change',()=>{const f=$('full-file').files[0];$('full-file').value='';clear();if(f)run(async()=>{if(f.size>LIMIT)throw Error('Backup exceeds 20 MB.');await show(parseBundle(await f.text()),'the selected backup');status('Review before restoring.');});});
  $('full-recovery').addEventListener('click',()=>run(async()=>{const b=await recovery(db);if(!b)throw Error('No full recovery copy exists yet.');await show(b,'the previous recovery copy');}));
  $('full-cancel').addEventListener('click',clear);
- $('full-confirm').addEventListener('click',()=>run(async()=>{if(!preview)return;const p=preview;clear();if(p.source==='the cloud copy'){const latest=await client.read();if(!latest||latest.revision!==remote?.revision||fingerprint(latest.data)!==fingerprint(p.b))throw Error('Cloud changed since preview; check again.');}await restore(db,p.b,p.expected);status('Restored. Reloading Overtone…');onRestore(p.b);}));
- function credentials(){const email=$('cloud-email').value.trim(),password=$('cloud-password').value;$('cloud-password').value='';if(!email.includes('@')||!password)throw Error('Enter your email and password.');return {email,password};}
- $('cloud-signin').addEventListener('click',()=>run(async()=>{clear();invalidate();client=createCloud(configuration($('cloud-url').value,$('cloud-key').value));const {email,password}=credentials();await client.signIn(email,password);onAccount();cloudStatus('Signed in · local data not uploaded. Check cloud to compare.');},cloudStatus));
- $('cloud-signup').addEventListener('click',()=>run(async()=>{const c=createCloud(configuration($('cloud-url').value,$('cloud-key').value)),{email,password}=credentials();await c.signUp(email,password);cloudStatus('Sign-up requested. Confirm your email if required, then sign in.');},cloudStatus));
- $('cloud-signout').addEventListener('click',()=>{client?.signOut();client=null;clear();invalidate();onAccount();cloudStatus('Signed out. Local data remains on this device.');});
- $('cloud-check').addEventListener('click',()=>run(async()=>{clear();invalidate();local=await capture(db);remote=await client.read();checked=true;$('cloud-local-info').textContent='Device: '+summary(local);$('cloud-remote-info').textContent=remote?'Cloud revision '+remote.revision+': '+summary(remote.data):'No cloud copy yet.';cloudStatus(remote&&fingerprint(local)===fingerprint(remote.data)?'Copies match.':'Review both copies. Nothing has been transferred.');},cloudStatus));
- $('cloud-push').addEventListener('click',()=>run(async()=>{if(!checked||!local)return;const current=await capture(db);if(fingerprint(current)!==fingerprint(local)){invalidate();throw Error('Device data changed. Check cloud again.');}if(!window.confirm(remote?'Replace the cloud copy with this device’s data? This does not merge changes.':'Upload this device’s learning data to your account?'))return;const result=await client.push(current,remote?.revision??null);invalidate();cloudStatus('Uploaded and verified · cloud revision '+result.revision+'. Local data remains saved.');},cloudStatus));
- $('cloud-pull').addEventListener('click',()=>run(async()=>{if(!checked||!remote||!local)return;await show(remote.data,'the cloud copy',fingerprint(local));$('full-preview').scrollIntoView({block:'nearest'});cloudStatus('Confirm the restore in Backup and recovery.');},cloudStatus));
- return {leave(){if(!busy)clear();$('cloud-password').value='';},setDb(v){db=v;paint();}};
+ $('full-confirm').addEventListener('click',()=>run(async()=>{if(!preview)return;const p=preview;clear();await restore(db,p.b,p.expected);status('Restored. Reloading Overtone…');onRestore(p.b);}));
+ return {leave(){if(!busy)clear();},setDb(v){db=v;paint();}};
 }

@@ -32,7 +32,7 @@ Lessons and games now earn XP and count towards streaks. See docs/REWARDS.md. Ap
 
 v1.4.0 cuts five tabs to three (Today, Path, Fretboard), adds a daily session with one Start button, and runs every lesson full screen. See docs/SESSION.md. v1.3.0 added the C major fretboard lesson; see docs/LESSON-1.md. This release includes v1.3.0 and applies over v1.2.0 or v1.3.0. No saved data format changes.
 
-Personal guitar fluency trainer for Max's MySpace ecosystem. REF-5/6/7 expands the Studio Modern curriculum to 57 micro-lessons and 179 individual facts, introduces interactive fret and theory diagrams, five teaching games, and adaptive curriculum flashcards with a shared saved schedule. Existing theory, exploration, practice, games, reviews, library, backup, ear training and optional manual cloud features remain. Default standard 24-fret guitar, and ten-minute goal are unchanged; sound is on from v1.9.0.
+Personal guitar fluency trainer for Max's MySpace ecosystem. REF-5/6/7 expands the Studio Modern curriculum to 57 micro-lessons and 179 individual facts, introduces interactive fret and theory diagrams, five teaching games, and adaptive curriculum flashcards with a shared saved schedule. Existing theory, exploration, practice, games, reviews, library, backup, ear training and optional sync remain. Default standard 24-fret guitar, and ten-minute goal are unchanged; sound is on from v1.9.0.
 
 ## Install on GitHub Pages
 1. For this changes-only release, extract the ZIP into your existing Overtone v1.16.0 repository and replace the included files. For a fresh install use a complete repository release.
@@ -76,7 +76,7 @@ Open http://localhost:8000/. To simulate the deployed subpath, serve the parent 
 ## Data and limitations
 Existing settings, sessions, attempts, reviews and custom library data retain their formats. The additive listening and curriculum records live in the settings store. No database version migration is required. Full backup export/restore includes these authoritative records and all curriculum progress; recovery copies are retained locally, while credentials, device-only widget choices and disposable caches are not exported. Legacy preferences-only backups still work. Clearing browser data can erase all local data.
 
-Cloud is an opt-in preview: authenticated, manually compared and transferred snapshots, not automatic background sync or record-level merging. The project owner must run supabase/overtone.sql and configure Supabase Auth before connecting. See docs/GTR-11-14.md. Sign-in is memory only; reload requires signing in again. Do not share devices across accounts without exporting and intentionally managing their local data.
+Phone and PC sync is optional: sign in once per device and progress is combined automatically, including offline practice. See docs/SYNC.md.
 
 Apply the REF-3/4 changes-only ZIP over GTR-11–14 v1.0.0, retaining folder structure. Automated checks passed; browser/iPhone, real sound playback, Dashboard integration and live Supabase testing remain pending because the environment lacks a working Chromium executable and no cloud project was configured. Close old tabs before updating or restoring. No live data or deployment was changed.
 

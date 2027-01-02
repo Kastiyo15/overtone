@@ -18,6 +18,7 @@ import {connectListening} from './release/listening.js';
 import {readEar,earStats} from './release/ear.js';
 import { connectWidgets } from './release/widgets.js';
 import { connectRelease } from './release/controller.js';
+import {connectSync} from './sync/controller.js';
 import { APP } from './config.js';
 import { STANDARD_TUNING } from './theory/index.js';
 import { connectShapes } from './workspace/shape-controller.js';
@@ -43,7 +44,11 @@ fillIcons();
 
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();$('main').focus();});
 const viewer=connectViewer(),widgets=connectWidgets(viewer);
-const release=connectRelease({onAccount:()=>widgets.clear(),onRestore:b=>{saveBests(b.stores.settings.find(([key])=>key===REWARDS_KEY)?.[1]?.bests||{});widgets.clear();try{channel?.postMessage('full-restored');}catch{}location.reload();}});
+const release=connectRelease({syncing:()=>sync.signedIn(),onRestore:b=>{saveBests(b.stores.settings.find(([key])=>key===REWARDS_KEY)?.[1]?.bests||{});widgets.clear();try{channel?.postMessage('full-restored');}catch{}location.reload();}});
+// Anything open keeps its data until it closes; then the other device's progress comes in.
+const sync=connectSync({isBusy:()=>busy||!!document.querySelector('dialog[open]')||!$('preview').hidden||!$('full-preview').hidden||practice.getState().screen==='session',onAccount:()=>widgets.clear(),onApplied:()=>{refreshAll();try{channel?.postMessage('synced');}catch{}}});
+// Progress arrived from elsewhere. Every screen already re-reads its saved data on focus.
+function refreshAll(){keepBests();course.reload();window.dispatchEvent(new Event('focus'));paintEar();}
 const explorer=connectExplorer($('explorer'));
 const shapes=connectShapes();
 let workspace='fretboard',reference;
@@ -140,6 +145,6 @@ $('confirm').addEventListener('click',async()=>{if(!preview||busy)return;const p
 $('cancel').addEventListener('click',clearPreview);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});window.addEventListener('focus',load);
 paint();
-try{db=await openDatabase();practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);player.setDb(db);session.setDb(db);cards.setDb(db);listening.setDb(db);widgets.setDb(db);release.setDb(db);keepBests();if('BroadcastChannel' in window){channel=new BroadcastChannel('myspace-app-'+APP.id);channel.onmessage=e=>{if(e.data==='full-restored'){location.reload();return;}load();widgets.refresh();};}await load();await introduceSound();paintEar();}
+try{db=await openDatabase();practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);player.setDb(db);session.setDb(db);cards.setDb(db);listening.setDb(db);widgets.setDb(db);release.setDb(db);keepBests();if('BroadcastChannel' in window){channel=new BroadcastChannel('myspace-app-'+APP.id);channel.onmessage=e=>{if(e.data==='full-restored'){location.reload();return;}if(e.data==='synced'){refreshAll();return;}load();widgets.refresh();};}await load();await introduceSound();paintEar();sync.setDb(db);}
 catch(e){status(e.message);practice.setDb(db);learning.setDb(db);engagement.setDb(db);toolbox.setDb(db);course.setDb(db);player.setDb(db);session.setDb(db);cards.setDb(db);listening.setDb(db);widgets.setDb(db);release.setDb(db);paint();}
 watchOffline(location.protocol!=='file:'?navigator.serviceWorker:null,message=>{$('offline').textContent=message;});

@@ -10,7 +10,10 @@ export function saveCourse(db,action,{onXP}={}){
  return transact(db,['settings'],'readwrite',(tx,done,fail)=>{
   const store=tx.objectStore('settings'),r=store.get(COURSE_KEY);
   r.onsuccess=()=>{try{
-   const before=checked(r.result),next=applyCourse(before,action);
+   const before=checked(r.result),last=itemProgress(before,action.id).lastAt;
+   // A synced answer can come from a device whose clock runs slightly ahead of this one.
+   if(action.at<last&&last-action.at<=3600000)action={...action,at:last};
+   const next=applyCourse(before,action);
    withRewards(store,before,action.at,rewards=>{
     store.put(next,COURSE_KEY);
     if(rewards){const earned=rewardLesson(rewards,action,itemProgress(before,action.id),itemProgress(next,action.id));if(validRewards(earned.rewards)){store.put(earned.rewards,REWARDS_KEY);gain=earned.gain;}}

@@ -92,7 +92,7 @@ export function connectCurriculum({startSession=()=>{},openLesson=()=>{},openCar
  $('path-continue').addEventListener('click',()=>{const l=state&&recommend(state);if(l&&!failed)openLesson(l.id);});
  $('today-start').addEventListener('click',()=>(steps().find(s=>!s.done)||{run:startSession}).run());
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else refresh();});window.addEventListener('focus',refresh);
- return {refresh,state:()=>state,stepIds:()=>steps().map(s=>s.id),
+ return {refresh,reload(){pathRevision=null;return refresh();},state:()=>state,stepIds:()=>steps().map(s=>s.id),
   // What the finish screen offers next: the rest of today, or the next lesson when working along the path.
   async next(prefer){if(!db)return null;[state,rewards]=await Promise.all([readCourse(db),readRewards(db)]);const open=steps().find(s=>!s.done),lesson=recommend(state);
    if(lesson&&(prefer==='lesson'||!open))return {label:'Next: '+fullName(lesson),run:()=>openLesson(lesson.id)};

@@ -26,7 +26,7 @@ function mockDb(initial){
   const staged=structuredClone(data);let pending=0,aborted=false;const tx={abort(){aborted=true;queueMicrotask(()=>tx.onabort?.());},objectStore(n){const map=()=>new Map(staged[n]);return {
    openCursor(){const r={},rows=[...staged[n]];let i=0;pending++;function tick(){queueMicrotask(()=>{if(aborted)return;const row=rows[i++];r.result=row?{key:row[0],value:row[1],continue:tick}:null;r.onsuccess?.();if(!row){pending--;finish();}});}tick();return r;},
    get(k){const r={};pending++;queueMicrotask(()=>{r.result=map().get(k);r.onsuccess?.();pending--;finish();});return r;},
-   put(v,k){const m=map();m.set(k,structuredClone(v));staged[n]=[...m];},clear(){staged[n]=[];}
+   put(v,k){const m=map();m.set(k,structuredClone(v));staged[n]=[...m];},clear(){staged[n]=[];},delete(k){staged[n]=staged[n].filter(r=>r[0]!==k);}
   };}};function finish(){if(pending===0&&!aborted){if(mode==='readwrite')data=staged;queueMicrotask(()=>tx.oncomplete?.());}}return tx;
  }};
 }
@@ -38,13 +38,15 @@ test('atomic full restore with stale-preview refusal and rollback snapshot',asyn
 test('cloud rejects secret keys and untrusted endpoints; checked revision CAS, no credentials in payload',async()=>{
  for(const url of ['https://evil.example','https://foo.supabase.co.bad.example','https://foo.supabase.co/path','http://foo.supabase.co'])assert.throws(()=>configuration(url,'sb_publishable_example'));
  assert.throws(()=>configuration('https://foo.supabase.co','sb_secret_example'));
- const bundle=makeBundle(empty());let row=null,conflict=false;const calls=[];
- const api=createCloud({url:'https://foo.supabase.co',key:'sb_publishable_example'},async(url,opts)=>{calls.push([url,opts]);let body=opts.body?JSON.parse(opts.body):null;let result;
- if(url.includes('/token?'))result={user:{id},access_token:'test-token'};else if(opts.method==='GET')result=row?[row]:[];else if(conflict)result=[];else{row={user_id:id,...body};result=[row];}
- return {ok:true,status:200,json:async()=>result};});
- await assert.rejects(api.read(),/Sign in/);await api.signIn('test@example.test','test password');assert.equal(await api.read(),null);const first=await api.push(bundle,null);assert.equal(first.revision,1);assert.equal((await api.read()).revision,1);assert.equal((await api.push(bundle,1)).revision,2);
- assert(calls.some(([u,o])=>u.endsWith('&revision=eq.1')&&o.method==='PATCH'&&o.headers.Authorization==='Bearer test-token'));
- assert(!JSON.stringify(row.data).includes('test-token'));conflict=true;await assert.rejects(api.push(bundle,2),/revision changed/);api.signOut();await assert.rejects(api.read(),/Sign in/);
+ const bundle=makeBundle(empty()),saved=new Map(),storage={getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v),removeItem:k=>saved.delete(k)};let row=null;const calls=[];
+ const api=createCloud({url:'https://foo.supabase.co',key:'sb_publishable_example'},{storage,fetcher:async(url,opts)=>{calls.push([url,opts]);const body=opts.body?JSON.parse(opts.body):null;let result=[];
+  if(url.includes('/token?'))result={user:{id},access_token:'test-token',refresh_token:'test-refresh',expires_in:3600};else if(opts.method==='GET')result=row?[row]:[];
+  else if(opts.method==='POST'){if(row)return {ok:false,status:409,json:async()=>({})};row=body;result=[{revision:1}];}
+  else if(url.includes('revision=eq.'+row.revision+'&')){row={...row,...body};result=[{revision:row.revision}];}
+  return {ok:true,status:200,json:async()=>result};}});
+ await assert.rejects(api.read(),/Sign in/);await api.signIn('test@example.test','test password');assert.equal(await api.read(),null);assert(await api.write(bundle,{},0));assert.equal(await api.write(bundle,{},0),false);assert.equal((await api.read()).revision,1);assert(await api.write(bundle,{},1));
+ assert(calls.some(([u,o])=>u.includes('&revision=eq.1&')&&o.method==='PATCH'&&o.headers.Authorization==='Bearer test-token'));
+ assert(!JSON.stringify(row).includes('test-token'));assert.equal(await api.write(bundle,{},1),false);await api.signOut();await assert.rejects(api.read(),/Sign in/);
 });
 test('private widget publisher requires explicit opt-in and removes on disable',()=>{
  const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};const now=Date.now(),p=createWidgetPublisher({storage,appId:'overtone',widgetId:'daily-practice'}),snapshot={contractVersion:1,appId:'overtone',widgetId:'daily-practice',privacy:'private',updatedAt:new Date(now).toISOString(),expiresAt:new Date(now+3600000).toISOString(),content:{headline:{label:'Today',value:'3 min'}}};

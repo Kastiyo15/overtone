@@ -14,11 +14,14 @@ export function openDatabase(indexedDB=globalThis.indexedDB,appId=APP.id){
  });
 }
 function checked(v){if(v===undefined)return blank();if(!validState(v))throw Error('Saved data is unreadable or from a newer version. Nothing was overwritten.');return v;}
-export function transact(db,stores,mode,work){
+// Sync listens here, so every saved answer is noticed without each screen having to report it.
+let written=()=>{};
+export const onWrite=fn=>{written=fn;};
+export function transact(db,stores,mode,work,{quiet=false}={}){
  return new Promise((resolve,reject)=>{
   let tx,result,failure;
   try{tx=db.transaction(stores,mode);}catch(e){reject(e);return;}
-  tx.oncomplete=()=>resolve(result);
+  tx.oncomplete=()=>{resolve(result);if(mode==='readwrite'&&!quiet)written();};
   tx.onabort=()=>reject(failure||tx.error||Error('Save did not commit.'));
   tx.onerror=()=>{};
   const fail=e=>{failure=e;try{tx.abort();}catch{reject(e);}};
