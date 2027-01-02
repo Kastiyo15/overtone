@@ -34,10 +34,20 @@ export function connectPractice(root,progress,{onCommit=()=>{},onScreen=()=>{}}=
   max.value=String(reset?Math.min(5,guitar.fretCount):Math.max(Number(min.value),Math.min(oldMax,guitar.fretCount)));
  }
  configureFrets(true);
+ // The six string buttons write to the same select the saved quizzes use.
+ function chosenStrings(){const v=$('pr-strings').value;return v==='all'?[1,2,3,4,5,6]:v==='top'?[1,2,3]:v==='bottom'?[4,5,6]:v.split(',').map(Number);}
+ function paintStrings(){const on=chosenStrings();for(const b of $('pr-string-chips').children)b.setAttribute('aria-pressed',String(on.includes(Number(b.dataset.string))));}
+ function setStrings(list){
+  const sorted=[...list].sort((a,b)=>a-b),key=sorted.join(','),value=key==='1,2,3,4,5,6'?'all':key==='1,2,3'?'top':key==='4,5,6'?'bottom':key,select=$('pr-strings');
+  if(![...select.options].some(o=>o.value===value)){const o=el('option',sorted.join(', '));o.value=value;select.append(o);}
+  select.value=value;paintStrings();
+ }
+ $('pr-string-chips').append(...[6,5,4,3,2,1].map(n=>{const b=el('button',String(n),'chip');b.type='button';b.dataset.string=String(n);b.setAttribute('aria-label','String '+n);b.addEventListener('click',()=>{const on=chosenStrings(),next=on.includes(n)?on.filter(x=>x!==n):[...on,n];if(next.length)setStrings(next);});return b;}));
+ paintStrings();
  $('pr-min').addEventListener('change',()=>{if(Number($('pr-min').value)>Number($('pr-max').value))$('pr-max').value=$('pr-min').value;});
  $('pr-max').addEventListener('change',()=>{if(Number($('pr-min').value)>Number($('pr-max').value))$('pr-min').value=$('pr-max').value;});
  function config(){
-  const group=$('pr-strings').value,strings=group==='all'?[1,2,3,4,5,6]:group==='top'?[1,2,3]:group==='bottom'?[4,5,6]:[Number(group)];
+  const strings=chosenStrings();
   return {...defaultConfig(guitar.fretCount),topic:$('pr-topic').value,difficulty:$('pr-difficulty').value,count:Number($('pr-count').value),minFret:Number($('pr-min').value),maxFret:Number($('pr-max').value),strings};
  }
  function renderHistory(){
@@ -167,8 +177,8 @@ export function connectPractice(root,progress,{onCommit=()=>{},onScreen=()=>{}}=
  render();
  function applyConfig(c){
   if(active||busy){report('Resume or end your current session before using a saved exercise.');return false;}
-  const adjusted=adaptConfig(c,guitar.fretCount),key=adjusted.strings.join(',');
-  screen='setup';finished=null;$('pr-topic').value=adjusted.topic;$('pr-difficulty').value=adjusted.difficulty;$('pr-count').value=String(adjusted.count);$('pr-strings').value=key==='1,2,3,4,5,6'?'all':key==='1,2,3'?'top':key==='4,5,6'?'bottom':key;$('pr-min').value=String(adjusted.minFret);$('pr-max').value=String(adjusted.maxFret);render();report(c.fretCount!==guitar.fretCount?'Saved exercise adjusted to your current fret count.':'Saved exercise selected.');return true;
+  const adjusted=adaptConfig(c,guitar.fretCount);
+  screen='setup';finished=null;$('pr-topic').value=adjusted.topic;$('pr-difficulty').value=adjusted.difficulty;$('pr-count').value=String(adjusted.count);setStrings(adjusted.strings);$('pr-min').value=String(adjusted.minFret);$('pr-max').value=String(adjusted.maxFret);render();report(c.fretCount!==guitar.fretCount?'Saved exercise adjusted to your current fret count.':'Saved exercise selected.');return true;
  }
  async function launch(c){
   if(active||busy||!db){report('Resume or end your current practice first.');return false;}
@@ -181,7 +191,7 @@ export function connectPractice(root,progress,{onCommit=()=>{},onScreen=()=>{}}=
  return {showSetup(){if(busy)return false;if(screen!=='setup'){screen='setup';selected=[];confirmEnd=false;finished=null;render();}return true;},getConfig:config,applyConfig,launch,getState:()=>({screen,active:!!active,busy}),recommend({topic,difficulty,challenge=false}){
   if(!Object.hasOwn(TOPICS,topic)||!['foundation','developing','advanced'].includes(difficulty))return;
   if(active){report('Resume or end your current session before starting a new recommendation.');return;}
-  screen='setup';finished=null;$('pr-topic').value=topic;$('pr-difficulty').value=difficulty;if(challenge){$('pr-count').value='10';$('pr-strings').value='all';$('pr-min').value='0';$('pr-max').value=String(Math.min(12,guitar.fretCount));}render();report(challenge?'Daily challenge selected. Complete five distinct questions without hints.':'Recommended practice selected. Adjust the settings or start.');
+  screen='setup';finished=null;$('pr-topic').value=topic;$('pr-difficulty').value=difficulty;if(challenge){$('pr-count').value='10';setStrings([1,2,3,4,5,6]);$('pr-min').value='0';$('pr-max').value=String(Math.min(12,guitar.fretCount));}render();report(challenge?'Daily challenge selected. Complete five distinct questions without hints.':'Recommended practice selected. Adjust the settings or start.');
  },setDb(value){db=value;if(!db)report('Local storage unavailable. Practice cannot be saved.');if(db&&'BroadcastChannel' in window&&!channel){channel=new BroadcastChannel('myspace-app-overtone-practice');channel.onmessage=()=>{refresh();onCommit();};}render();refresh();},
   setGuitar(s){if(s.fretCount!==guitar.fretCount||s.orientation!==guitar.orientation){const changed=s.fretCount!==guitar.fretCount;guitar={fretCount:s.fretCount,orientation:s.orientation};if(changed)configureFrets();if(screen==='session')renderQuestion();}},
   route(route){currentRoute=route;syncClock();if(route==='train'||route==='progress'){render();refresh();}}};

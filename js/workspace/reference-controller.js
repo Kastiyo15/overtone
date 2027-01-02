@@ -7,7 +7,7 @@ const opts=(id,entries)=>$(id).replaceChildren(...entries.map(([v,l])=>{const o=
 const action=(text,fn)=>{const b=el('button',text,'ms-button');b.type='button';b.addEventListener('click',fn);return b;};
 const spell=notes=>notes.map(n=>show(n.spelling)).join(' · ');
 export function connectReference({openPattern}){
- const entries=fifthsEntries();let circle=0,minor=false,alternate=false,root='C',scale='major',voices=3,refRoot='C',family='scale',definition='major';
+ const entries=fifthsEntries();let circle=0,minor=false,alternate=false,root='C',scale='major',refRoot='C',family='scale',definition='major';
  opts('rf-harmony-root',ROOTS.map(r=>[r,show(r)]));opts('rf-harmony-scale',HARMONY_SCALES.map(id=>[id,SCALES[id].name]));opts('rf-root',ROOTS.map(r=>[r,show(r)]));
  const wheel=$('rf-wheel'),buttons=[];
  for(const [i,entry] of entries.entries()){
@@ -32,7 +32,7 @@ export function connectReference({openPattern}){
   $('rf-enharmonic').textContent=alternate?'Use '+show(e.major)+' spelling':'Use '+show(e.alternate||e.major)+' spelling';
   $('rf-center-key').textContent=show(selected)+(minor?'m':'');$('rf-center-mode').textContent=minor?'Minor':'Major';
   $('rf-key-title').textContent=show(selected)+' '+(minor?'minor':'major');
-  $('rf-signature').textContent=sig.count===0?'No sharps or flats':sig.count+' '+sig.kind+' · '+spell(sig.altered);
+  $('rf-signature').textContent=sig.count===0?'No sharps or flats':sig.count+' '+(sig.count===1?sig.kind.replace(/s$/,''):sig.kind)+' · '+spell(sig.altered);
   $('rf-key-notes').textContent=spell(sig.key.scale.notes);
   $('rf-relative').textContent=show(relations.relative.root.spelling)+(relations.relative.mode==='major'?' major':' minor');
   $('rf-parallel').textContent=show(relations.parallel.root.spelling)+(relations.parallel.mode==='major'?' major':' minor');
@@ -44,15 +44,21 @@ export function connectReference({openPattern}){
   if(ROOTS.includes(chord.root.spelling))item.append(action('On fretboard',()=>openPattern({mode:'chord',root:chord.root.spelling,chord:chord.id})));
   return item;
  }
+ // One tap on a chord shows it on the neck.
+ function chordTiles(host,harmony){
+  host.replaceChildren(...harmony.chords.map(c=>{
+   const b=el('button',undefined,'rf-tile');b.type='button';
+   b.append(el('strong',c.chord?show(c.chord.symbol):'Degree '+c.degree),el('span',c.chord?c.roman:spell(c.notes)));
+   const playable=!!c.chord&&ROOTS.includes(c.chord.root.spelling);b.disabled=!playable;
+   if(playable)b.addEventListener('click',()=>openPattern({mode:'chord',root:c.chord.root.spelling,chord:c.chord.id}));
+   return b;}));
+ }
  function renderHarmony(){
-  $('rf-harmony-root').value=root;$('rf-harmony-scale').value=scale;$('rf-voices').value=String(voices);
-  const harmony=harmonyReference(root,scale,voices),host=$('rf-diatonic');host.replaceChildren();
-  $('rf-harmony-title').textContent=show(root)+' '+harmony.scale.name+' · '+(voices===3?'triads':'seventh chords');
+  $('rf-harmony-root').value=root;$('rf-harmony-scale').value=scale;
+  const harmony=harmonyReference(root,scale,3);
+  $('rf-harmony-title').textContent='Chords in '+show(root)+' '+harmony.scale.name.toLowerCase();
   $('rf-harmony-notes').textContent=spell(harmony.scale.notes);
-  for(const c of harmony.chords){
-   if(c.chord)host.append(chordCard(c.roman,c.chord));
-   else{const item=el('article',undefined,'rf-chord');item.append(el('span','Degree '+c.degree,'rf-roman'),el('strong','Tertian sonority'),el('p',spell(c.notes),'muted small'));host.append(item);}
-  }
+  chordTiles($('rf-diatonic'),harmony);chordTiles($('rf-sevenths'),harmonyReference(root,scale,4));
   const keyMode=['major','natural-minor'].includes(scale);
   $('rf-key-extensions').hidden=!keyMode;
   if(!keyMode)return;
@@ -87,7 +93,6 @@ export function connectReference({openPattern}){
  $('rf-enharmonic').addEventListener('click',()=>{alternate=!alternate;selectCircle();});
  $('rf-harmony-root').addEventListener('change',()=>{root=$('rf-harmony-root').value;renderHarmony();});
  $('rf-harmony-scale').addEventListener('change',()=>{scale=$('rf-harmony-scale').value;renderHarmony();});
- $('rf-voices').addEventListener('change',()=>{voices=Number($('rf-voices').value);renderHarmony();});
  $('rf-harmony-explore').addEventListener('click',()=>openPattern({mode:'scale',root,scale}));
  $('rf-root').addEventListener('change',()=>{refRoot=$('rf-root').value;renderFormula();});
  $('rf-family').addEventListener('change',()=>{family=$('rf-family').value;definition='major';fillDefinitions();renderFormula();});

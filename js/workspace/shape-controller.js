@@ -24,7 +24,7 @@ export function connectShapes(){
   if(key!==cacheKey){shapes=listShapes(state,guitar.fretCount);cacheKey=key;state.index=Math.min(state.index,Math.max(0,shapes.length-1));selected=null;}
   for(const input of controls){const v=state[input.dataset.shape];if(input.type==='checkbox')input.checked=v;else input.value=String(v);}
   for(const kind of ['pentatonic','three','triads','arpeggio'])document.querySelectorAll('[data-shape-field="'+kind+'"]').forEach(n=>n.hidden=state.type!==kind);
-  $('sh-description').textContent=descriptions[state.type];$('sh-count').textContent=shapes.length?String(state.index+1)+' / '+shapes.length:'No complete shape';
+  $('sh-description').textContent=descriptions[state.type];$('sh-count').textContent=shapes.length?'Shape '+(state.index+1)+' of '+shapes.length:'No complete shape';
   const position=$('sh-position'),positionKey=key;
   if(position.dataset.key!==positionKey){opts('sh-position',shapes.map((s,i)=>[String(i),s.name+' · frets '+s.minFret+'–'+s.maxFret]));position.dataset.key=positionKey;}
   position.value=String(state.index);position.disabled=!shapes.length;$('sh-prev').disabled=state.index<=0;$('sh-next').disabled=state.index>=shapes.length-1;

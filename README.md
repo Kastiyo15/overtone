@@ -1,3 +1,7 @@
+# Overtone — clearer phone menus (v1.21.0)
+
+v1.21.0 rebuilds the Path, Play and Fretboard screens for a phone. No lessons, fact IDs or saved formats changed. See docs/PHONE-MENUS.md. Apply over v1.16.0 or later.
+
 # Overtone — advanced guitar practice (v1.20.0)
 
 v1.20.0 gives Units 9 to 11 something to play. Guitar time adds Barre chords, Arpeggios and Modes, each appearing once its lessons are learned. No fact IDs, lesson order or saved formats changed. See docs/ADVANCED-PRACTICE.md. Apply over v1.16.0 or later.

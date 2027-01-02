@@ -7,7 +7,7 @@ const options=(select,entries)=>{select.replaceChildren(...entries.map(([value,l
 export function connectExplorer(root,{compactQuery='(max-width: 760px)'}={}){
  const $=id=>root.querySelector('#'+id),controls=[...root.querySelectorAll('[data-explore]')];
  let state=defaultExplorer(),guitar={fretCount:24,orientation:'right'};
- const mq=matchMedia(compactQuery),board=createBoardView($('ex-board'),{onSelect:location=>dispatch({type:'select',...location})});
+ const mq=matchMedia(compactQuery),board=createBoardView($('ex-board'),{onSelect:location=>dispatch({type:'select',...location}),onString:string=>dispatch({type:'toggle-string',string})});
  options($('ex-root'),ROOTS.map(r=>[r,displaySpelling(r)]));
  options($('ex-scale'),Object.entries(SCALES).map(([id,s])=>[id,s.name]));
  options($('ex-chord'),Object.entries(CHORDS).map(([id,c])=>[id,c.name]));
@@ -24,6 +24,9 @@ export function connectExplorer(root,{compactQuery='(max-width: 760px)'}={}){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.stop();});
  function render(){
   const v=buildExplorerView(state,{...guitar,compact:mq.matches});
+  // Every string stays on the board, so a hidden one can be tapped back.
+  const shown=state.strings.length===STRING_ORDER.length?v:buildExplorerView({...state,strings:[...STRING_ORDER]},{...guitar,compact:mq.matches});
+  const rows=shown.rows.map(r=>state.strings.includes(r.string)?r:{...r,off:true,cells:r.cells.map(c=>({...c,visible:false,match:false,selected:false,label:'',role:'outside'}))});
   $('ex-feedback').textContent='';
   for(const input of controls){const val=state[input.dataset.explore];if(input.type==='checkbox')input.checked=val;else input.value=val;}
   $('ex-scale-field').hidden=state.mode!=='scale';$('ex-chord-field').hidden=!['chord','arpeggio'].includes(state.mode);
@@ -32,14 +35,15 @@ export function connectExplorer(root,{compactQuery='(max-width: 760px)'}={}){
   for(const [n,b] of stringButtons){const active=state.strings.includes(n);b.setAttribute('aria-pressed',String(active));b.disabled=active&&state.strings.length===1;}
   $('ex-all').disabled=state.strings.length===6;
   const range=v.range;
-  $('ex-range-detail').textContent=range.start===0?'Open – fret '+range.end:'Frets '+range.start+'–'+range.end;
-  $('ex-window-actions').hidden=range.maxStart===0;
+  $('ex-range-detail').textContent=range.start===0?(range.maxStart===0?'Swipe to see the whole neck':'Open to fret '+range.end):'Frets '+range.start+' to '+range.end;
+  $('ex-prev').hidden=$('ex-next').hidden=range.maxStart===0;
   $('ex-prev').disabled=range.start===0;$('ex-next').disabled=range.start===range.maxStart;
   const start=$('ex-start');if(start.options.length!==range.maxStart+1)options(start,Array.from({length:range.maxStart+1},(_,i)=>[String(i),i===0?'Open':String(i)]));start.value=String(range.start);
   const pattern=v.pattern;
   $('ex-pattern-title').textContent=state.mode==='notes'?displaySpelling(state.root)+' · Note map':state.mode==='scale'?displaySpelling(state.root)+' '+pattern.name:displaySpelling(pattern.symbol)+(state.mode==='arpeggio'?' arpeggio':' chord tones');
   $('ex-pattern-note').textContent=state.mode==='arpeggio'?'All available arpeggio tones, not a single fingering.':state.mode==='chord'?'All available chord tones, not a single voicing.':state.mode==='scale'&&state.chordHighlight?(v.triad?'Tonic triad: '+displaySpelling(v.triad.symbol):'No complete tonic triad in this scale.'):'';
   $('ex-pattern-note').hidden=!$('ex-pattern-note').textContent;
+  $('ex-notes').textContent=pattern?pattern.tones.map(t=>displaySpelling(t.note.spelling)).join(' '):'';
   $('ex-formula').replaceChildren();
   if(pattern){
    for(const tone of pattern.tones){
@@ -51,7 +55,7 @@ export function connectExplorer(root,{compactQuery='(max-width: 760px)'}={}){
   $('ex-legend-chord').hidden=state.mode==='notes'||state.mode==='scale'&&!v.triad;
   $('ex-legend-tone').hidden=state.mode==='chord'||state.mode==='arpeggio';
   $('ex-legend-outside').hidden=state.mode==='notes'||!state.outside;
-  board.render(v,guitar.orientation);
+  board.render({...v,rows},guitar.orientation);
   const p=v.selectedPosition;
   selectedMidi=p?p.midi:null;$('ex-play-note').disabled=silent||selectedMidi===null;
   $('ex-selection-empty').hidden=!!p;$('ex-selection').hidden=!p;

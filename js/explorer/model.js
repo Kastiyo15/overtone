@@ -8,7 +8,7 @@ export const defaultExplorer=()=>({mode:'scale',root:'C',scale:'major',chord:'ma
 const oneOf=(v,choices)=>choices.includes(v);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export function rangeFor(state,fretCount,compact=false){
- const count=state.range==='full'||state.range==='auto'&&!compact?fretCount+1:Math.min(fretCount+1,state.range==='seven'?7:5);
+ const count=state.range==='full'||state.range==='auto'&&!compact?fretCount+1:Math.min(fretCount+1,state.range==='seven'?7:state.range==='five'?5:6);
  const maxStart=fretCount-count+1,start=clamp(state.start,0,maxStart);
  return {start,end:start+count-1,count,maxStart};
 }

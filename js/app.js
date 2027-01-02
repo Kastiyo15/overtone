@@ -10,6 +10,7 @@ import {connectCards} from './cards/player.js';
 import {connectGuitar} from './guitar/player.js';
 import {guitarSkills} from './guitar/session.js';
 import {connectPlay} from './play/page.js';
+import {connectChips,connectTabs} from './chips.js';
 import {sound,pressKind} from './sound.js';
 import {ITEMS} from './curriculum/catalog.js';
 import {earUnlocked} from './curriculum/availability.js';
@@ -77,7 +78,7 @@ const cards=connectCards({run,onCommit:changed,onReward:gameReward});
 const guitar=connectGuitar({run,skills:()=>guitarSkills(course.state()),onReward:gameReward,onBests:()=>keepBests(),openGame:()=>games.open('name',true)});
 const listening=connectListening({run,onReward:gameReward,onCommit:changed,openSilent:()=>games.open('name',true)});
 $('path-ear').addEventListener('click',()=>listening.open());
-const play=connectPlay({openListening:()=>listening.open(),openGuitar:()=>guitar.open(),openCards:group=>cards.open(group),openGame:id=>games.open(id)});
+const play=connectPlay({openListening:()=>listening.open(),openGuitar:focus=>guitar.open({focus}),openCards:group=>cards.open(group),openGame:id=>games.open(id)});
 const course=connectCurriculum({startSession:()=>session.start(),openLesson:id=>session.openLesson(id),openCards:group=>cards.open(group),openGame:(id,now)=>games.open(id,now),openPlay:()=>guitar.open({ask:true}),onState:state=>{play.render(state);paintEar();}});
 // Lifetime listening history sits on the Ear training row.
 async function paintEar(){if(!db)return;try{play.setEar(earStats(await readEar(db)));}catch{}}
@@ -92,7 +93,9 @@ const guide=connectGuide({openWorkspace,applyPractice});
 engagement=connectEngagement({applyPractice,onTotals:snapshot=>run.setTotals(snapshot)});
 learning=connectLearning({applyPractice,onData:meta=>{guide.setLearning(meta);widgets.refresh();}});
 toolbox=connectToolbox({practice,openExercise:openQuiz});
-connectRouter({onRoute:(route,previous)=>{if(previous){player.close();session.close();games.close();cards.close();guitar.close();listening.close();run.close();}if(previous==='settings'){clearPreview();release.leave();}else if(previous)$('settings-back').href='#'+previous;if(route==='play')course.refresh();course.route(route);if(route==='explore'){if(workspace==='fretboard')explorer.refresh();else if(workspace==='shapes')shapes.refresh();}explorer.stopAudio();practice.route(route);learning.route(route);engagement.route(route);toolbox.route(route);$('section-name').textContent=({home:'Today',learn:'Path',explore:'Fretboard',play:'Play',train:'Custom quiz',progress:'Progress',settings:'Settings'})[route];if(previous){window.scrollTo(0,0);const heading=document.querySelector('[data-page="'+route+'"] h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}});
+connectTabs([...document.querySelectorAll('[data-path-tab]')],[...document.querySelectorAll('[data-path-panel]')],'path');
+const chips=connectChips();
+connectRouter({onRoute:(route,previous)=>{if(previous){player.close();session.close();games.close();cards.close();guitar.close();listening.close();run.close();}if(previous==='settings'){clearPreview();release.leave();}else if(previous)$('settings-back').href='#'+previous;if(['play','guitar','cards','games'].includes(route))course.refresh();course.route(route);if(route==='explore'){if(workspace==='fretboard')explorer.refresh();else if(workspace==='shapes')shapes.refresh();}explorer.stopAudio();practice.route(route);learning.route(route);engagement.route(route);toolbox.route(route);$('section-name').textContent=({home:'Overtone',learn:'Path',explore:'Fretboard',play:'Play',guitar:'Play',cards:'Play',games:'Play',train:'Play',progress:'Progress',settings:'Settings'})[route];if(previous){window.scrollTo(0,0);const heading=document.querySelector('[data-page="'+route+'"] h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}}});
 function paint(){
  const s=state?.settings||defaults();document.documentElement.dataset.theme=s.theme;
  const light=s.theme==='light'||s.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches;
@@ -100,7 +103,7 @@ function paint(){
  for(const input of inputs){input.disabled=!state||busy;if(input.dataset.setting==='silent')input.checked=!s.silent;else if(input.type==='checkbox')input.checked=s[input.dataset.setting];else input.value=String(s[input.dataset.setting]);}
  for(const id of ['export','import','recovery'])$(id).disabled=!state||busy;
  $('guitar-config').textContent=state?s.fretCount+' frets · '+(s.orientation==='right'?'Right-handed':'Left-handed')+' · Standard tuning ('+STANDARD_TUNING.join(' ')+')':'Settings unavailable · Standard tuning preview';
- player.setGuitar(s);session.setGuitar(s);games.setGuitar(s);cards.setGuitar(s);guitar.setGuitar(s);paintSound(!!state&&!s.silent);listening.setSilent(!state||s.silent);explorer.setSilent(!state||s.silent);explorer.setGuitar(s);shapes.setGuitar(s);practice.setGuitar(s);engagement.setGuitar(s);engagement.setGoal(s.dailyMinutes);
+ player.setGuitar(s);session.setGuitar(s);games.setGuitar(s);cards.setGuitar(s);guitar.setGuitar(s);paintSound(!!state&&!s.silent);listening.setSilent(!state||s.silent);explorer.setSilent(!state||s.silent);explorer.setGuitar(s);shapes.setGuitar(s);practice.setGuitar(s);engagement.setGuitar(s);engagement.setGoal(s.dailyMinutes);chips?.sync();
 }
 async function load(){
  if(!db)return;if(busy){reloadPending=true;return;}

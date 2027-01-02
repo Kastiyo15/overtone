@@ -9,8 +9,8 @@ test('explorer defaults and adaptive windows (12, 22, 24 frets)',()=>{
   const s=defaultExplorer();
   const desktop=buildExplorerView(s,{fretCount}),mobile=buildExplorerView(s,{fretCount,compact:true});
   assert.equal(cells(desktop).length,6*(fretCount+1));
-  assert.equal(cells(mobile).length,30);
-  assert.deepEqual(mobile.frets,[0,1,2,3,4]);
+  assert.equal(cells(mobile).length,36);
+  assert.deepEqual(mobile.frets,[0,1,2,3,4,5]);
   for(const range of ['auto','full','five','seven']){
    const x={...s,range,start:999},r=rangeFor(x,fretCount,true);
    assert(r.start>=0&&r.end===fretCount);
@@ -21,7 +21,7 @@ test('explorer defaults and adaptive windows (12, 22, 24 frets)',()=>{
 test('range navigation clamps, includes open and final frets, and tolerates changed guitar size',()=>{
  let s=defaultExplorer();
  for(let i=0;i<8;i++)s=updateExplorer(s,{type:'step',direction:1},24,true);
- assert.deepEqual(rangeFor(s,24,true),{start:20,end:24,count:5,maxStart:20});
+ assert.deepEqual(rangeFor(s,24,true),{start:19,end:24,count:6,maxStart:19});
  assert.equal(rangeFor(s,12,true).end,12);
  for(let i=0;i<8;i++)s=updateExplorer(s,{type:'step',direction:-1},24,true);
  assert.equal(rangeFor(s,24,true).start,0);

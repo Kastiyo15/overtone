@@ -169,3 +169,10 @@ These are manual acceptance checks, not reported as passed by automated tests.
 - Play F to B minor at Slow. The chord box should change on beat 1 of every second bar.
 - Play one pair of modes with sound on through the speaker. The low note should be audible and should change at the halfway point.
 - On a small iPhone, check the speed buttons and fret numbers are visible while holding the guitar.
+
+## v1.21.0 phone menus (device checks pending)
+- Path: switch Units, Extra practice and Theory; open a unit and a lesson; Continue opens the next lesson.
+- Play: each of the five tiles; Back returns to Play; a locked Guitar time row says which unit opens it.
+- Fretboard: hide and show a string, step the frets, Whole neck, each tab, tap a chord in Keys.
+- Custom quiz: pick several strings, save the quiz, load it again.
+- On the iPhone: safe areas, the bottom bar, swiping the whole neck.

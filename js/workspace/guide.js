@@ -13,14 +13,14 @@ export const LESSONS=[
 export function connectGuide({openWorkspace,applyPractice}){
  const host=document.getElementById('curriculum'),status=new Map();host.replaceChildren();
  for(const lesson of LESSONS){
-  const card=el('details',undefined,'panel ws-lesson'),summary=el('summary'),copy=el('div'),heading=el('strong',lesson.title),state=el('span','Not yet measured','ws-lesson-status');
+  const card=el('details',undefined,'panel ws-lesson'),summary=el('summary'),copy=el('div'),heading=el('strong',lesson.title),state=el('span','','ws-lesson-status');
   copy.append(heading,el('p',lesson.description,'muted small'));summary.append(copy,state);card.append(summary);
   const body=el('div',undefined,'ws-lesson-body'),list=el('ol');
   for(const step of lesson.steps)list.append(el('li',step));
   const actions=el('div',undefined,'tb-actions');
-  const explore=el('button','Explore concept','ms-button');explore.type='button';explore.addEventListener('click',()=>openWorkspace(lesson.open));
-  const practice=el('button','Practise related topic','ms-button ms-button--primary');practice.type='button';practice.addEventListener('click',()=>applyPractice({topic:lesson.topic,difficulty:'foundation'}));
+  const explore=el('button','See on the neck','ms-button');explore.type='button';explore.addEventListener('click',()=>openWorkspace(lesson.open));
+  const practice=el('button','Quiz me','ms-button ms-button--primary');practice.type='button';practice.addEventListener('click',()=>applyPractice({topic:lesson.topic,difficulty:'foundation'}));
   actions.append(explore,practice);body.append(list,actions);card.append(body);host.append(card);status.set(lesson.id,state);
  }
- return {setLearning(meta){const rows=meta?mastery(meta):[];for(const l of LESSONS){const r=rows.find(x=>x.topic===l.topic);status.get(l.id).textContent=r?.total?r.level+' · '+r.accuracy+'% unaided':'Not yet measured';}}};
+ return {setLearning(meta){const rows=meta?mastery(meta):[];for(const l of LESSONS){const r=rows.find(x=>x.topic===l.topic);status.get(l.id).textContent=r?.total?r.level+' · '+r.accuracy+'% unaided':'';}}};
 }

@@ -136,7 +136,7 @@ export function connectGuitar({run,skills=()=>({chords:[]}),onReward=async()=>0,
   run.finish({title:done.length?'Guitar time done':'Skipped for now',step:done.length?'game':undefined,rows,note:focusId!=='open'||currentSkills.chords.length?'':'Learn E minor on the Path and it will be waiting here next time.',again:{label:'Play again',run:()=>api.open()}});
   dialog.close();
  }
- function start(){currentSkills=skills();focusId=S.preferredGuitarFocus(currentSkills);steps=S.guitarSteps(currentSkills.chords,{...currentSkills,focus:focusId});index=0;done=[];rows=[];tip='';phase='ready';run.begin();render(true);}
+ function start(focus){currentSkills=skills();focusId=S.preferredGuitarFocus(currentSkills,focus);steps=S.guitarSteps(currentSkills.chords,{...currentSkills,focus:focusId});index=0;done=[];rows=[];tip='';phase='ready';run.begin();render(true);}
  $('guitar-go').addEventListener('click',()=>{
   if(phase==='ask'){start();return;}
   const s=step();
@@ -166,9 +166,9 @@ export function connectGuitar({run,skills=()=>({chords:[]}),onReward=async()=>0,
  globalThis.addEventListener?.('pagehide',pause);
  const api={
   setGuitar(s){left=s.orientation==='left';if(dialog.open)render();},
-  open({ask=false}={}){
+  open({ask=false,focus}={}){
    if(dialog.open)return false;opener=document.activeElement;drawn=drawnNeck='';dialog.showModal();lockPage();
-   if(ask){phase='ask';steps=[];render(true);}else start();return true;
+   if(ask){phase='ask';steps=[];render(true);}else start(focus);return true;
   },
   close(){if(dialog.open)dialog.close();}
  };
