@@ -3,7 +3,7 @@ import {RETIRED} from '../curriculum/catalog.js';
 // Quizzes and quiz cards are still counted from their own history (js/engagement/model.js).
 import {courseDay} from '../curriculum/model.js';
 export const REWARDS_KEY='rewards:v1';
-export const XP=Object.freeze({guided:2,recall:10,recallShown:4,comeback:5,review:15,reviewStep:5,hunt:10,huntClean:5,shape:3,best:5,name:2,card:2,guitar:3,day:20});
+export const XP=Object.freeze({guided:2,recall:10,recallShown:4,comeback:5,review:15,reviewStep:5,hunt:10,huntClean:5,shape:3,best:5,name:2,card:2,guitar:3,round:5,day:20});
 export const GAME_DAY_CAP=60,HUNT_MAX_MISSES=5,PAST_DAY_ACTIONS=10;
 const isInt=v=>Number.isSafeInteger(v)&&v>=0;
 const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -47,6 +47,12 @@ export function rewardGame(r,{item,amount,at}){
  const gain=Math.max(0,Math.min(amount,GAME_DAY_CAP-day.games));
  return {rewards:withDay(r,key,{...day,xp:day.xp+gain,games:day.games+gain,done:[...day.done,mark]}),gain};
 }
+// Finishing a round always pays, every time and outside the daily game cap.
+export function rewardRound(r,{round,at}){
+ const key=courseDay(at),day=rewardDay(r,key),mark='p:round:'+round+':'+at;
+ if(day.done.includes(mark))return {rewards:r,gain:0};
+ return {rewards:withDay(r,key,{...day,xp:day.xp+XP.round,done:[...day.done,mark]}),gain:XP.round};
+}
 export const huntReward=(note,misses)=>misses>HUNT_MAX_MISSES?null:{item:'hunt:'+note,amount:XP.hunt+(misses?0:XP.huntClean)};
 // Today's steps (learn, cards, game). The last one pays a bonus, once a day, outside the game cap.
 export const STEPS=Object.freeze(['learn','cards','game']);
@@ -58,7 +64,7 @@ export function rewardStep(r,{step,needed=STEPS,at}){
  return {rewards:withDay(r,key,{...day,xp:day.xp+gain,done:all?add(done,stepMark('bonus')):done}),gain,dayDone:all};
 }
 // Guided taps are practice with the answer in view, so they never count towards a streak.
-export const recalledToday=day=>day.done.filter(m=>!m.startsWith('g:')&&!m.startsWith('p:best:')&&!m.startsWith('p:step:'));
+export const recalledToday=day=>day.done.filter(m=>!m.startsWith('g:')&&!m.startsWith('p:best:')&&!m.startsWith('p:step:')&&!m.startsWith('p:round:'));
 export const higherIsBetter=id=>!id.startsWith('hunt:');
 export function mergeBests(a,b){
  const out={...a};

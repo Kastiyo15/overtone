@@ -12,9 +12,9 @@ const clock=()=>performance.now();
 const now=()=>new Date().toISOString();
 const dateLabel=s=>new Date(s).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
 const duration=ms=>{const n=Math.round(ms/1000);return Math.floor(n/60)+'m '+n%60+'s';};
-export function connectPractice(root,progress,{onCommit=()=>{},onScreen=()=>{}}={}){
+export function connectPractice(root,progress,{onCommit=()=>{},onScreen=()=>{},onFinish=async()=>0}={}){
  const $=id=>root.querySelector('#'+id);
- let db=null,active=null,recent=[],guitar={fretCount:24,orientation:'right'},screen='setup',currentRoute='',busy=false,selected=[],finished=null,readSeq=0,channel=null,confirmEnd=false;
+ let db=null,active=null,recent=[],guitar={fretCount:24,orientation:'right'},screen='setup',currentRoute='',busy=false,selected=[],finished=null,earned=0,readSeq=0,channel=null,confirmEnd=false;
  let timerKey='',elapsed=0,since=null;
  const board=createBoardView($('pr-board'),{onSelect:p=>{if(!busy&&active?.phase==='question'&&question()?.kind==='position'){selected=[p.string+':'+p.fret];if(active.config.game)action('answer',{response:[...selected]});else renderQuestion();}}});
  setOptions($('pr-topic'),Object.entries(TOPICS));$('pr-topic').value='notes';$('pr-strings').value='6';$('pr-count').value='5';
@@ -106,7 +106,7 @@ export function connectPractice(root,progress,{onCommit=()=>{},onScreen=()=>{}}=
   $('pr-result-incorrect').textContent=m.incorrect;
   $('pr-result-skipped').textContent=m.skipped;
   $('pr-result-time').textContent=duration(m.elapsedMs);
-  $('pr-result-total').textContent=finished.results.length+' of '+m.total+' questions attempted';
+  $('pr-result-total').textContent=finished.results.length+' of '+m.total+' questions attempted'+(earned?' · +'+earned+' XP for finishing':'');
   const list=$('pr-mistakes');list.replaceChildren();const qs=questionsFor(finished);
   for(const [i,a] of finished.results.entries()){
    if(a.outcome==='correct')continue;
@@ -138,7 +138,10 @@ export function connectPractice(root,progress,{onCommit=()=>{},onScreen=()=>{}}=
   const previous=active;busy=true;++readSeq;syncClock();render();report('Saving…');
   try{
    const result=await work();
-   if(['complete','ended'].includes(result.phase)){finished=result;active=null;screen='results';}
+   if(['complete','ended'].includes(result.phase)){
+    finished=result;active=null;screen='results';earned=0;
+    if(result.phase==='complete')try{earned=await onFinish();}catch{}
+   }
    else{active=result;screen='session';}
    if(!keepSelection)selected=[];confirmEnd=false;
    try{recent=await readRecent(db);}catch{}

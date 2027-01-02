@@ -20,7 +20,7 @@ export function dueText(due,now=Date.now()){
  const day=ms=>{const d=new Date(ms);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5;},gap=day(due)-day(now);
  return 'This comes back '+(gap<=0?'later today':gap===1?'tomorrow':'on '+new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long'}).format(due))+' for a quick check.';
 }
-export function connectPlayer({run,onCommit=()=>{},onClose=()=>{}}={}){
+export function connectPlayer({run,onReward=async()=>0,onCommit=()=>{},onClose=()=>{}}={}){
  const dialog=$('lesson-player'),recorder=createRecorder({onCommit,onXP:run.gain}),neck=createNeck($('lesson-neck'),{onTap:press});
  let lesson=buildLesson('triad-c-major'),state=startLesson(lesson),left=false,since=0,opener=null,opening=false,message='',onExit=null,picked=null,nested=false,older={},shown=0,asked=new Set();
  // From memory in a review is stronger evidence than a guided tap, so it also repairs a fact that had slipped.
@@ -55,8 +55,10 @@ export function connectPlayer({run,onCommit=()=>{},onClose=()=>{}}={}){
  }
  // Inside a daily session the next part follows straight on; on its own the lesson ends on the finish screen.
  function done(){
-  if(nested){dialog.close();return;}
   const about=lesson,title=about.title.replace(' · ',', '),asks=about.facts.filter(id=>!RETIRED.has(id));
+  // A lesson that only shows has nothing to recall, so finishing it is what pays.
+  if(!asks.length)run.track(Promise.resolve(onReward({round:'read'})).then(run.scopedGain?.()??run.gain).catch(()=>{}));
+  if(nested){dialog.close();return;}
   const note=run.track(recorder.settled().then(async ok=>{
    if(ok===false)return 'Your progress could not be saved on this device.';
    const course=await recorder.read(),rows=asks.map(id=>itemProgress(course,id));if(!rows.length)return '';return rows.every(r=>r.stage>=3)?dueText(Math.min(...rows.map(r=>r.dueAt))):'This needs another go. Open the lesson again when you’re ready.';

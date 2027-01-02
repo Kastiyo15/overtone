@@ -134,6 +134,7 @@ export function connectGuitar({run,skills=()=>({chords:[]}),onReward=async()=>0,
   if(done.includes('progression-g'))rows.unshift(['Progression','G · D · Em · C']);if(done.includes('progression-a'))rows.unshift(['Progression','A · D · E · A']);if(done.includes('common-strum'))rows.unshift(['Rhythm','Six-strum pattern']);if(done.includes('up-strums'))rows.unshift(['Rhythm','Down-up strumming']);
   for(const s of steps.filter(s=>s.summary&&done.includes(s.id)))rows.unshift(['Played',s.summary]);
   if(chords.length)rows.unshift(['Chords played',chords.join(', ')]);if(done.includes('tune'))rows.unshift(['Guitar','Tuned']);
+  if(done.length)run.track(Promise.resolve(onReward({round:'guitar'})).then(run.scopedGain?.()??run.gain).catch(()=>{}));
   run.finish({title:done.length?'Guitar time done':'Skipped for now',step:done.length?'game':undefined,rows,note:focusId!=='open'||currentSkills.chords.length?'':'Learn E minor on the Path and it will be waiting here next time.',prefer:fromToday?'today':'none',again:{label:'Play again',run:()=>api.open({daily:today})}});
   dialog.close();
  }

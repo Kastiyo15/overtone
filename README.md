@@ -1,3 +1,7 @@
+# Overtone — XP for finishing (v1.24.0)
+
+v1.24.0 pays 5 XP for every finished game, flashcard round, Guitar time, listening round, custom quiz and read-only lesson, on top of the XP for individual answers. No fact IDs or saved formats changed. See docs/REWARDS.md. Apply over v1.16.0 or later.
+
 # Overtone — better questions (v1.23.0)
 
 v1.23.0 stops asking for open string names, strumming directions and the order of the progressions, and a game or set of flashcards you pick yourself now ends on "play again" instead of the next lesson. No fact IDs or saved formats changed. See docs/BETTER-QUESTIONS.md. Apply over v1.16.0 or later.

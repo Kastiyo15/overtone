@@ -63,6 +63,7 @@ export function connectCards({run,onCommit=()=>{},onReward=async()=>0}={}){
  }
  function done(){
   const size=round.size,finished=size-round.left.size,first=[...round.first.values()],group=round.group,daily=round.daily,back=returning(course);card=null;
+  if(finished)run.track(Promise.resolve(onReward({round:'cards'})).then(run.scopedGain?.()??run.gain).catch(()=>{}));
   run.finish({title:deckName(group)+' done',step:'cards',rows:[['Cards completed',finished+' of '+size],...(first.length?[['Knew first time',first.filter(Boolean).length+' of '+first.length]]:[])],
    note:(finished<size?'Some cards still need practice. ':'')+(back?back+(back===1?' fact comes':' facts come')+' back by tomorrow.':''),prefer:round.daily?'today':'none',again:{label:'More cards',run:()=>api.open(group,daily)}});
   dialog.close();

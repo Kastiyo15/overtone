@@ -53,7 +53,7 @@ export function connectListening({run,onReward=async()=>0,openSilent=()=>{},onCo
  $('listen-mode').addEventListener('change',()=>{mode=$('listen-mode').value;teach();});
  $('listen-play').addEventListener('click',play);
  $('listen-next').addEventListener('click',()=>{
-  if(busy)return;if(phase==='after'&&count===ROUND_LENGTH){run.finish({title:'Listening round done',rows:[['Correct',right+' of '+ROUND_LENGTH]],note:'Listening history is saved on this device.',prefer:'none',again:{label:'Listen again',run:()=>api.open()}});dialog.close();}
+  if(busy)return;if(phase==='after'&&count===ROUND_LENGTH){run.track(Promise.resolve(onReward({round:'ear'})).then(run.scopedGain?.()??run.gain).catch(()=>{}));run.finish({title:'Listening round done',rows:[['Correct',right+' of '+ROUND_LENGTH]],note:'Listening history is saved on this device.',prefer:'none',again:{label:'Listen again',run:()=>api.open()}});dialog.close();}
   else if(phase==='after'||phase==='teach'&&listened)fresh();
  });
  $('listen-close').addEventListener('click',()=>dialog.close());

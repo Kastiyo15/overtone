@@ -72,7 +72,7 @@ const run=connectRun({
  next:prefer=>course.next(prefer)
 });
 const gameReward=async reward=>{if(!db)return 0;const {gain}=await saveGameReward(db,reward);if(gain){engagement?.activityChanged();widgets.refresh();}return gain;};
-const player=connectPlayer({run,onCommit:()=>{engagement?.activityChanged();widgets.refresh();},onClose:()=>course.refresh()});
+const player=connectPlayer({run,onReward:reward=>gameReward(reward),onCommit:()=>{engagement?.activityChanged();widgets.refresh();},onClose:()=>course.refresh()});
 const session=connectSession({run,openFretboard:(id,options)=>player.open(id,options),onCommit:()=>{course.refresh();engagement?.activityChanged();widgets.refresh();}});
 // Game XP and bests go through the saved ledger, so full backups carry both.
 async function keepBests(){if(!db)return;try{const r=await syncBests(db,allBests());saveBests(r.bests);}catch{}}
@@ -92,7 +92,7 @@ function openQuiz(){
  if(!practice.showSetup())return;if(location.hash!=='#train')location.hash='#train';
 }
 $('home-date').textContent=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
-const practice=connectPractice($('practice'),document.querySelector('[data-page="progress"]'),{onCommit:()=>{learning?.practiceChanged();engagement?.activityChanged();toolbox?.practiceChanged();widgets.refresh();},onScreen:info=>{toolbox?.setPracticeState(info);play.setQuiz(info.active);}});
+const practice=connectPractice($('practice'),document.querySelector('[data-page="progress"]'),{onFinish:()=>gameReward({round:'quiz'}),onCommit:()=>{learning?.practiceChanged();engagement?.activityChanged();toolbox?.practiceChanged();widgets.refresh();},onScreen:info=>{toolbox?.setPracticeState(info);play.setQuiz(info.active);}});
 const applyPractice=rec=>{practice.recommend(rec);openQuiz();};
 const guide=connectGuide({openWorkspace,applyPractice});
 engagement=connectEngagement({applyPractice,onTotals:snapshot=>run.setTotals(snapshot)});

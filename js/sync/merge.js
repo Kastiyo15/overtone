@@ -46,9 +46,10 @@ function mergeCourse(base,a,b,joining){
 }
 
 // --- XP ------------------------------------------------------------------------------------
-const step=mark=>mark.startsWith('p:step:'),game=mark=>mark.startsWith('p:')&&!step(mark);
+// Finished-round XP sits outside the daily game cap, so it is totalled with lessons.
+const step=mark=>mark.startsWith('p:step:'),game=mark=>mark.startsWith('p:')&&!step(mark)&&!mark.startsWith('p:round:');
 // The least each mark can have paid. Used only where both devices earned the same mark.
-const LEAST={'p:hunt':XP.hunt,'p:build':XP.shape,'p:closest':XP.shape,'p:best':XP.best,'p:guitar':XP.guitar};
+const LEAST={'p:hunt':XP.hunt,'p:build':XP.shape,'p:closest':XP.shape,'p:best':XP.best,'p:guitar':XP.guitar,'p:round':XP.round};
 function least(mark){
  if(mark==='p:step:bonus')return XP.day;if(step(mark))return 0;
  if(mark.startsWith('g:'))return XP.guided;if(mark.startsWith('r:'))return XP.recallShown;

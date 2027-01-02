@@ -127,7 +127,7 @@ export function connectGames({random=Math.random,run,learned=()=>[],onReward=asy
  }
  const bestNote=r=>!r.saved?'This best could not be saved on this device.':r.previous===null?'':r.improved?'That’s a new best.':'Your best is '+r.best+'.';
  // Every game ends on the same finish screen as lessons and flashcards.
- function leave(rows,note){const id=game;const today=daily;run.finish({title:GAMES[id].name+' done',step:'game',rows,note,prefer:today?'today':'none',again:{label:'Play again',run:()=>api.open(id,true,today)}});dialog.close();}
+ function leave(rows,note){const id=game;const today=daily,played=id==='name'?state.right>0||state.missed.length>0:id!=='hunt'||!state.helped;if(played)award({round:id});run.finish({title:GAMES[id].name+' done',step:'game',rows,note,prefer:today?'today':'none',again:{label:'Play again',run:()=>api.open(id,true,today)}});dialog.close();}
  function nameIt(value){
   if(phase!=='play'||game!=='name')return;const r=G.nameAnswer(state,value);if(r.result==='ignored')return;state=r.state;const right=r.result==='right',{string,fret}=state.spot;
   if(right){sound.right({midi:midiAt(string,fret)});if(!state.missed.includes(state.spot))award({item:'name:'+string+':'+fret,amount:XP.name});}else sound.wrong();

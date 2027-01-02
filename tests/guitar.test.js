@@ -136,7 +136,7 @@ test('Guitar time controller shows silent half-beat cues and changes chord diagr
  try{
   globalThis.document={getElementById:$,createElement:el,createElementNS:(_ns,tag)=>el(tag),documentElement:{classList:{add(){},remove(){}}},querySelector:()=>null,addEventListener:(k,fn)=>{listeners[k]=fn;}};
   globalThis.performance={now:()=>now};globalThis.setInterval=fn=>{frame=fn;return 1;};globalThis.clearInterval=()=>{frame=null;};
-  const guitar=connectGuitar({run:{begin(){},gain(){},track(p){return p;},finish(s){finish=s;}},skills:()=>skills,onReward:r=>{rewards.push(r.item);return 0;}});
+  const guitar=connectGuitar({run:{begin(){},gain(){},track(p){return p;},finish(s){finish=s;}},skills:()=>skills,onReward:r=>{rewards.push(r.item??'round:'+r.round);return 0;}});
   const go=()=>$('guitar-go').click(),skip=()=>$('guitar-other').click();
   guitar.open();assert.equal($('guitar-title').textContent,'Tune up');
   skip();for(let i=0;i<3;i++){skip();skip();}
@@ -153,7 +153,7 @@ test('Guitar time controller shows silent half-beat cues and changes chord diagr
    assert.match($('guitar-box').children[0].children[0].attrs['aria-label'],new RegExp(OPEN_CHORDS[chord].name));
   }
   now=began+36000;frame();assert.equal($('guitar-go').textContent,'Finish');go();
-  assert.deepEqual(rewards,['guitar:up-strums','guitar:progression-a']);assert.equal(finish.step,'game');assert.equal(finish.title,'Guitar time done');
+  assert.deepEqual(rewards,['guitar:up-strums','guitar:progression-a','round:guitar']);assert.equal(finish.step,'game');assert.equal(finish.title,'Guitar time done');
   // A synthetic second learner: common rhythm, G progression, both pattern choices.
   skills={chords:['Em','D','C','G'],commonStrum:true,progressionG:true};rewards.length=0;guitar.open();
   skip();for(let i=0;i<4;i++){skip();skip();}
@@ -173,7 +173,7 @@ test('Guitar time controller shows silent half-beat cues and changes chord diagr
    assert.match($('guitar-box').children[0].children[0].attrs['aria-label'],new RegExp(OPEN_CHORDS[chord].name));
   }
   now=gStart+36000;frame();assert.equal($('guitar-go').textContent,'Finish');go();
-  assert.deepEqual(rewards,['guitar:common-strum','guitar:progression-g']);assert.equal(finish.step,'game');assert(finish.rows.some(r=>r[1]==='G · D · Em · C'));
+  assert.deepEqual(rewards,['guitar:common-strum','guitar:progression-g','round:guitar']);assert.equal(finish.step,'game');assert(finish.rows.some(r=>r[1]==='G · D · Em · C'));
   // A learner with all new practical skills: select the shorter power focus, then play the latest key.
   skills={chords:['Em','D','C','G'],powerLow:true,powerA:true,cScale:true,cKey:true,gScale:true,gKey:true};rewards.length=0;guitar.open();
   assert(!$('guitar-focus').hidden);const focuses=$('guitar-focus-options').children;
@@ -185,7 +185,7 @@ test('Guitar time controller shows silent half-beat cues and changes chord diagr
   assert.deepEqual(marked().sort((a,b)=>b[0]-a[0]),[[6,3,'root'],[5,5,'fifth']]);
   go();const pStart=now+80;now=pStart+8000;frame();assert.equal($('guitar-now').textContent,'A5');
   assert.deepEqual(marked().sort((a,b)=>b[0]-a[0]),[[6,5,'root'],[5,7,'fifth']]);
-  now=pStart+36000;frame();go();assert.deepEqual(rewards,['guitar:power-chords']);assert.equal(finish.step,'game');
+  now=pStart+36000;frame();go();assert.deepEqual(rewards,['guitar:power-chords','round:guitar']);assert.equal(finish.step,'game');
   rewards.length=0;guitar.open();skip();assert.equal($('guitar-title').textContent,'G major · up and down');go();
   const scaleStart=now+80,active=()=>$('guitar-neck').children[0].children.find(c=>c.dataset.active==='true');
   now=scaleStart+4000;frame();assert.equal($('guitar-now').textContent,'G → A');assert.equal(active().dataset.string,'6');assert.equal(active().dataset.fret,'3');
@@ -195,7 +195,7 @@ test('Guitar time controller shows silent half-beat cues and changes chord diagr
   const loopStart=now+80;for(const [i,name] of ['G','D','Em','C','G','D','Em','C'].entries()){
    now=loopStart+4000+i*4000;frame();assert.equal($('guitar-now').textContent,name);assert.equal(marked().length,3);assert.deepEqual(marked().map(m=>m[0]).sort(),[1,2,3]);
   }
-  now=loopStart+36000;frame();go();assert.deepEqual(rewards,['guitar:scale-g','guitar:key-g']);assert.equal(finish.step,'game');
+  now=loopStart+36000;frame();go();assert.deepEqual(rewards,['guitar:scale-g','guitar:key-g','round:guitar']);assert.equal(finish.step,'game');
   // The solo stage uses the same player, count-in and finish.
   skills={...skills,solo1:true,solo2:true,soloLink:true};rewards.length=0;guitar.open();
   assert.equal($('guitar-focus-options').children[0].children.at(-1).textContent,'First solo');skip();
@@ -205,7 +205,7 @@ test('Guitar time controller shows silent half-beat cues and changes chord diagr
   go();soloStart=now+80;now=soloStart+28000;frame();go();
   assert.equal($('guitar-title').textContent,'A minor pentatonic · box 2');go();soloStart=now+80;now=soloStart+28000;frame();go();
   assert.equal($('guitar-title').textContent,'Make your own phrase');assert(marked().length===18);assert.equal(active(),undefined);go();
-  soloStart=now+80;now=soloStart+20000;frame();go();assert.deepEqual(rewards,['guitar:solo-box1','guitar:solo-box2','guitar:solo-free']);assert.equal(finish.step,'game');
+  soloStart=now+80;now=soloStart+20000;frame();go();assert.deepEqual(rewards,['guitar:solo-box1','guitar:solo-box2','guitar:solo-free','round:guitar']);assert.equal(finish.step,'game');
 
  }finally{
   for(const [key,value] of Object.entries(old))globalThis[key]=value;
