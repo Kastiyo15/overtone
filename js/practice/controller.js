@@ -30,7 +30,7 @@ export function connectPractice(root,progress,{onCommit=()=>{},onScreen=()=>{}}=
   const min=$('pr-min'),max=$('pr-max'),oldMin=Number(min.value),oldMax=Number(max.value);
   const values=Array.from({length:guitar.fretCount+1},(_,i)=>[String(i),i===0?'Open (0)':String(i)]);
   setOptions(min,values);setOptions(max,values);
-  min.value=String(reset?0:Math.min(oldMin,guitar.fretCount));
+  min.value=String(reset?1:Math.min(oldMin,guitar.fretCount));
   max.value=String(reset?Math.min(5,guitar.fretCount):Math.max(Number(min.value),Math.min(oldMax,guitar.fretCount)));
  }
  configureFrets(true);

@@ -182,3 +182,10 @@ These are manual acceptance checks, not reported as passed by automated tests.
 - Turn on aeroplane mode on the phone, finish a lesson, and do a different lesson on the PC. Reconnect, reopen both and check that both lessons and their XP are on each.
 - Keep a lesson open on the PC while practising on the phone: the lesson is not interrupted, and the phone's progress appears after closing it.
 - Close and reopen the app: it is still signed in. Turn off on this device: progress stays. Theme and sound stay separate.
+
+## v1.23.0 better questions
+
+- From Play, finish a game and a flashcard round: the big button is Play again or More cards, with no next lesson.
+- From Today, finish Flashcards: the big button is Today's next step.
+- Name That Note never lights an open string.
+- The up strums and progression lessons have no questions, and finishing them moves the Path on.

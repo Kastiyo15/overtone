@@ -1,5 +1,5 @@
 import {lessonAvailable} from './availability.js';
-import {ITEMS,LESSONS,lessonById} from './catalog.js';
+import {RETIRED,needed,ITEMS,LESSONS,lessonById} from './catalog.js';
 import {itemProgress,dueItems,questionFor} from './model.js';
 export const GAMES=Object.freeze([
  {id:'fret-hunt',group:'Fretboard',name:'Fret Hunt',description:'Learn anchor notes, then find them directly on the string.'},
@@ -9,7 +9,7 @@ export const GAMES=Object.freeze([
  {id:'interval-steps',group:'Intervals',name:'Interval Steps',description:'Learn and recall the distance between notes.'}
 ]);
 export function reviewQueue(state,now=Date.now(),group='all'){
- const matches=id=>!['spot','pick'].includes(ITEMS[id].kind)&&(group==='all'||lessonById(ITEMS[id].lesson).group===group);
+ const matches=id=>!RETIRED.has(id)&&!['spot','pick'].includes(ITEMS[id].kind)&&(group==='all'||lessonById(ITEMS[id].lesson).group===group);
  const repair=Object.keys(state.items).filter(id=>matches(id)&&[1,2].includes(state.items[id].stage))
   .sort((a,b)=>Number(state.items[b].misses>0)-Number(state.items[a].misses>0)||state.items[a].lastAt-state.items[b].lastAt||a.localeCompare(b));
  return [...dueItems(state,now).filter(matches),...repair];
@@ -17,16 +17,16 @@ export function reviewQueue(state,now=Date.now(),group='all'){
 export function planRound(state,{mode,group='all',lessonId='',limit=5,now=Date.now()}={}){
  if(!Number.isInteger(limit)||limit<1||limit>10)throw Error('Invalid batch size.');
  const available=LESSONS.filter(l=>lessonAvailable(state,l.id)&&!['spot','pick'].includes(ITEMS[l.items[0]].kind)&&(group==='all'||l.group===group)&&(!lessonId||l.id===lessonId));
- const allowed=new Set(available.flatMap(l=>l.items)),review=reviewQueue(state,now,group).filter(id=>allowed.has(id));
+ const allowed=new Set(available.flatMap(l=>l.items).filter(id=>!RETIRED.has(id))),review=reviewQueue(state,now,group).filter(id=>allowed.has(id));
  if(mode==='review')return review.slice(0,limit);
  if(mode==='game'&&review.length)return review.slice(0,limit);
  if(mode==='new'||mode==='game'){
-  const first=available.find(l=>l.items.some(id=>itemProgress(state,id).stage<3));
-  if(first)return first.items.filter(id=>itemProgress(state,id).stage<3).slice(0,limit);
+  const first=available.find(l=>l.items.some(id=>allowed.has(id)&&itemProgress(state,id).stage<3));
+  if(first)return first.items.filter(id=>allowed.has(id)&&itemProgress(state,id).stage<3).slice(0,limit);
   if(mode==='new')return [];
  }
  if(mode==='game'||mode==='replay'){
-  return available.flatMap(l=>l.items).filter(id=>itemProgress(state,id).stage>=3&&itemProgress(state,id).dueAt>now).slice(0,limit);
+  return [...allowed].filter(id=>itemProgress(state,id).stage>=3&&itemProgress(state,id).dueAt>now).slice(0,limit);
  }
  return [];
 }

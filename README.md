@@ -1,3 +1,7 @@
+# Overtone — better questions (v1.23.0)
+
+v1.23.0 stops asking for open string names, strumming directions and the order of the progressions, and a game or set of flashcards you pick yourself now ends on "play again" instead of the next lesson. No fact IDs or saved formats changed. See docs/BETTER-QUESTIONS.md. Apply over v1.16.0 or later.
+
 # Overtone — clearer phone menus (v1.21.0)
 
 v1.21.0 rebuilds the Path, Play and Fretboard screens for a phone. No lessons, fact IDs or saved formats changed. See docs/PHONE-MENUS.md. Apply over v1.16.0 or later.

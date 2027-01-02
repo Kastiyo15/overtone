@@ -6,6 +6,7 @@ import {createNeck,legend} from './neck.js';
 import {createRecorder} from './recorder.js';
 import {lookBack,stepFacts} from './look-back.js';
 import {itemProgress} from '../curriculum/model.js';
+import {RETIRED} from '../curriculum/catalog.js';
 import {drawChordBox} from '../guitar/chord-box.js';
 import {drawTab} from '../guitar/tab.js';
 import {OPEN_CHORDS,MORE_CHORDS} from '../guitar/chords.js';
@@ -55,12 +56,12 @@ export function connectPlayer({run,onCommit=()=>{},onClose=()=>{}}={}){
  // Inside a daily session the next part follows straight on; on its own the lesson ends on the finish screen.
  function done(){
   if(nested){dialog.close();return;}
-  const about=lesson,title=about.title.replace(' · ',', ');
+  const about=lesson,title=about.title.replace(' · ',', '),asks=about.facts.filter(id=>!RETIRED.has(id));
   const note=run.track(recorder.settled().then(async ok=>{
    if(ok===false)return 'Your progress could not be saved on this device.';
-   const course=await recorder.read(),rows=about.facts.map(id=>itemProgress(course,id));return rows.every(r=>r.stage>=3)?dueText(Math.min(...rows.map(r=>r.dueAt))):'This needs another go. Open the lesson again when you’re ready.';
+   const course=await recorder.read(),rows=asks.map(id=>itemProgress(course,id));if(!rows.length)return '';return rows.every(r=>r.stage>=3)?dueText(Math.min(...rows.map(r=>r.dueAt))):'This needs another go. Open the lesson again when you’re ready.';
   }).catch(()=>''));
-  run.finish({title:'Lesson done',step:'learn',prefer:'lesson',rows:[[title,about.facts.length+(about.facts.length===1?' fact':' facts')]],note,again:{label:'Replay',run:()=>api.open(about.id)}});
+  run.finish({title:'Lesson done',step:'learn',prefer:'lesson',rows:[[title,asks.length?asks.length+(asks.length===1?' fact':' facts'):'Read']],note,again:{label:'Replay',run:()=>api.open(about.id)}});
   dialog.close();
  }
  // Each note found sounds at its own pitch; a finished shape is strummed.

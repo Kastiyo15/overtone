@@ -18,9 +18,9 @@ test('all expanded lessons have correct visual targets, old stable facts and pla
  for(const g of GAMES){const ids=planRound(blankCourse(),{mode:'game',group:g.group,now:at});assert(ids.length);assert(ids.every(id=>lessonById(ITEMS[id].lesson).group===g.group));assert(ids.every(id=>studyQuestion(blankCourse(),id,at).stage==='discover'));}
 });
 test('adaptive deck prioritises due facts and repairs, new cards are deliberate and grouped',()=>{
- const a=LESSONS[0].items[0],b=LESSONS[0].items[1],c=LESSONS[0].items[2];let s=blankCourse();
+ const [a,b,c,d]=lessonById('string-6-landmarks').items;let s=blankCourse();
  assert.deepEqual(planRound(s,{mode:'review',now:at}),[]);
- assert.deepEqual(planRound(s,{mode:'new',now:at}),[a,b,c]);
+ assert.deepEqual(planRound(s,{mode:'new',now:at}),[a,b,c,d]);
  s=step(s,a);s=step(s,a);s=step(s,a);s=step(s,b);s=step(s,b,at,'hint');s=step(s,c);
  assert.deepEqual(reviewQueue(s,at),[b,c]);assert.deepEqual(reviewQueue(s,at+DAY),[a,b,c]);
  assert.deepEqual(planRound(s,{mode:'review',group:'Triads',now:at+DAY}),[]);

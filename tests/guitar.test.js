@@ -1,3 +1,4 @@
+import {RETIRED,needed} from '../js/curriculum/catalog.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -44,8 +45,8 @@ test('each new lesson teaches every fact, then recalls it, in one clean run',()=
    if(step.kind==='choose'){assert(step.choices.includes(step.answer));const r=choose(s,step.answer);s=r.state;save(r.events);}
    s=next(s);save(seenFacts(s));
   }
-  assert(isDone(s));assert(validCourse(c));assert(lesson.facts.every(f=>itemProgress(c,f).stage===3),id);
-  assert(!isDone(startLesson(lesson,true)),'review has questions');
+  assert(isDone(s));assert(validCourse(c));assert(lesson.facts.every(f=>itemProgress(c,f).stage===needed(f)),id);
+  assert(!isDone(startLesson(lesson,true)),'a replay has screens');
  }
 });
 test('Guitar time only asks for chords already learned',()=>{
@@ -77,7 +78,7 @@ test('First changes follows First sounds and precedes the notes unit, with recal
   const lesson=buildLesson(id);
   for(const fact of lesson.facts){
    const intro=lesson.steps.findIndex(s=>s.teaches?.includes(fact)),guide=lesson.steps.findIndex(s=>s.practice&&(s.fact===fact||s.targets?.some(t=>t.fact===fact))),recall=lesson.steps.findIndex(s=>s.recall&&(s.fact===fact||s.targets?.some(t=>t.fact===fact)));
-   assert(intro>=0&&guide>intro&&recall>guide,id+' '+fact);
+   assert(intro>=0&&(RETIRED.has(fact)?guide<0&&recall<0:guide>intro&&recall>guide),id+' '+fact);
   }
  }
 });
@@ -219,7 +220,7 @@ test('Unit 3 contains all eight chords and all earlier facts precede the appende
   const lesson=buildLesson(id);
   for(const fact of lesson.facts){
    const intro=lesson.steps.findIndex(s=>s.teaches?.includes(fact)),guide=lesson.steps.findIndex(s=>s.practice&&(s.fact===fact||s.targets?.some(t=>t.fact===fact))),recall=lesson.steps.findIndex(s=>s.recall&&(s.fact===fact||s.targets?.some(t=>t.fact===fact)));
-   assert(intro>=0&&guide>intro&&recall>guide,id+' '+fact);
+   assert(intro>=0&&(RETIRED.has(fact)?guide<0&&recall<0:guide>intro&&recall>guide),id+' '+fact);
   }
  }
 });

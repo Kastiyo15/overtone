@@ -16,7 +16,7 @@ const BARRE_BUZZ='Keep your index finger close to the fret, thumb behind the nec
 export function connectGuitar({run,skills=()=>({chords:[]}),onReward=async()=>0,onBests=()=>{},openGame=()=>{}}={}){
  const dialog=$('guitar-player'),neck=createNeck($('guitar-neck'));
  // phase: 'ask' (got your guitar?), 'ready', 'going', or 'after' a timed step.
- let steps=[],index=0,phase='ready',left=false,bpm=60,tip='',done=[],count=10,rows=[],began=0,ticked=0,ticker=null,opener=null,drawn='',drawnNeck='',currentSkills={chords:[]},focusId='open';
+ let steps=[],index=0,phase='ready',left=false,bpm=60,tip='',done=[],count=10,rows=[],began=0,ticked=0,ticker=null,opener=null,drawn='',drawnNeck='',currentSkills={chords:[]},focusId='open',fromToday=false;
  const step=()=>steps[index];
  const wake=createWakeGuard();
  function stop(){clearInterval(ticker);ticker=null;sound.stopBacking();sound.stopPreview();wake.stop();}
@@ -129,11 +129,12 @@ export function connectGuitar({run,skills=()=>({chords:[]}),onReward=async()=>0,
  function complete(){const id=step().id;if(done.includes(id))return;done.push(id);run.track(Promise.resolve(onReward({item:'guitar:'+id,amount:XP.guitar})).then(run.scopedGain?.()??run.gain).catch(()=>{}));}
  function forward(){sound.stopPreview();tip='';phase='ready';index++;if(index<steps.length){if(step().kind==='changes')count=bestFor(S.changesId(step().pair))??10;render(true);return;}finish();}
  function finish(){
+  const today=fromToday;
   const chords=steps.filter(s=>s.kind==='chord'&&done.includes(s.id)).map(s=>s.chord);
   if(done.includes('progression-g'))rows.unshift(['Progression','G · D · Em · C']);if(done.includes('progression-a'))rows.unshift(['Progression','A · D · E · A']);if(done.includes('common-strum'))rows.unshift(['Rhythm','Six-strum pattern']);if(done.includes('up-strums'))rows.unshift(['Rhythm','Down-up strumming']);
   for(const s of steps.filter(s=>s.summary&&done.includes(s.id)))rows.unshift(['Played',s.summary]);
   if(chords.length)rows.unshift(['Chords played',chords.join(', ')]);if(done.includes('tune'))rows.unshift(['Guitar','Tuned']);
-  run.finish({title:done.length?'Guitar time done':'Skipped for now',step:done.length?'game':undefined,rows,note:focusId!=='open'||currentSkills.chords.length?'':'Learn E minor on the Path and it will be waiting here next time.',again:{label:'Play again',run:()=>api.open()}});
+  run.finish({title:done.length?'Guitar time done':'Skipped for now',step:done.length?'game':undefined,rows,note:focusId!=='open'||currentSkills.chords.length?'':'Learn E minor on the Path and it will be waiting here next time.',prefer:fromToday?'today':'none',again:{label:'Play again',run:()=>api.open({daily:today})}});
   dialog.close();
  }
  function start(focus){currentSkills=skills();focusId=S.preferredGuitarFocus(currentSkills,focus);steps=S.guitarSteps(currentSkills.chords,{...currentSkills,focus:focusId});index=0;done=[];rows=[];tip='';phase='ready';run.begin();render(true);}
@@ -146,7 +147,7 @@ export function connectGuitar({run,skills=()=>({chords:[]}),onReward=async()=>0,
   else{const r=record(S.changesId(s.pair),count,{higher:true});onBests(allBests());complete();rows.push(['Changes in a minute',count+(r.improved&&r.previous!==null?', new best':'')]);forward();}
  });
  $('guitar-other').addEventListener('click',()=>{
-  if(phase==='ask'){dialog.close();openGame();return;}
+  if(phase==='ask'){dialog.close();openGame(fromToday);return;}
   const s=step();
   if(phase==='going'){stop();phase='ready';render(true);}
   else if(phase==='after'&&s.kind==='beat'){begin();}
@@ -166,7 +167,8 @@ export function connectGuitar({run,skills=()=>({chords:[]}),onReward=async()=>0,
  globalThis.addEventListener?.('pagehide',pause);
  const api={
   setGuitar(s){left=s.orientation==='left';if(dialog.open)render();},
-  open({ask=false,focus}={}){
+  open({ask=false,focus,daily=false}={}){
+   fromToday=daily;
    if(dialog.open)return false;opener=document.activeElement;drawn=drawnNeck='';dialog.showModal();lockPage();
    if(ask){phase='ask';steps=[];render(true);}else start(focus);return true;
   },

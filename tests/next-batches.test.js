@@ -1,3 +1,4 @@
+import {RETIRED} from '../js/curriculum/catalog.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -54,10 +55,10 @@ test('A minor pentatonic boxes are the exact standard positions, share one note 
 test('advanced content is absent from recommendation and new cards before solo; prior progress stays available; ear follows modes',()=>{
  let c=blankCourse();
  assert(!advancedUnlocked(c));assert(!earUnlocked(c));assert(ADVANCED_IDS.every(id=>!lessonAvailable(c,id)));
- const total=deckInfo(c).total;assert.equal(total,335-42);
+ const total=deckInfo(c).total;assert.equal(total,335-42-RETIRED.size);
  // Completing the old guided path and first four solo lessons still locks later content.
  c=learned(SOLO_IDS.slice(0,4));assert(!soloLearned(c));assert(!advancedUnlocked(c));assert.equal(deckInfo(c).total,total);
- c=learn(c,SOLO_IDS.at(-1));assert(soloLearned(c));assert(advancedUnlocked(c));assert(!earUnlocked(c));assert.equal(deckInfo(c).total,335);
+ c=learn(c,SOLO_IDS.at(-1));assert(soloLearned(c));assert(advancedUnlocked(c));assert(!earUnlocked(c));assert.equal(deckInfo(c).total,335-RETIRED.size);
  assert(ADVANCED_IDS.every(id=>lessonAvailable(c,id)));
  c=learn(c,ADVANCED_IDS[0]);const broken=structuredClone(c);broken.items[lessonById(SOLO_IDS[0]).items[0]].stage=1;assert(advancedUnlocked(broken));
  c=ADVANCED_IDS.slice(1,-1).reduce(learn,c);assert(!earUnlocked(c));c=learn(c,ADVANCED_IDS.at(-1));assert(earUnlocked(c));assert(validCourse(c));

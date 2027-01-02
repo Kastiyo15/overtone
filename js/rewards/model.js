@@ -1,3 +1,4 @@
+import {RETIRED} from '../curriculum/catalog.js';
 // XP and streak evidence for lessons and games. Pure: no DOM, storage or clock.
 // Quizzes and quiz cards are still counted from their own history (js/engagement/model.js).
 import {courseDay} from '../curriculum/model.js';
@@ -68,7 +69,7 @@ export function mergeBests(a,b){
 export function neckMastery(course,items){
  const grid=Array.from({length:6},()=>Array(13).fill(0));
  for(const [id,item] of Object.entries(items))if(item.kind==='fret'&&item.fret<=12){
-  const stage=course?.items[id]?.stage||0,level=stage>=4?3:stage===3?2:stage>0?1:0;
+  const stage=course?.items[id]?.stage||0,level=stage>=4?3:stage===3||RETIRED.has(id)&&stage>0?2:stage>0?1:0;
   grid[item.string-1][item.fret]=Math.max(grid[item.string-1][item.fret],level);
  }
  return grid;

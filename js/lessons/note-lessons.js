@@ -10,12 +10,8 @@ const naturalChoices=NATURAL.slice();
 function openStrings(id,ids){
  const strings=ids.map(i=>ITEMS[i].string),low=strings.includes(6),saying=low?'Eddie Ate Dynamite':'Good Bye Eddie';
  const names=ids.map(i=>ITEMS[i].answer);
- const ask=(i,more)=>{const {string,answer}=ITEMS[i];return {kind:'choose',frets:LOW,title:'Which note is this open string?',marks:[mark(string,0,'?','ask')],choices:naturalChoices,answer,fact:i,done:['Yes, '+answer,STRING_NAMES[string]+' string, played open.'],...more};};
- return [
-  {kind:'show',frets:LOW,title:low?'The three thick strings':'The three thin strings',text:'From thicker to thinner: '+names.join(', ')+'. Say “'+saying+'”.',marks:ids.map(i=>mark(ITEMS[i].string,0,ITEMS[i].answer)),teaches:ids},
-  ...mixed(ids).map(i=>ask(i,{practice:true,text:'Think “'+saying+'”.',hint:'Say “'+saying+'”.'})),
-  ...ids.slice().reverse().map(i=>ask(i,{recall:true,text:'From memory now.'}))
- ];
+ // Shown, never asked: the neck already labels the open strings.
+ return [{kind:'show',frets:LOW,title:low?'The three thick strings':'The three thin strings',text:'From thicker to thinner: '+names.join(', ')+'. Say “'+saying+'”.',marks:ids.map(i=>mark(ITEMS[i].string,0,ITEMS[i].answer)),teaches:ids}];
 }
 function stringNotes(id,ids){
  const facts=ids.map(i=>ITEMS[i]),s=facts[0].string,name=stringName(s)+' string',landmarks=id.endsWith('landmarks');

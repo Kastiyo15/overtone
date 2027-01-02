@@ -28,14 +28,14 @@ test('curriculum stable IDs, correct theoretical facts and meaningful non-answer
 });
 test('new learner is taught each fact before guided practice and recall, with independent progress',()=>{
  let s=blankCourse();assert(validCourse(s));assert.equal(recommend(s).id,'open-low');assert.equal(courseSummary(s,at).learned,0);
- const lesson=recommend(s);const stages=[];
+ const lesson=lessonById('string-6-landmarks');const stages=[];
  for(let i=0;i<lesson.items.length*3;i++){
   const id=nextItem(s,lesson.id,at+i),p=itemProgress(s,id);stages.push(questionFor(id,p,at+i).stage);s=step(s,id,at+i);
   if(i<lesson.items.length*2)assert.equal(courseSummary(s,at+i).learned,0);
  }
- assert.deepEqual(stages,['discover','discover','discover','guided','guided','guided','recall','recall','recall']);
- assert(lessonProgress(s,lesson).complete);assert.equal(courseSummary(s,at+10).completed,1);assert.equal(recommend(s).id,'open-high');
- assert.equal(courseSummary(s,at+10).learned,3);assert.equal(courseSummary(s,at+10).retained,0);assert.equal(s.days[courseDay(at)].ms,9000);
+ assert.deepEqual(stages,['discover','guided','recall'].flatMap(stage=>lesson.items.map(()=>stage)));
+ assert(lessonProgress(s,lesson).complete);assert.equal(courseSummary(s,at+10).completed,1);
+ assert.equal(courseSummary(s,at+10).learned,lesson.items.length);assert.equal(courseSummary(s,at+10).retained,0);assert.equal(s.days[courseDay(at)].ms,3000*lesson.items.length);
 });
 test('wrong answers return to guidance; note recall tests reverse direction and spaced review confirms retention',()=>{
  let s=blankCourse();const id=lessonById('string-6-landmarks').items[0];s=step(s,id,at);let q=questionFor(id,itemProgress(s,id),at+1);assert.equal(q.stage,'guided');s=step(s,id,at+1,q.options.find(x=>x!==q.answer));assert.equal(itemProgress(s,id).stage,1);assert.equal(itemProgress(s,id).misses,1);

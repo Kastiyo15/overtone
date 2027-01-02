@@ -12,7 +12,7 @@ import {guitarSkills} from './guitar/session.js';
 import {connectPlay} from './play/page.js';
 import {connectChips,connectTabs} from './chips.js';
 import {sound,pressKind} from './sound.js';
-import {ITEMS} from './curriculum/catalog.js';
+import {ITEMS,RETIRED} from './curriculum/catalog.js';
 import {earUnlocked} from './curriculum/availability.js';
 import {connectListening} from './release/listening.js';
 import {readEar,earStats} from './release/ear.js';
@@ -76,15 +76,15 @@ const player=connectPlayer({run,onCommit:()=>{engagement?.activityChanged();widg
 const session=connectSession({run,openFretboard:(id,options)=>player.open(id,options),onCommit:()=>{course.refresh();engagement?.activityChanged();widgets.refresh();}});
 // Game XP and bests go through the saved ledger, so full backups carry both.
 async function keepBests(){if(!db)return;try{const r=await syncBests(db,allBests());saveBests(r.bests);}catch{}}
-const learnedSpots=()=>Object.entries(course.state()?.items||{}).filter(([id,p])=>ITEMS[id]?.kind==='fret'&&p.stage>=3).map(([id])=>({string:ITEMS[id].string,fret:ITEMS[id].fret}));
+const learnedSpots=()=>Object.entries(course.state()?.items||{}).filter(([id,p])=>ITEMS[id]?.kind==='fret'&&!RETIRED.has(id)&&p.stage>=3).map(([id])=>({string:ITEMS[id].string,fret:ITEMS[id].fret}));
 const games=connectGames({run,learned:learnedSpots,onBests:()=>keepBests(),onReward:gameReward});
 const cards=connectCards({run,onCommit:changed,onReward:gameReward});
 // Chords learned on the Path wait in Guitar time until there is a guitar to hand.
-const guitar=connectGuitar({run,skills:()=>guitarSkills(course.state()),onReward:gameReward,onBests:()=>keepBests(),openGame:()=>games.open('name',true)});
+const guitar=connectGuitar({run,skills:()=>guitarSkills(course.state()),onReward:gameReward,onBests:()=>keepBests(),openGame:daily=>games.open('name',true,daily)});
 const listening=connectListening({run,onReward:gameReward,onCommit:changed,openSilent:()=>games.open('name',true)});
 $('path-ear').addEventListener('click',()=>listening.open());
 const play=connectPlay({openListening:()=>listening.open(),openGuitar:focus=>guitar.open({focus}),openCards:group=>cards.open(group),openGame:id=>games.open(id)});
-const course=connectCurriculum({startSession:()=>session.start(),openLesson:id=>session.openLesson(id),openCards:group=>cards.open(group),openGame:(id,now)=>games.open(id,now),openPlay:()=>guitar.open({ask:true}),onState:state=>{play.render(state);paintEar();}});
+const course=connectCurriculum({startSession:()=>session.start(),openLesson:id=>session.openLesson(id),openCards:(group,daily)=>cards.open(group,daily),openGame:(id,now)=>games.open(id,now),openPlay:daily=>guitar.open({ask:true,daily}),onState:state=>{play.render(state);paintEar();}});
 // Lifetime listening history sits on the Ear training row.
 async function paintEar(){if(!db)return;try{play.setEar(earStats(await readEar(db)));}catch{}}
 // Custom quiz is the one screen outside Play, for choosing exactly what to practise.

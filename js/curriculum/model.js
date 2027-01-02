@@ -1,4 +1,4 @@
-import {ITEMS,LESSONS,lessonById,stringName,NATURAL,showNote,noteAt} from './catalog.js';
+import {ITEMS,LESSONS,lessonById,stringName,NATURAL,showNote,noteAt,RETIRED,needed} from './catalog.js';
 import {seeded,shuffle} from '../practice/questions.js';
 import {UNITS} from './units.js';
 import {lessonAvailable,lessonLearned} from './availability.js';
@@ -14,8 +14,8 @@ export function validCourse(s){
 }
 const unseen=()=>({stage:0,attempts:0,correct:0,misses:0,reviews:0,lastAt:0,dueAt:0});
 export const itemProgress=(s,id)=>Object.hasOwn(s.items,id)?s.items[id]:unseen();
-export function lessonProgress(s,lesson){const records=lesson.items.map(id=>itemProgress(s,id));return {total:records.length,recalled:records.filter(r=>r.stage>=3).length,retained:records.filter(r=>r.stage===4).length,started:records.some(r=>r.stage>0),complete:records.every(r=>r.stage>=3)};}
-export function dueItems(s,now=Date.now()){return Object.keys(s.items).filter(id=>s.items[id].stage>=3&&s.items[id].dueAt<=now).sort((a,b)=>s.items[a].dueAt-s.items[b].dueAt||a.localeCompare(b));}
+export function lessonProgress(s,lesson){const records=lesson.items.map(id=>itemProgress(s,id));return {total:records.length,recalled:records.filter((r,i)=>r.stage>=needed(lesson.items[i])).length,retained:records.filter(r=>r.stage===4).length,started:records.some(r=>r.stage>0),complete:records.every((r,i)=>r.stage>=needed(lesson.items[i]))};}
+export function dueItems(s,now=Date.now()){return Object.keys(s.items).filter(id=>!RETIRED.has(id)&&s.items[id].stage>=3&&s.items[id].dueAt<=now).sort((a,b)=>s.items[a].dueAt-s.items[b].dueAt||a.localeCompare(b));}
 export const GUIDED_PATH=Object.freeze(UNITS.flatMap(u=>u.lessons).map(lessonById));
 const ordered=[...new Set([...GUIDED_PATH.map(l=>l.id),...LESSONS.map(l=>l.id)])];
 export const PATH=Object.freeze(ordered.map(lessonById));
@@ -24,13 +24,13 @@ export function recommend(s){
  const incomplete=GUIDED_PATH.filter(l=>lessonAvailable(s,l.id)&&!lessonLearned(s,l.id));
  // Resume work already introduced; prioritise repairing a missed fact rather than
  // abandoning an independently chosen lesson for the first course in the list.
- const started=incomplete.map(l=>({l,rows:l.items.map(id=>itemProgress(s,id)).filter(p=>p.stage===1||p.stage===2)})).filter(v=>v.rows.length);
+ const started=incomplete.map(l=>({l,rows:l.items.filter(id=>!RETIRED.has(id)).map(id=>itemProgress(s,id)).filter(p=>p.stage===1||p.stage===2)})).filter(v=>v.rows.length);
  started.sort((a,b)=>Number(b.rows.some(p=>p.misses>0))-Number(a.rows.some(p=>p.misses>0))||Math.max(...b.rows.map(p=>p.lastAt))-Math.max(...a.rows.map(p=>p.lastAt)));
  return started[0]?.l||incomplete[0]||null;
 }
 export function nextItem(s,lessonId,now=Date.now()){
  const lesson=lessonById(lessonId);if(!lesson)return null;
- const pending=lesson.items.filter(id=>itemProgress(s,id).stage<3).sort((a,b)=>itemProgress(s,a).stage-itemProgress(s,b).stage||itemProgress(s,a).lastAt-itemProgress(s,b).lastAt);
+ const pending=lesson.items.filter(id=>itemProgress(s,id).stage<needed(id)).sort((a,b)=>itemProgress(s,a).stage-itemProgress(s,b).stage||itemProgress(s,a).lastAt-itemProgress(s,b).lastAt);
  return pending[0]||lesson.items.find(id=>itemProgress(s,id).dueAt<=now)||null;
 }
 const hash=s=>[...s].reduce((a,b)=>Math.imul(a^b.charCodeAt(0),16777619)>>>0,2166136261);
@@ -71,5 +71,5 @@ export function applyCourse(s,action){
  if(!validCourse(result))throw Error('Learning progress could not be saved.');return result;
 }
 export function courseSummary(s,now=Date.now()){
- const rows=Object.values(s.items);return {lessons:LESSONS.length,completed:LESSONS.filter(l=>lessonProgress(s,l).complete).length,learned:rows.filter(r=>r.stage>=3).length,retained:rows.filter(r=>r.stage===4).length,total:Object.keys(ITEMS).length,due:dueItems(s,now).length};
+ const rows=Object.entries(s.items).filter(([id])=>!RETIRED.has(id)).map(([,p])=>p);return {lessons:LESSONS.length,completed:LESSONS.filter(l=>lessonProgress(s,l).complete).length,learned:rows.filter(r=>r.stage>=3).length,retained:rows.filter(r=>r.stage===4).length,total:Object.keys(ITEMS).length-RETIRED.size,due:dueItems(s,now).length};
 }

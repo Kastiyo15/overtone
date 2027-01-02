@@ -1,5 +1,5 @@
 // Today, Path and the learning summary. Questions themselves run in js/session/ and js/lessons/.
-import {LESSONS,GROUPS,lessonById} from './catalog.js';
+import {LESSONS,GROUPS,lessonById,RETIRED} from './catalog.js';
 import {UNITS} from './units.js';
 import {lessonAvailable,lessonLearned,advancedUnlocked,earUnlocked} from './availability.js';
 import {courseSummary,lessonProgress,recommend,itemProgress,GUIDED_PATH} from './model.js';
@@ -18,8 +18,8 @@ export function connectCurriculum({startSession=()=>{},openLesson=()=>{},openCar
  function steps(){
   const plan=planSession(state),done=stepsDone(rewards,Date.now()),due=deckInfo(state).due,list=[];
   list.push({id:'learn',name:plan.lesson?lessonName(plan.lesson).title:plan.warm.length?'Warm up':'Quick recall',title:plan.lesson?'Learn something new':plan.warm.length?'Warm up':'Quick recall',detail:plan.lesson?fullName(plan.lesson):plan.warm.length?facts(plan.warm.length)+' to revisit':'Remember a few learned notes and shapes',minutes:Math.max(2,plan.minutes),run:startSession});
-  list.push({id:'cards',name:'Flashcards',title:'Flip your flashcards',detail:due?due+(due===1?' card due':' cards due'):'Remember what you’ve learned',minutes:2,run:()=>openCards('all')});
-  list.push({id:'game',name:'Play',title:'Play',detail:'Guitar time, or a silent game',minutes:5,run:openPlay});
+  list.push({id:'cards',name:'Flashcards',title:'Flip your flashcards',detail:due?due+(due===1?' card due':' cards due'):'Remember what you’ve learned',minutes:2,run:()=>openCards('all',true)});
+  list.push({id:'game',name:'Play',title:'Play',detail:'Guitar time, or a silent game',minutes:5,run:()=>openPlay(true)});
   return list.map(s=>({...s,done:done.includes(s.id)}));
  }
  function renderToday(){
@@ -76,7 +76,7 @@ export function connectCurriculum({startSession=()=>{},openLesson=()=>{},openCar
  function renderSummary(){
   const sum=courseSummary(state),groups=$('course-group-progress'),visible=LESSONS.filter(l=>lessonAvailable(state,l.id)),total=visible.reduce((n,l)=>n+l.items.length,0);$('course-progress-summary').textContent=sum.learned+' of '+total+' facts learned';$('course-progress-detail').textContent=sum.retained+' still remembered a day or more later.';
   $('course-progress-bar').max=total;$('course-progress-bar').value=sum.learned;groups.replaceChildren();
-  for(const group of GROUPS){const ids=visible.filter(l=>l.group===group).flatMap(l=>l.items),known=ids.filter(id=>itemProgress(state,id).stage>=3).length,row=el('div',undefined,'study-group-row'),bar=el('progress');bar.max=ids.length;bar.value=known;bar.setAttribute('aria-label',group+' facts learned');row.append(el('strong',group),bar,el('small',known+' of '+ids.length,'muted'));groups.append(row);}
+  for(const group of GROUPS){const ids=visible.filter(l=>l.group===group).flatMap(l=>l.items).filter(id=>!RETIRED.has(id)),known=ids.filter(id=>itemProgress(state,id).stage>=3).length,row=el('div',undefined,'study-group-row'),bar=el('progress');bar.max=ids.length;bar.value=known;bar.setAttribute('aria-label',group+' facts learned');row.append(el('strong',group),bar,el('small',known+' of '+ids.length,'muted'));groups.append(row);}
  }
  function schedule(){clearTimeout(timer);if(!state||document.hidden)return;const now=Date.now(),future=Object.values(state.items).filter(v=>v.stage>=3&&v.dueAt>now).map(v=>v.dueAt);if(future.length)timer=setTimeout(render,Math.min(2147483647,Math.max(50,Math.min(...future)-now+10)));}
  function render(){
@@ -94,7 +94,8 @@ export function connectCurriculum({startSession=()=>{},openLesson=()=>{},openCar
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else refresh();});window.addEventListener('focus',refresh);
  return {refresh,reload(){pathRevision=null;return refresh();},state:()=>state,stepIds:()=>steps().map(s=>s.id),
   // What the finish screen offers next: the rest of today, or the next lesson when working along the path.
-  async next(prefer){if(!db)return null;[state,rewards]=await Promise.all([readCourse(db),readRewards(db)]);const open=steps().find(s=>!s.done),lesson=recommend(state);
-   if(lesson&&(prefer==='lesson'||!open))return {label:'Next: '+fullName(lesson),run:()=>openLesson(lesson.id)};
+ // A game or quiz picked by hand offers nothing new ('none').
+  async next(prefer){if(!db||prefer==='none')return null;[state,rewards]=await Promise.all([readCourse(db),readRewards(db)]);const open=steps().find(s=>!s.done),lesson=recommend(state);
+   if(lesson&&(prefer==='lesson'||!open&&prefer!=='today'))return {label:'Next: '+fullName(lesson),run:()=>openLesson(lesson.id)};
    return open?{label:'Next: '+open.name,run:open.run}:null;},setDb(v){db=v;if(db&&'BroadcastChannel'in window&&!channel){channel=new BroadcastChannel('myspace-app-overtone-curriculum');channel.onmessage=refresh;}if(db)refresh();else{failed=true;$('course-status').textContent='Local learning storage is unavailable.';render();}},route(route){if(['home','learn','progress'].includes(route))refresh();}};
 }

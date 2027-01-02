@@ -20,7 +20,7 @@ const seconds=ms=>(ms/1000).toFixed(1)+' s';
 const misses=n=>n===0?'no misses':n===1?'1 miss':n+' misses';
 export function connectGames({random=Math.random,run,learned=()=>[],onReward=async()=>0,onBests=()=>{}}={}){
  const dialog=$('game-player'),necks=[createNeck($('game-neck'),{onTap:press}),createNeck($('game-neck-2'),{onTap:press})];
- let game='hunt',phase='setup',state=null,left=false,message='',opener=null;
+ let daily=false,game='hunt',phase='setup',state=null,left=false,message='',opener=null;
  let note='C',timed=false,set='known',elapsed=0,since=null,ticker=null,queue=[],round=0,clean=0,routeAt=0,summary=null,area='',sharps=false,sprint=false,auto=null;
  const time=()=>elapsed+(since===null?0:performance.now()-since);
  // XP arrives after the save; the counter at the top shows it.
@@ -127,7 +127,7 @@ export function connectGames({random=Math.random,run,learned=()=>[],onReward=asy
  }
  const bestNote=r=>!r.saved?'This best could not be saved on this device.':r.previous===null?'':r.improved?'That’s a new best.':'Your best is '+r.best+'.';
  // Every game ends on the same finish screen as lessons and flashcards.
- function leave(rows,note){const id=game;run.finish({title:GAMES[id].name+' done',step:'game',rows,note,again:{label:'Play again',run:()=>api.open(id,true)}});dialog.close();}
+ function leave(rows,note){const id=game;const today=daily;run.finish({title:GAMES[id].name+' done',step:'game',rows,note,prefer:today?'today':'none',again:{label:'Play again',run:()=>api.open(id,true,today)}});dialog.close();}
  function nameIt(value){
   if(phase!=='play'||game!=='name')return;const r=G.nameAnswer(state,value);if(r.result==='ignored')return;state=r.state;const right=r.result==='right',{string,fret}=state.spot;
   if(right){sound.right({midi:midiAt(string,fret)});if(!state.missed.includes(state.spot))award({item:'name:'+string+':'+fret,amount:XP.name});}else sound.wrong();
@@ -192,9 +192,9 @@ export function connectGames({random=Math.random,run,learned=()=>[],onReward=asy
  document.addEventListener('visibilitychange',()=>{if(dialog.open&&phase==='play'&&(game==='hunt'&&timed&&!G.huntDone(state)||game==='name'&&sprint))clock(!document.hidden);});
  const api={
   setGuitar(s){left=s.orientation==='left';if(dialog.open)render();},
-  open(id,again=false){
+  open(id,again=false,fromToday=false){
    if(!Object.hasOwn(GAMES,id)||dialog.open)return false;
-   opener=document.activeElement;game=id;phase='setup';state=null;message='';
+   opener=document.activeElement;daily=fromToday;game=id;phase='setup';state=null;message='';
    dialog.setAttribute('aria-label',GAMES[id].name);dialog.showModal();lockPage();if(again)start();else{render();focusTitle();}return true;
   },
   close(){if(dialog.open)dialog.close();}

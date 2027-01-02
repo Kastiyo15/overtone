@@ -34,17 +34,18 @@ test('neck taps: wrong string is a pointer, wrong fret is a miss, shown notes ar
 });
 test('session plan: tuning follows open strings, due facts warm up, other lessons are repaired',()=>{
  assert.equal(PATH.length,LESSONS.length);assert.equal(new Set(PATH).size,LESSONS.length);
- let s=blankCourse(),p=planSession(s,at);assert.deepEqual(p.warm,[]);assert.equal(p.lesson.id,'open-low');assert(p.mix);
+ let s=blankCourse(),p=planSession(s,at);assert.deepEqual(p.warm,[]);assert.equal(p.lesson.id,'open-low');assert(!p.mix);
  s=learn(s,[...lessonById('open-low').items,...lessonById('open-high').items]);assert.equal(recommend(s).id,'tune-up');
- p=planSession(s,at+DAY);assert.equal(p.warm.length,6);assert.equal(p.due,6);
+ p=planSession(s,at+DAY);assert.equal(p.warm.length,0);assert.equal(p.due,0);
+ s=learn(s,lessonById('tune-up').items);p=planSession(s,at+DAY);assert.equal(p.warm.length,4);assert.equal(p.due,4);
  s=learn(s,[...lessonById('string-6-landmarks').items,...lessonById('string-5-landmarks').items]);assert.equal(planSession(s,at+DAY).warm.length,WARM_LIMIT);
 });
 test('warm-up mistakes are relearned inside the session; quick mix leaves the schedule alone',()=>{
- const ids=lessonById('open-low').items;let s=learn(blankCourse(),ids),queue=[...planSession(s,at+DAY).warm],seen=0;
+ const ids=lessonById('tune-up').items;let s=learn(blankCourse(),ids),queue=[...planSession(s,at+DAY).warm],seen=0;
  const first=cardFor(s,queue[0],at+DAY);assert.equal(first.q.stage,'review');s=act(s,first.id,'answer',first.choices.find(c=>c!==first.q.answer),at+DAY);queue=queueAfter(queue,first.id,s,first.q);assert.equal(queue.at(-1),first.id);
  while(queue.length&&seen++<20){const c=cardFor(s,queue[0],at+DAY);s=perfect(s,c,at+DAY);queue=queueAfter(queue,c.id,s,c.q);}
  assert.equal(queue.length,0);assert(ids.every(id=>itemProgress(s,id).stage>=3));
- const mix=mixItems(s,at+DAY);assert.equal(mix.length,3);assert(mix.length<=MIX_LIMIT);const before=structuredClone(s);for(const id of mix)s=perfect(s,cardFor(s,id,at+DAY),at+DAY);assert.deepEqual(s,before);assert.deepEqual(mixItems(blankCourse(),at),[]);
+ const mix=mixItems(s,at+DAY);assert.equal(mix.length,4);assert(mix.length<=MIX_LIMIT);const before=structuredClone(s);for(const id of mix)s=perfect(s,cardFor(s,id,at+DAY),at+DAY);assert.deepEqual(s,before);assert.deepEqual(mixItems(blankCourse(),at),[]);
 });
 test('old links still open, and session markup matches its controller',async()=>{
  for(const r of ['home','learn','train','explore','progress'])assert.equal(routeFromHash('#'+r),r);

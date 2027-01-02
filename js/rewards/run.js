@@ -31,7 +31,7 @@ export function connectRun({complete=async()=>({gain:0,dayDone:false}),next=asyn
   const mine=++token,gen=generation,pending=[...waiting],current=()=>mine===token&&gen===generation&&dialog.open;options=o;shown=0;onward=null;
   $('finish-title').textContent=o.title;delete $('finish-level').dataset.up;$('finish-xp').textContent='+0 XP';$('finish-badge').hidden=true;
   $('finish-rows').replaceChildren(...(o.rows||[]).map(([a,b])=>{const li=document.createElement('li'),s=document.createElement('strong'),t=document.createElement('span');s.textContent=a;t.textContent=b;li.append(s,t);return li;}));
-  $('finish-note').textContent=typeof o.note==='string'?o.note:'';$('finish-go').hidden=true;$('finish-again').hidden=!o.again;if(o.again)$('finish-again').textContent=o.again.label;
+  $('finish-note').textContent=typeof o.note==='string'?o.note:'';$('finish-go').hidden=true;$('finish-again').hidden=!o.again;lead(!!o.again&&o.prefer==='none');if(o.again)$('finish-again').textContent=o.again.label;
   if(start!==null)labels(bar(start,false));$('finish-progress').hidden=start===null;
   if(!dialog.open)dialog.showModal();lockPage();$('finish-title').focus({preventScroll:true});
   await Promise.allSettled(pending);
@@ -43,8 +43,10 @@ export function connectRun({complete=async()=>({gain:0,dayDone:false}),next=asyn
   reveal();paintBadges();
   let suggestion=null;try{suggestion=await next(o.prefer);}catch{}
   if(!current())return;onward=suggestion;
-  $('finish-go').hidden=!onward;if(onward)$('finish-go').textContent=onward.label;
+  lead(!!o.again&&!onward);$('finish-go').hidden=!onward;if(onward)$('finish-go').textContent=onward.label;
  }
+ // With nothing new to offer, playing again is the big button.
+ function lead(again){$('finish-again').classList.toggle('ms-button--primary',again);}
  function gain(n){if(!n)return;gained+=n;paint(n);}
  function leave(then){if(dialog.open){token++;dialog.close();unlockPage();}then?.();}
  $('finish-go').addEventListener('click',()=>{const go=onward;leave(go?.run);});

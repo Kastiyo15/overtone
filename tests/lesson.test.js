@@ -1,3 +1,4 @@
+import {RETIRED,needed} from '../js/curriculum/catalog.js';
 import {fakeDb} from './fake-db.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -87,8 +88,8 @@ test('every unit lesson can be finished, learns all its facts and reviews them a
    else if(step.kind==='place'){const taken=step.targets.map(t=>t.string+':'+t.fret);assert.equal(new Set(taken).size,taken.length);assert(!step.marks.some(m=>taken.includes(m.string+':'+m.fret)),id+' gives away '+step.title);}
   }
   let course=clear(lesson,blankCourse());assert(validCourse(course));
-  for(const fact of lesson.facts){assert.equal(itemProgress(course,fact).stage,3,fact);assert.equal(itemProgress(course,fact).misses,0);}
-  course=clear(lesson,course,true,at+DAY);for(const fact of lesson.facts)assert.equal(itemProgress(course,fact).stage,4,fact);
+  for(const fact of lesson.facts){assert.equal(itemProgress(course,fact).stage,needed(fact),fact);assert.equal(itemProgress(course,fact).misses,0);}
+  course=clear(lesson,course,true,at+DAY);for(const fact of lesson.facts)assert.equal(itemProgress(course,fact).stage,RETIRED.has(fact)?1:4,fact);
  }
 });
 test('neck-tap facts stay out of the older text-answer games and cards',()=>{
@@ -96,6 +97,6 @@ test('neck-tap facts stay out of the older text-answer games and cards',()=>{
  assert.deepEqual(reviewQueue(c,at+DAY),[]);assert.deepEqual(planRound(c,{mode:'replay',group:'Fretboard',lessonId:'octave-e',now:at}),[]);
 });
 test('a wrong choice in recall is recorded and asked again',()=>{
- const lesson=buildLesson('open-low');let s=start(lesson,true);const step=currentStep(s),wrong=choose(s,step.choices.find(v=>v!==step.answer));
+ const lesson=buildLesson('tune-up');let s=start(lesson,true);const step=currentStep(s),wrong=choose(s,step.choices.find(v=>v!==step.answer));
  assert.equal(wrong.events[0].type,'missed');s=choose(wrong.state,step.answer).state;assert(willRepeat(s));const later=next(s);assert.notEqual(currentStep(later),step);assert.equal(later.steps[3].round,2);assert.equal(later.steps[3].title+later.steps[3].answer,step.title+step.answer);
 });

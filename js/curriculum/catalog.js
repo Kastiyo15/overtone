@@ -199,6 +199,12 @@ for(const [id,shapes] of Object.entries(POWER_SETS)){
 // Batches 5–6: only append, preserving all earlier entries and their ordering.
 for(const l of NEXT_CONTENT)add(l.id,l.group,l.title,l.description,l.facts.map(x=>x.fact));
 export const LESSONS=Object.freeze(lessons);
+// Facts that are shown but never asked: open string names (the neck labels them), strumming directions
+// and the order of the app's own progressions. Their IDs stay, so saved and synced progress is unchanged.
+const ids=(lesson,count)=>lessons.find(l=>l.id===lesson).items.slice(0,count);
+export const RETIRED=new Set(['open-low','open-high','up-strums','first-progression-a','common-strum'].flatMap(l=>ids(l)).concat(ids('first-progression-g',3)));
+// The saved stage at which a fact counts as learned: seeing it is enough when it is never asked.
+export const needed=id=>RETIRED.has(id)?1:3;
 export const ITEMS=Object.freeze(items);
 export const GROUPS=Object.freeze([...new Set(LESSONS.map(l=>l.group))]);
 export const lessonById=id=>LESSONS.find(l=>l.id===id)||null;

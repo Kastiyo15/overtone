@@ -1,3 +1,4 @@
+import {RETIRED} from '../js/curriculum/catalog.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -16,7 +17,7 @@ const at=Date.parse('2027-01-01T12:00:00Z');
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
 function learn(s,ids){for(const id of ids)for(let i=0;i<3;i++){const q=questionFor(id,itemProgress(s,id),at);s=applyCourse(s,{id,type:q.stage==='discover'?'introduce':'answer',answer:q.answer,at,expectedRevision:s.revision,elapsedMs:0});}return s;}
 test('guided path ends without introducing supplemental lessons; existing supplemental reviews remain eligible',()=>{
- const first=recommend(blankCourse());assert.deepEqual(buildDeck(blankCourse(),'all',at),first.items);
+ const first=recommend(blankCourse());assert.deepEqual(buildDeck(blankCourse(),'all',at),GUIDED_PATH.find(l=>l.items.some(id=>!RETIRED.has(id))).items.slice(0,4));
  const guide=new Set(GUIDED_PATH.map(l=>l.id)),legacy=PATH.find(l=>!guide.has(l.id));
  const state=learn(blankCourse(),GUIDED_PATH.flatMap(l=>l.items));
  assert(validCourse(state));assert.equal(recommend(state),null);assert.equal(planSession(state,at).lesson,null);assert(planSession(state,at).minutes>0);

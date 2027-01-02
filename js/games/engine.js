@@ -38,11 +38,11 @@ export const huntReveal=s=>({...s,found:[...s.targets],helped:true});
 export const NAME_ROUNDS=10,NAME_SECONDS=60,NAME_MIN=6;
 const SHARPS=Object.freeze(['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']);
 const noteName=(string,fret)=>pitchClassName(at(string,fret).pitchClass);
-export const NAME_AREAS=Object.freeze({learned:'What I’ve learned',low:'Frets 0 to 5',full:'Frets 0 to 12'});
+export const NAME_AREAS=Object.freeze({learned:'What I’ve learned',low:'Frets 1 to 5',full:'Frets 1 to 12'});
 // `learned` is a list of {string,fret} already recalled in lessons.
 export function namePool(area,sharps,learned=[]){
- if(area==='learned')return [...new Map(learned.map(p=>[keyOf(p),{string:p.string,fret:p.fret}])).values()];
- return fretboardPositions(board,{minFret:0,maxFret:area==='low'?5:12}).map(p=>({string:p.string,fret:p.fret})).filter(p=>sharps||noteName(p.string,p.fret).length===1);
+ if(area==='learned')return [...new Map(learned.filter(p=>p.fret>0).map(p=>[keyOf(p),{string:p.string,fret:p.fret}])).values()];
+ return fretboardPositions(board,{minFret:1,maxFret:area==='low'?5:12}).map(p=>({string:p.string,fret:p.fret})).filter(p=>sharps||noteName(p.string,p.fret).length===1);
 }
 function drawFrom(s,random){
  // A missed note comes back after two others; otherwise every spot is used before any repeats.

@@ -52,18 +52,14 @@ function changesLesson(id,facts){
   recall(facts[0]),recall(facts[1]),
   {kind:'show',title:'Try it anywhere',text:'Tap your foot four times, then count another bar without pausing. With your guitar, strum down once per beat.'}
  ];
+ // Strumming and progressions are for playing, not for quizzing.
  if(id==='up-strums')return [
   {kind:'show',title:'Down on the beat',text:'Move your strumming hand towards the floor on each number.',rhythm:['1 ↓','2 ↓','3 ↓','4 ↓'],teaches:[facts[0]]},
-  drill(facts[0],'Follow the numbered beats.'),
   {kind:'show',title:'Up between the beats',text:'Bring your hand back up on each “and” (&). Keep counting the numbers at the same speed.',rhythm:['1 ↓','& ↑','2 ↓','& ↑','3 ↓','& ↑','4 ↓','& ↑'],teaches:[facts[1]]},
-  drill(facts[1],'Say “one and two and three and four and”.'),
-  recall(facts[0]),recall(facts[1]),
-  {kind:'show',title:'Keep your hand loose',text:'Try the motion without a guitar. In Guitar time, start slowly on one familiar chord. A down-up pair takes one beat.'}
+  {kind:'show',title:'Keep your hand loose',text:'This is one way to strum, not a rule. In Guitar time, try it slowly on one familiar chord. A down-up pair takes one beat.'}
  ];
  if(id==='first-progression-a')return [
   {kind:'show',title:'Three chords in A',text:'A major is home. Play one bar of each chord: A, then D, then E, then back to A.',rhythm:['A','D','E','A'],teaches:facts},
-  ...facts.map(f=>drill(f,'Think of the four-bar order: A → D → E → A.')),
-  ...facts.map(recall),
   {kind:'show',title:'Put it together',text:'With your guitar, strum down on all four beats of each bar. Change on the next beat 1. Play slowly and keep going. The progression is waiting in Guitar time.'}
  ];
  return null;

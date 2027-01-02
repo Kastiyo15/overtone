@@ -15,19 +15,21 @@ import {saveStep,readRewards} from '../js/rewards/store.js';
 const at=Date.parse('2027-01-01T12:00:00Z');
 function learn(s,ids,when=at){for(const id of ids)for(let i=0;i<3;i++){const q=questionFor(id,itemProgress(s,id),when);s=applyCourse(s,{type:q.stage==='discover'?'introduce':'answer',id,answer:q.answer,at:when,expectedRevision:s.revision,elapsedMs:0});}return s;}
 test('decks revise what is known, put due cards first and only teach new facts when a topic is thin',()=>{
- const fresh=buildDeck(blankCourse(),'all',at);assert.equal(fresh.length,3);assert(fresh.every(id=>cardFor(blankCourse(),id,at).teach));
- let s=learn(blankCourse(),[...lessonById('open-low').items,...lessonById('open-high').items]);
+ const fresh=buildDeck(blankCourse(),'all',at);assert.equal(fresh.length,NEW_SIZE);assert(fresh.every(id=>cardFor(blankCourse(),id,at).teach));
+ let s=learn(blankCourse(),lessonById('tune-up').items);
+ s=learn(s,lessonById('chord-box').items);
  s=learn(s,lessonById('string-6-landmarks').items,at+DAY);const deck=buildDeck(s,'all',at+DAY);
- assert(deck.length<=DECK_SIZE);assert(deck.slice(0,6).every(id=>s.items[id].dueAt<=at+DAY));assert(deck.every(id=>s.items[id]));
+ assert(deck.length<=DECK_SIZE);assert(deck.slice(0,8).every(id=>s.items[id].dueAt<=at+DAY));assert(deck.every(id=>s.items[id]));
  for(const g of GROUPS){const d=buildDeck(s,g,at);assert(d.length>0);assert(d.every(id=>groupOf(id)===g));assert.equal(new Set(d).size,d.length);}
- assert.equal(deckInfo(s,'Fretboard',at+DAY).due,6);
+ assert.equal(deckInfo(s,'Guitar basics',at+DAY).due,8);
+ const shown=learn(blankCourse(),lessonById('open-low').items);assert.deepEqual(buildDeck(shown,'Fretboard',at+DAY).filter(id=>lessonById('open-low').items.includes(id)),[]);assert.equal(deckInfo(shown,'all',at+DAY).due,0);
 });
 test('a missed early card comes round again without touching its review date',()=>{
- const s=learn(blankCourse(),lessonById('open-low').items),[a,b,c]=lessonById('open-low').items,q=cardFor(s,a,at).q;assert(q.practice);
+ const s=learn(blankCourse(),lessonById('string-6-landmarks').items),[a,b,c]=lessonById('string-6-landmarks').items,q=cardFor(s,a,at).q;assert(q.practice);
  assert.deepEqual(afterCard([a,b,c],a,s,q,true),[b,c]);assert.deepEqual(afterCard([a,b,c],a,s,q,false),[b,c,a]);
 });
 test('Name That Note: correct names, ten rounds, and missed notes return',()=>{
- const pool=G.namePool('low',false);assert(pool.every(p=>p.fret<=5));assert(G.namePool('full',true).length===78);
+ const pool=G.namePool('low',false);assert(pool.every(p=>p.fret<=5));assert(G.namePool('full',true).length===72);assert(G.namePool('full',true).every(p=>p.fret>0));
  let s=G.startName(pool,{random:()=>.3});assert.deepEqual(s.options,G.HUNT_NOTES);
  const first=s.spot,wrong=s.options.find(n=>n!==G.nameOf(s));let r=G.nameAnswer(s,wrong);assert.equal(r.result,'wrong');assert.equal(G.nameAnswer(r.state,wrong).result,'ignored');s=G.nameNext(r.state,()=>.3);
  let back=0;while(!s.over){if(s.spot===first)back=s.asked;r=G.nameAnswer(s,G.nameOf(s));assert.equal(r.result,'right');const last=r.state.spot;s=G.nameNext(r.state,()=>.3);if(!s.over)assert.notEqual(s.spot,last);}

@@ -1,7 +1,7 @@
 // GTR-7 read-only rewards and statistics. No mutable XP wallet or duplicate award writes.
 import {validSession,questionsFor} from '../practice/session.js';
 import {cardSpec,TOPIC_IDS,validReviewEvent} from '../learning/model.js';
-import {LESSONS} from '../curriculum/catalog.js';
+import {LESSONS,needed} from '../curriculum/catalog.js';
 import {seedRewards,recalledToday,PAST_DAY_ACTIONS} from '../rewards/model.js';
 const DAY=86400000,MIN=60000,MAX_ITEM=2*MIN;
 export const STREAK_TARGET=5,CHALLENGE_TARGET=5,CHALLENGE_XP=25;
@@ -82,7 +82,7 @@ export function summarizeActivity(activity,now=Date.now(),goalMinutes=10){
  const current=days.find(d=>d.key===today)||summarizeDay(makeDay(today));
  const xp=rewards.start+days.reduce((sum,d)=>sum+d.xp,0),streak=streaks(days,today),challenges=days.filter(d=>d.challengeDone).length;
  const facts=Object.values(course?.items||{}),learned=facts.filter(p=>p.stage>=3).length,retained=facts.filter(p=>p.stage===4).length;
- const lessonsDone=course?LESSONS.filter(l=>l.items.every(id=>course.items[id]?.stage>=3)).length:0;
+ const lessonsDone=course?LESSONS.filter(l=>l.items.every(id=>course.items[id]?.stage>=needed(id))).length:0;
  const stats={learned,retained,answered,correct,unaided,skipped,reviewed,ms,completed:activity.completed,accuracy:answered?Math.round(correct/answered*100):null,independentAccuracy:answered?Math.round(unaided/answered*100):null,activeDays:days.filter(d=>d.qualified).length,challenges};
  const achievements=[
   badge('first','First steps','Answer your first question or learn your first fact.',answered+learned,1),

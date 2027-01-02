@@ -62,9 +62,9 @@ export function connectCards({run,onCommit=()=>{},onReward=async()=>0}={}){
   finally{busy=false;}
  }
  function done(){
-  const size=round.size,finished=size-round.left.size,first=[...round.first.values()],group=round.group,back=returning(course);card=null;
+  const size=round.size,finished=size-round.left.size,first=[...round.first.values()],group=round.group,daily=round.daily,back=returning(course);card=null;
   run.finish({title:deckName(group)+' done',step:'cards',rows:[['Cards completed',finished+' of '+size],...(first.length?[['Knew first time',first.filter(Boolean).length+' of '+first.length]]:[])],
-   note:(finished<size?'Some cards still need practice. ':'')+(back?back+(back===1?' fact comes':' facts come')+' back by tomorrow.':''),again:{label:'More cards',run:()=>api.open(group)}});
+   note:(finished<size?'Some cards still need practice. ':'')+(back?back+(back===1?' fact comes':' facts come')+' back by tomorrow.':''),prefer:round.daily?'today':'none',again:{label:'More cards',run:()=>api.open(group,daily)}});
   dialog.close();
  }
  $('cards-flip').addEventListener('click',flip);$('cards-turn').addEventListener('click',flip);
@@ -74,11 +74,11 @@ export function connectCards({run,onCommit=()=>{},onReward=async()=>0}={}){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)since=performance.now();});
  const api={
   setDb(v){db=v;},setGuitar(s){left=s.orientation==='left';if(dialog.open&&card)render();},
-  async open(group='all'){
+  async open(group='all',daily=false){
    if(dialog.open||busy||!db)return false;busy=true;
    try{course=await readCourse(db);}catch(e){$('course-status').textContent=e.message;return false;}finally{busy=false;}
    const queue=buildDeck(course,group);if(!queue.length)return false;
-   round={group,queue,size:queue.length,left:new Set(queue),missed:new Set(),first:new Map(),steps:0,combo:0};
+   round={group,daily,queue,size:queue.length,left:new Set(queue),missed:new Set(),first:new Map(),steps:0,combo:0};
    opener=document.activeElement;run.begin();dialog.setAttribute('aria-label',deckName(group));dialog.showModal();lockPage();deal();return true;
   },
   close(){if(dialog.open)dialog.close();}

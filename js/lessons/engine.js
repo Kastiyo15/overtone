@@ -15,7 +15,11 @@ function withGap(steps,back){
  return [...steps.slice(0,at),...back,...rest];
 }
 // Reviews skip the teaching and practice, and start from recall. Spare older questions fill the gap before a retry.
-export const startLesson=(lesson,review=false,{back=[],spare=[]}={})=>({id:lesson.id,review,steps:review?lesson.steps.filter(s=>s.recall||s.use):withGap(lesson.steps,back),spare:review?[...back,...spare]:spare,index:0,placed:[],missed:[],rounds:1});
+export function startLesson(lesson,review=false,{back=[],spare=[]}={}){
+ // A lesson with nothing to recall is simply read again.
+ const recall=lesson.steps.filter(s=>s.recall||s.use),again=review&&recall.length>0;
+ return {id:lesson.id,review:again,steps:again?recall:withGap(lesson.steps,back),spare:again?[...back,...spare]:spare,index:0,placed:[],missed:[],rounds:1};
+}
 export const currentStep=s=>s.steps[s.index]||null;
 export const isDone=s=>!currentStep(s);
 const count=step=>step.kind==='choose'?1:step.kind==='place'?step.targets.length:0;

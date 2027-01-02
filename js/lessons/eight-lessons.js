@@ -26,20 +26,16 @@ function commonStrum(facts){
  const rhythm=strokeCues(2,'common');
  return [
   {kind:'show',title:'Six strokes, four beats',text:'Count 1 & 2 & 3 & 4 &. Strike the strings on the arrows. A dash means an air stroke: move your hand but miss the strings.',rhythm,teaches:facts.slice(0,2)},
-  ...facts.slice(0,2).map(id=>pick(id,{practice:true,rhythm})),
   {kind:'show',title:'Never stop your hand',text:'The upstroke after beat 1 and downstroke on beat 3 are silent. Let the chord ring while your hand moves in time.',rhythm,teaches:[facts[2]]},
-  pick(facts[2],{practice:true}),
-  ...facts.map(id=>pick(id,{recall:true})),
-  {kind:'show',title:'Try the motion',text:'Tap your foot on the numbers and practise the air strokes. Guitar time has the pattern on one familiar chord, at a slow tempo.'}
+  {kind:'show',title:'Try the motion',text:'This is one pattern, not a rule. Tap your foot on the numbers and practise the air strokes. Guitar time has the pattern on one familiar chord, at a slow tempo.'}
  ];
 }
 function fourChords(facts){
  return [
   {kind:'show',title:'Four chords in G',text:'One bar per chord. Start on G, then D, E minor and C. After C, go back to G.',rhythm:['G','D','Em','C'],teaches:facts.slice(0,3)},
-  ...facts.slice(0,3).map(id=>pick(id,{practice:true,text:'Follow the four-bar order: G → D → Em → C.'})),
   {kind:'show',title:'Keep the pulse',text:'Change on the next beat 1. A slow, steady loop is better than a fast one with gaps. If a change is late, keep counting and rejoin on the beat.',teaches:[facts[3]]},
   pick(facts[3],{practice:true}),
-  ...facts.map(id=>pick(id,{recall:true})),
+  pick(facts[3],{recall:true}),
   {kind:'show',title:'Play without stopping',text:'In Guitar time, repeat G, D, Em, C twice. Start slowly, keep the rhythm going and use the new strum pattern if you feel ready. You can also practise downstrums first.'}
  ];
 }
